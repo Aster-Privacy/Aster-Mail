@@ -88,6 +88,13 @@ class ReplayOwnerChangedError extends Error {
   }
 }
 
+class ActionNoLongerQueuedError extends Error {
+  constructor() {
+    super("action no longer queued");
+    this.name = "ActionNoLongerQueuedError";
+  }
+}
+
 export function is_permanent_failure(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
 
@@ -771,6 +778,8 @@ export async function process_offline_queue(): Promise<void> {
           break;
         }
 
+        if (error instanceof ActionNoLongerQueuedError) continue;
+
         if (was_app_locked() && !is_permanent_failure(error)) {
           held_by_lock = true;
           break;
@@ -961,6 +970,8 @@ async function process_send_email(
   ];
 
   await settle_offline_routes(
+    action,
+    owner,
     recipients,
     strings.cannot_send_outside_unconfirmed,
   );
@@ -1040,7 +1051,20 @@ async function process_send_email(
   });
 }
 
+async function assert_still_queued(
+  action: QueuedAction,
+  owner: string | null,
+): Promise<void> {
+  const queue = await run_exclusive(() => read_queue_unlocked(owner));
+
+  if (!queue.some((queued) => queued.id === action.id)) {
+    throw new ActionNoLongerQueuedError();
+  }
+}
+
 async function settle_offline_routes(
+  action: QueuedAction,
+  owner: string | null,
   recipients: string[],
   refusal: string,
 ): Promise<void> {
@@ -1048,7 +1072,11 @@ async function settle_offline_routes(
     await import("@/services/key_trust_consent");
   const was_app_locked = app_lock_watch();
 
-  if (await settle_recipient_routes(recipients)) return;
+  const was_settled = await settle_recipient_routes(recipients);
+
+  await assert_still_queued(action, owner);
+
+  if (was_settled) return;
 
   const was_asked = can_ask_key_trust() && !was_app_locked();
 

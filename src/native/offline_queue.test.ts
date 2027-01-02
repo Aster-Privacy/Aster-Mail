@@ -1501,6 +1501,35 @@ describe("offline queue replay gates", () => {
     expect(await get_queue()).toHaveLength(0);
   });
 
+  it.each([true, false])(
+    "leaves a message alone that another tab finished during the question, answered %s",
+    async (accepted) => {
+      hoisted.route_accepted.value = accepted;
+      const later = send_payload({ to: ["next@own-domain.example"] });
+
+      later.id = "later";
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([
+          send_payload({ to: ["me@own-domain.example"] }),
+          later,
+        ]),
+      );
+      hoisted.classify_recipients.mockImplementationOnce(async () => {
+        localStorage.setItem(SCOPED_KEY_A, JSON.stringify([later]));
+      });
+      hoisted.classify_recipients.mockImplementationOnce(async () => {
+        hoisted.route_accepted.value = true;
+      });
+
+      await process_offline_queue();
+
+      expect(await get_failed_actions()).toEqual([]);
+      expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+    },
+  );
+
   it("fails a replay for good when post-quantum consent is declined", async () => {
     hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: false });
     localStorage.setItem(
