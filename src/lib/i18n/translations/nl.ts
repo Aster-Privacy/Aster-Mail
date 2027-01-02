@@ -2367,7 +2367,7 @@ export const nl = {
       "Je hebt vanaf dit apparaat nog geen bestanden naar {{recipients}} verzonden. Als je eerst de versleutelingssleutel wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken.",
     key_trust_earlier_contact_title: "Controleer de sleutel voordat je bestanden verzendt",
     key_trust_earlier_contact_message:
-      "Als je de versleutelingssleutel van {{recipients}} wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken. Aster Mail vraagt dit één keer voor elk contact dat je vóór deze update had.",
+      "Als je de versleutelingssleutel van {{recipients}} wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken. Aster Mail vraagt dit mogelijk één keer voor een contact dat je vóór deze update had.",
     key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
     key_trust_unconfirmed_message:
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",

@@ -2295,7 +2295,7 @@ export const de = {
       "Sie haben von diesem Gerät aus noch keine Dateien an {{recipients}} gesendet. Um zuerst den Verschlüsselungsschlüssel zu prüfen, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person. Sie können auch ohne Vergleich fortfahren.",
     key_trust_earlier_contact_title: "Schlüssel prüfen, bevor Sie Dateien senden",
     key_trust_earlier_contact_message:
-      "Um den Verschlüsselungsschlüssel für {{recipients}} zu prüfen, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person. Sie können auch ohne Vergleich fortfahren. Aster Mail fragt dies einmal für jeden Kontakt, den Sie vor diesem Update hatten.",
+      "Um den Verschlüsselungsschlüssel für {{recipients}} zu prüfen, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person. Sie können auch ohne Vergleich fortfahren. Aster Mail fragt dies möglicherweise einmal für einen Kontakt, den Sie vor diesem Update hatten.",
     key_trust_unconfirmed_title: "Verschlüsselungsschlüssel nicht bestätigt",
     key_trust_unconfirmed_message:
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",

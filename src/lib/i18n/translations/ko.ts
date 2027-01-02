@@ -2368,7 +2368,7 @@ export const ko = {
       "이 기기에서 {{recipients}}에게 파일을 보낸 적이 없습니다. 먼저 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다.",
     key_trust_earlier_contact_title: "파일을 보내기 전에 키 확인",
     key_trust_earlier_contact_message:
-      "{{recipients}}의 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다. Aster Mail은 이 업데이트 전부터 있던 연락처마다 한 번만 묻습니다.",
+      "{{recipients}}의 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다. Aster Mail은 이 업데이트 전부터 있던 연락처에 대해 한 번 물을 수 있습니다.",
     key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
     key_trust_unconfirmed_message:
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",

@@ -2384,7 +2384,7 @@ export const it = {
       "Non hai ancora inviato file a {{recipients}} da questo dispositivo. Per controllare prima la chiave di crittografia, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla.",
     key_trust_earlier_contact_title: "Controlla la chiave prima di inviare file",
     key_trust_earlier_contact_message:
-      "Per controllare la chiave di crittografia di {{recipients}}, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla. Aster Mail lo chiede una sola volta per ogni contatto che avevi prima di questo aggiornamento.",
+      "Per controllare la chiave di crittografia di {{recipients}}, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla. Aster Mail potrebbe chiederlo una volta per un contatto che avevi prima di questo aggiornamento.",
     key_trust_unconfirmed_title: "Chiave di crittografia non confermata",
     key_trust_unconfirmed_message:
       "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",

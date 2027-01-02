@@ -2382,7 +2382,7 @@ export const es = {
       "Todavía no has enviado archivos a {{recipients}} desde este dispositivo. Para comprobar antes la clave de cifrado, compara la huella con esa persona por otro medio. También puedes continuar sin compararla.",
     key_trust_earlier_contact_title: "Comprueba la clave antes de enviar archivos",
     key_trust_earlier_contact_message:
-      "Para comprobar la clave de cifrado de {{recipients}}, compara la huella con esa persona por otro medio. También puedes continuar sin compararla. Aster Mail lo pregunta una vez por cada contacto que tenías antes de esta actualización.",
+      "Para comprobar la clave de cifrado de {{recipients}}, compara la huella con esa persona por otro medio. También puedes continuar sin compararla. Es posible que Aster Mail lo pregunte una vez por un contacto que tenías antes de esta actualización.",
     key_trust_unconfirmed_title: "Clave de cifrado sin confirmar",
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",

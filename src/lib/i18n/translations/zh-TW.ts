@@ -2192,7 +2192,7 @@ export const zh_TW = {
       "你尚未從此裝置向 {{recipients}} 傳送過檔案。如需先核對加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。",
     key_trust_earlier_contact_title: "傳送檔案前核對金鑰",
     key_trust_earlier_contact_message:
-      "如需核對 {{recipients}} 的加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。對於此次更新之前已有的每位聯絡人，Aster Mail 只會詢問一次。",
+      "如需核對 {{recipients}} 的加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。對於此次更新之前已有的聯絡人，Aster Mail 可能會詢問一次。",
     key_trust_unconfirmed_title: "加密金鑰未確認",
     key_trust_unconfirmed_message:
       "此裝置尚未確認 {{recipients}} 的加密金鑰。繼續之前，請透過其他方式與對方核對指紋。",

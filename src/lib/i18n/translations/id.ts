@@ -1252,7 +1252,7 @@ const common_id_additional = {
     "Anda belum pernah mengirim file ke {{recipients}} dari perangkat ini. Untuk memeriksa kunci enkripsinya terlebih dahulu, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya.",
     key_trust_earlier_contact_title: "Periksa kunci sebelum mengirim file",
     key_trust_earlier_contact_message:
-      "Untuk memeriksa kunci enkripsi {{recipients}}, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya. Aster Mail menanyakan ini satu kali untuk setiap kontak yang Anda miliki sebelum pembaruan ini.",
+      "Untuk memeriksa kunci enkripsi {{recipients}}, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya. Aster Mail mungkin menanyakan ini satu kali untuk kontak yang Anda miliki sebelum pembaruan ini.",
   key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
