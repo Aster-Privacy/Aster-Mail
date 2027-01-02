@@ -201,29 +201,41 @@ function fill_ratchet_key_set(
   return { ...held, ...Object.fromEntries(missing) };
 }
 
+export function stored_ratchet_key_set(
+  vault: EncryptedVault,
+): RatchetKeySet | null {
+  const holds_identity = Boolean(
+    vault.ratchet_identity_key && vault.ratchet_identity_public,
+  );
+
+  if (
+    !holds_identity &&
+    !vault.ratchet_pq_identity_key &&
+    !vault.ratchet_pq_identity_seed
+  ) {
+    return null;
+  }
+
+  return {
+    ratchet_identity_key: vault.ratchet_identity_key ?? "",
+    ratchet_identity_public: vault.ratchet_identity_public ?? "",
+    ratchet_signed_prekey: vault.ratchet_signed_prekey ?? "",
+    ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public ?? "",
+    ratchet_pq_identity_key: vault.ratchet_pq_identity_key,
+    ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
+    ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
+  };
+}
+
 export function retain_previous_ratchet_keys(
   vault: EncryptedVault,
 ): RatchetKeySet[] {
   const previous = vault.ratchet_previous_keys
     ? [...vault.ratchet_previous_keys]
     : [];
+  const stored = stored_ratchet_key_set(vault);
 
-  if (
-    vault.ratchet_identity_key &&
-    vault.ratchet_identity_public &&
-    vault.ratchet_signed_prekey &&
-    vault.ratchet_signed_prekey_public
-  ) {
-    previous.unshift({
-      ratchet_identity_key: vault.ratchet_identity_key,
-      ratchet_identity_public: vault.ratchet_identity_public,
-      ratchet_signed_prekey: vault.ratchet_signed_prekey,
-      ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public,
-      ratchet_pq_identity_key: vault.ratchet_pq_identity_key,
-      ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
-      ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
-    });
-  }
+  if (stored) previous.unshift(stored);
 
   return cap_ratchet_history(previous);
 }

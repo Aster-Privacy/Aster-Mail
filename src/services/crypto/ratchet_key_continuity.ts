@@ -23,6 +23,7 @@ import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 import {
   cap_ratchet_history,
   merge_ratchet_key_sets,
+  stored_ratchet_key_set,
 } from "./key_manager_core";
 import { pq_texts_are_held } from "./pq_secret_copies";
 
@@ -47,6 +48,22 @@ export function current_ratchet_key_set(
     ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
     ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
   };
+}
+
+export function retain_replaced_pq_secret(
+  replaced: EncryptedVault,
+  next: EncryptedVault,
+): RatchetKeySet[] | undefined {
+  const held = stored_ratchet_key_set(replaced);
+  const previous = next.ratchet_previous_keys;
+
+  if (!held || pq_texts_are_held(held, [next, ...(previous ?? [])])) {
+    return previous;
+  }
+
+  return merge_ratchet_key_history(current_ratchet_key_set(next), previous, [
+    held,
+  ]);
 }
 
 function key_set_id(set: {

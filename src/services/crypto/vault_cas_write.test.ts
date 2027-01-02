@@ -35,6 +35,7 @@ const server: {
   vault: ServerVault | null;
   puts: number;
   conflicts: number;
+  dropped_key?: boolean;
   legacy: boolean;
   marker?: number;
   stored_format?: number;
@@ -89,6 +90,14 @@ vi.mock("@/services/api/client", () => ({
 
         server.before_put = undefined;
         await hook();
+      }
+      if (server.dropped_key) {
+        return {
+          error: "identity_continuity_required: the published key is missing",
+          code: "CONFLICT",
+          server_code: "IDENTITY_CONTINUITY_REQUIRED",
+          status: 409,
+        };
       }
       if (server.conflicts > 0) {
         server.conflicts -= 1;
@@ -1080,4 +1089,109 @@ describe("vault write routing", () => {
       true,
     );
   });
+});
+
+describe("vault writes from two writers", () => {
+  const key_set = (name: string) => ({
+    ratchet_identity_key: `${name}-key`,
+    ratchet_identity_public: `${name}-public`,
+    ratchet_signed_prekey: `${name}-prekey`,
+    ratchet_signed_prekey_public: `${name}-prekey-public`,
+  });
+
+  it("keeps the first replacement when both writers replace the identity key", () => {
+    const base = { ...base_vault(), previous_keys: ["older"] };
+    const merged = merge_vault_for_write(
+      {
+        ...base,
+        identity_key: "first",
+        previous_keys: ["identity", "older"],
+      },
+      base,
+      {
+        ...base,
+        identity_key: "second",
+        previous_keys: ["identity", "older"],
+      },
+    );
+
+    expect(merged.identity_key).toBe("second");
+    expect([...(merged.previous_keys ?? [])].sort()).toEqual([
+      "first",
+      "identity",
+      "older",
+    ]);
+  });
+
+  it("adds no history when one writer replaces the identity key", () => {
+    const base = base_vault();
+    const changed = { ...base, identity_key: "second" };
+
+    expect(
+      merge_vault_for_write(base, base, changed).previous_keys ?? [],
+    ).toEqual([]);
+    expect(
+      merge_vault_for_write(changed, base, {
+        ...base,
+        recovery_codes: ["c9"],
+      }).previous_keys ?? [],
+    ).toEqual([]);
+  });
+
+  it("keeps the server history for a copy without a base", () => {
+    const server_copy = {
+      ...base_vault(),
+      identity_key: "newer",
+      previous_keys: ["identity", "older"],
+      legacy_identity_keys: ["legacy-one"],
+      ratchet_previous_keys: [key_set("one"), key_set("two")],
+      later_field: "server",
+    } as unknown as EncryptedVault;
+    const merged = merge_vault_for_write(server_copy, null, {
+      ...base_vault(),
+      previous_keys: ["older"],
+      legacy_identity_keys: [],
+      ratchet_previous_keys: [key_set("two")],
+      later_field: "stale",
+    } as unknown as EncryptedVault);
+
+    expect([...(merged.previous_keys ?? [])].sort()).toEqual(
+      expect.arrayContaining(["newer", "older"]),
+    );
+    expect(merged.legacy_identity_keys).toEqual(["legacy-one"]);
+    expect(
+      merged.ratchet_previous_keys
+        ?.map((set) => set.ratchet_identity_public)
+        .sort(),
+    ).toEqual(["one-public", "two-public"]);
+    expect((merged as unknown as Record<string, unknown>).later_field).toBe(
+      "server",
+    );
+  });
+
+  it(
+    "sends a write once when it would drop a published key",
+    LONG_TEST,
+    async () => {
+      const local = stale_local_vault();
+
+      await put_server_vault(local);
+      server.bodies = [];
+      server.dropped_key = true;
+
+      try {
+        const result = await write_vault_merged({
+          next: { ...local, recovery_codes: ["c4"] },
+          base: local,
+          passphrase: PASSWORD,
+          user_id: USER_ID,
+        });
+
+        expect(result.status).toBe("failed");
+        expect(server.bodies).toHaveLength(1);
+      } finally {
+        server.dropped_key = false;
+      }
+    },
+  );
 });
