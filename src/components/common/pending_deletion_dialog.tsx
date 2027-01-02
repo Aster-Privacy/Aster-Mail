@@ -131,7 +131,7 @@ export function PendingDeletionDialog() {
     is_signing_out.current = true;
 
     try {
-      await logout();
+      await logout({ keeps_keys: true });
     } catch (caught) {
       ignore_error(
         "components/common/pending_deletion_dialog:handle_sign_out",
