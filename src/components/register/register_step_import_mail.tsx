@@ -44,6 +44,7 @@ interface ImportSourceRow {
 
 const provider_logo = (src: string) => (
   <img
+    draggable={false}
     alt=""
     aria-hidden="true"
     className="h-[22px] w-[22px] object-contain"

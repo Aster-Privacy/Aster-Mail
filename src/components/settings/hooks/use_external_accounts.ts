@@ -132,6 +132,9 @@ export function use_external_accounts() {
   const form = use_external_accounts_form(t);
 
   const [accounts, set_accounts] = useState<DecryptedExternalAccount[]>([]);
+  const [add_failure, set_add_failure] = useState<"limit" | "other" | null>(
+    null,
+  );
   const [is_loading, set_is_loading] = useState(true);
   const [purge_target, set_purge_target] =
     useState<DecryptedExternalAccount | null>(null);
@@ -260,6 +263,7 @@ export function use_external_accounts() {
     if (!form.validate_form()) return;
 
     form.set_is_submitting(true);
+    set_add_failure(null);
 
     try {
       const credentials = form.build_credentials();
@@ -390,6 +394,11 @@ export function use_external_accounts() {
         } else {
           const limit_error = parse_external_limit_error(result);
 
+          set_add_failure(
+            limit_error || result.server_code === "PLAN_LIMIT_EXCEEDED"
+              ? "limit"
+              : "other",
+          );
           if (limit_error) {
             form.close_form();
             show_plan_limit_upgrade({
@@ -411,6 +420,7 @@ export function use_external_accounts() {
       if (import.meta.env.DEV) console.error(error);
       if (form.is_mounted_ref.current) {
         show_toast(t("settings.unexpected_error"), "error");
+        set_add_failure("other");
       }
     } finally {
       if (form.is_mounted_ref.current) {
@@ -811,6 +821,7 @@ export function use_external_accounts() {
     editing_account: form.editing_account,
     is_oauth_account: form.is_oauth_account,
     is_submitting: form.is_submitting,
+    add_failure,
     is_testing: form.is_testing,
     test_result: form.test_result,
     form_visible: form.form_visible,

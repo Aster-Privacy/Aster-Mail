@@ -120,6 +120,7 @@ import {
 import {
   generate_recovery_pdf,
   download_recovery_text,
+  preload_recovery_logo,
   print_recovery_codes,
 } from "@/services/crypto/recovery_pdf";
 import {
@@ -259,6 +260,10 @@ function ProfileRecoveryCodes({
 
   const plain_codes = codes.map((entry) => entry.code);
   const has_pending_codes = is_required && plain_codes.length > 0;
+
+  useEffect(() => {
+    if (plain_codes.length > 0) preload_recovery_logo();
+  }, [plain_codes.length]);
 
   useEffect(() => {
     if (!is_open || !has_pending_codes) return;
@@ -879,7 +884,12 @@ function ProfileRecoveryCodes({
   };
 
   const handle_print = () => {
-    print_recovery_codes(user?.email ?? "", plain_codes, t);
+    try {
+      print_recovery_codes(user?.email ?? "", plain_codes, t);
+    } catch (err) {
+      if (import.meta.env.DEV) console.error(err);
+      show_toast(t("common.download_failed"), "error");
+    }
   };
 
   const handle_modal_close = useCallback(() => {

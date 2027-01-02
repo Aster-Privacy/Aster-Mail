@@ -26,6 +26,7 @@ import {
   limit_to_offered_domains,
   parse_signup_domain,
   primary_address_domains,
+  sign_in_menu_domains,
   signup_domains,
   to_account_domain,
 } from "./mail_domains";
@@ -36,7 +37,8 @@ describe("mail domains before launch", () => {
   it("offers the current sign-up domains", () => {
     vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "");
 
-    expect(signup_domains()).toEqual(["astermail.org", "aster.cx"]);
+    expect(signup_domains()).toEqual(["astermail.org"]);
+    expect(sign_in_menu_domains()).toEqual(["astermail.org"]);
     expect(default_signup_domain()).toBe("astermail.org");
     expect(parse_signup_domain("aster.me")).toBeNull();
     expect(primary_address_domains()).not.toContain("aster.me");
@@ -48,6 +50,7 @@ describe("mail domains after launch", () => {
     vi.stubEnv("VITE_NEW_DOMAIN_LIVE", "true");
 
     expect(signup_domains()).toEqual(["aster.me", "astermail.org"]);
+    expect(sign_in_menu_domains()).toEqual(["aster.me", "astermail.org"]);
     expect(default_signup_domain()).toBe("aster.me");
     expect(parse_signup_domain("aster.cx")).toBeNull();
     expect(primary_address_domains()).toEqual([
@@ -61,18 +64,25 @@ describe("mail domains after launch", () => {
 describe("limiting the choices to the domains the server offers", () => {
   const all = ["aster.me", "astermail.org", "aster.cx"];
 
-  it.each(["", "true"])("respects a move-only response with flag %j", (flag) => {
-    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", flag);
+  it.each(["", "true"])(
+    "respects a move-only response with flag %j",
+    (flag) => {
+      vi.stubEnv("VITE_NEW_DOMAIN_LIVE", flag);
 
-    expect(limit_to_offered_domains(all, ["aster.me"])).toEqual(["aster.me"]);
-    expect(limit_to_offered_domains(["astermail.org", "aster.cx"], ["aster.me"])).toEqual([]);
-    expect(limit_to_offered_domains(all, ["astermail.org"])).toEqual(["astermail.org"]);
-  });
+      expect(limit_to_offered_domains(all, ["aster.me"])).toEqual(["aster.me"]);
+      expect(
+        limit_to_offered_domains(["astermail.org", "aster.cx"], ["aster.me"]),
+      ).toEqual([]);
+      expect(limit_to_offered_domains(all, ["astermail.org"])).toEqual([
+        "astermail.org",
+      ]);
+    },
+  );
 
   it("hides a domain the server does not offer", () => {
-    expect(limit_to_offered_domains(all, ["aster.me", "astermail.org"])).toEqual(
-      ["aster.me", "astermail.org"],
-    );
+    expect(
+      limit_to_offered_domains(all, ["aster.me", "astermail.org"]),
+    ).toEqual(["aster.me", "astermail.org"]);
     expect(limit_to_offered_domains(all, ["aster.me"])).toEqual(["aster.me"]);
   });
 
@@ -129,14 +139,17 @@ const not_account_domains = [
 ];
 
 describe("account domains", () => {
-  it.each(["", "true"])("refuses lookalikes with the flag set to %j", (flag) => {
-    vi.stubEnv("VITE_NEW_DOMAIN_LIVE", flag);
+  it.each(["", "true"])(
+    "refuses lookalikes with the flag set to %j",
+    (flag) => {
+      vi.stubEnv("VITE_NEW_DOMAIN_LIVE", flag);
 
-    for (const raw of not_account_domains) {
-      expect(is_account_domain(raw), String(raw)).toBe(false);
-      expect(to_account_domain(raw), String(raw)).toBeNull();
-    }
-  });
+      for (const raw of not_account_domains) {
+        expect(is_account_domain(raw), String(raw)).toBe(false);
+        expect(to_account_domain(raw), String(raw)).toBeNull();
+      }
+    },
+  );
 
   it.each(["", "true"])(
     "accepts every Aster account domain with the flag set to %j",

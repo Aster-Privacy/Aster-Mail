@@ -65,21 +65,18 @@
   --pp-thumb: #ffffff;
   --pp-seg: rgba(15, 23, 42, 0.06);
   --pp-seg-thumb: #eef2f9;
-  --pp-body:
-    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pp-display: "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
   width: 100%;
-  max-width: 1600px;
+  max-width: 1120px;
   margin: 0 auto;
   padding-bottom: 24px;
   color: var(--pp-ink);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
   text-align: start;
 }
 
 .pp_section,
 .pp_section :where(*) {
-  font-family: var(--pp-body);
+  font-family: inherit;
 }
 
 .dark .pp_section {
@@ -108,27 +105,24 @@
 
 .pp_title {
   margin: 0;
-  font-family: var(--pp-display);
-  font-size: clamp(36px, 2.4vw + 16px, 56px);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
 }
 
 .pp_sub {
-  max-width: 680px;
-  margin: 20px auto 0;
-  font-size: 18px;
+  max-width: 440px;
+  margin: 6px auto 0;
+  font-size: 14px;
   font-weight: 400;
-  line-height: 1.6;
-  color: var(--pp-ink-soft);
+  line-height: 1.625;
+  color: var(--pp-ink-muted);
   text-wrap: pretty;
 }
 
 .pp_frame {
-  margin-top: 40px;
-  padding: 20px 20px 18px;
+  margin-top: 20px;
+  padding: 16px;
   background: var(--pp-frame);
   border-radius: 32px;
 }
@@ -152,7 +146,7 @@
 
 .pp_save {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: -0.005em;
@@ -218,7 +212,7 @@
 .pp_tabs > button {
   min-height: 40px;
   padding: 0 22px;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .pp_seg > button {
@@ -360,9 +354,9 @@
 
 .pp_name {
   margin: 0;
-  font-family: var(--pp-display);
-  font-size: clamp(22px, 0.5vw + 18px, 26px);
-  font-weight: 500;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.018em;
   color: var(--pp-ink);
@@ -377,7 +371,7 @@
 
 .pp_flag {
   flex: none;
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -388,8 +382,8 @@
 
 .pp_price {
   margin: 20px 0 0;
-  font-size: 44px;
-  font-weight: 500;
+  font-size: 32px;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -415,7 +409,7 @@
 
 .pp_per > .pp_saving {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--pp-blue);
 }
@@ -471,7 +465,7 @@
 
 .pp_lead {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 22px;
   color: var(--pp-blue);
@@ -500,7 +494,7 @@
 
 .pp_row_text {
   min-width: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 22px;
   color: var(--pp-ink-row);
   text-wrap: pretty;
@@ -574,7 +568,7 @@
 
 .pp_continue_free {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--pp-blue);
   cursor: pointer;
@@ -583,6 +577,10 @@
 .pp_continue_free:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.pp_free_top {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -606,6 +604,20 @@
 }
 
 @media (max-width: 680px) {
+  .pp_free_top {
+    display: block;
+    min-height: 44px;
+    margin-inline: auto;
+  }
+
+  .pp_col_premium {
+    order: -1;
+  }
+
+  .pp_col[data-plan="free"] {
+    order: 1;
+  }
+
   .pp_section {
     width: calc(100% + 8px);
     margin-inline: -4px;

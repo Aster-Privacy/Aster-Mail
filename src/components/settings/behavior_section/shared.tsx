@@ -52,6 +52,7 @@ export interface ToggleSettingProps {
   enabled: boolean;
   on_toggle: () => void;
   info?: { title: string; description: string };
+  icon?: React.ReactNode;
 }
 
 export function is_redundant_info(
@@ -65,6 +66,7 @@ export function is_redundant_info(
 }
 
 export function ToggleSetting({
+  icon,
   title,
   description,
   enabled,
@@ -75,6 +77,7 @@ export function ToggleSetting({
 
   return (
     <SettingToggleRow
+      icon={icon}
       checked={enabled}
       description={description}
       info={
@@ -97,9 +100,11 @@ export interface SelectSettingProps {
   info?: { title: string; description: string };
   disabled?: boolean;
   disabled_note?: string;
+  icon?: React.ReactNode;
 }
 
 export function SelectSetting({
+  icon,
   title,
   description,
   value,
@@ -117,6 +122,7 @@ export function SelectSetting({
 
   return (
     <SettingControlRow
+      icon={icon}
       control={
         <Select disabled={disabled} value={selected} onValueChange={on_change}>
           <SelectTrigger aria-label={title} className="w-full">

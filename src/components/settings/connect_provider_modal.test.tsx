@@ -45,8 +45,20 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 vi.mock("@/components/ui/modal", () => ({
   Modal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  ModalFooter: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  ModalHeader: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
   ModalBody: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
+  ),
+  ModalTitle: ({ children }: { children: React.ReactNode }) => (
+    <h2>{children}</h2>
+  ),
+  ModalDescription: ({ children }: { children: React.ReactNode }) => (
+    <p>{children}</p>
   ),
 }));
 vi.mock("@/components/ui/spinner", () => ({ ButtonSpinner: () => <span /> }));
@@ -74,7 +86,8 @@ vi.mock("@tauri-apps/api/core", () => ({
   invoke: (...args: unknown[]) => invoke(...args),
 }));
 
-const { ConnectProviderModal } = await import("./connect_provider_modal");
+const { ConnectProviderModal, use_connect_provider } =
+  await import("./connect_provider_modal");
 
 type Provider = "google" | "microsoft" | "yahoo";
 
@@ -235,5 +248,52 @@ describe("connect provider sign-in link", () => {
 
     expect(invoke).not.toHaveBeenCalled();
     expect(show_toast).toHaveBeenCalledWith(refusal_toast, "error");
+  });
+});
+
+describe("connect provider without leaving the page", () => {
+  const url = real_sign_in_urls[1][1];
+
+  function StayOnPage() {
+    const { handle_connect } = use_connect_provider({
+      provider: "microsoft",
+      await_setup: true,
+      on_close: () => {},
+      stay_on_page: true,
+    });
+
+    return <button onClick={handle_connect}>go</button>;
+  }
+
+  const connect = async () => {
+    await act(async () => root.render(<StayOnPage />));
+    await act(async () => container.querySelector("button")!.click());
+  };
+
+  it("opens the window during the click and then loads the sign-in page", async () => {
+    const popup = { closed: false, close: vi.fn(), location: { href: "" } };
+
+    open_spy.mockReturnValue(popup as unknown as Window);
+    start_oauth_authorize.mockResolvedValue({ data: { authorize_url: url } });
+    await connect();
+    expect(open_spy).toHaveBeenCalledTimes(1);
+    expect(popup.location.href).toBe(new URL(url).toString());
+    expect(popup.close).not.toHaveBeenCalled();
+  });
+
+  it("explains a blocked window", async () => {
+    open_spy.mockReturnValue(null);
+    await connect();
+    expect(start_oauth_authorize).not.toHaveBeenCalled();
+    expect(show_toast).toHaveBeenCalledWith("auth.setup_bring_popup", "error");
+  });
+
+  it("closes the empty window when sign-in cannot start", async () => {
+    const popup = { closed: false, close: vi.fn(), location: { href: "" } };
+
+    open_spy.mockReturnValue(popup as unknown as Window);
+    start_oauth_authorize.mockResolvedValue({ error: "nope" });
+    await connect();
+    expect(popup.close).toHaveBeenCalledTimes(1);
   });
 });
