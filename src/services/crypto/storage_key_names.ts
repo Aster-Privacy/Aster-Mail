@@ -43,6 +43,7 @@ import {
   account_write_refused,
 } from "./account_write_gate";
 import { array_to_base64, base64_to_array } from "./base64";
+import { is_linked_earlier_id, read_earlier_ids } from "./earlier_account_ids";
 import {
   LANE_REPLAY_QUEUE_PREFIX,
   RATCHET_PLAINTEXT_PREFIX,
@@ -327,7 +328,41 @@ export function name_key_created_here(uid: string): boolean {
   return created_name_keys.has(uid);
 }
 
+async function earlier_name_key(uid: string): Promise<CryptoKey> {
+  const key = await read_name_key(uid, await wrapping_key());
+
+  if (!key) throw new StorageNamesUnavailableError();
+
+  return key;
+}
+
+export async function readable_earlier_ids(
+  uid: string | null,
+): Promise<string[]> {
+  if (!uid) return [];
+
+  const readable: string[] = [];
+
+  for (const id of read_earlier_ids(uid)) {
+    try {
+      await name_key_for(id);
+      readable.push(id);
+    } catch (caught) {
+      if (!(caught instanceof StorageNamesUnavailableError)) throw caught;
+    }
+  }
+
+  return readable;
+}
+
 async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
+  if (uid && is_linked_earlier_id(uid)) {
+    const owner_id = get_vault_owner_id();
+
+    if (owner_id && read_earlier_ids(owner_id).includes(uid)) {
+      return earlier_name_key(uid);
+    }
+  }
   if (vault_belongs_to_another(uid)) throw new StorageNamesUnavailableError();
 
   const owner_at_start = vault_owner_changes();

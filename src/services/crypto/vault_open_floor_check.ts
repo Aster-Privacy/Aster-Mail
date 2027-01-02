@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { EncryptedVault } from "./key_manager_core";
+
 import {
   UnboundVaultRefusedError,
   VaultKdfDowngradeRefusedError,
@@ -28,11 +30,15 @@ import {
   take_own_vault_open,
   vault_open_floor_enabled,
 } from "./vault_binding";
-import { vault_history_writable } from "./vault_generation";
+import {
+  unlinked_earlier_ids,
+  vault_history_writable,
+} from "./vault_generation";
 import { VAULT_KDF_ITERATIONS_LEVEL2 } from "./vault_level2";
 
 export interface VaultOpenFloorOptions {
   recovered?: boolean;
+  vault?: EncryptedVault;
 }
 
 interface HeldFloor {
@@ -57,7 +63,7 @@ export function apply_held_vault_open_floor(user_id: string): void {
 
 export function hold_vault_open_floor(
   user_id: string | null | undefined,
-  _options: VaultOpenFloorOptions = {},
+  options: VaultOpenFloorOptions = {},
 ): void {
   if (!vault_open_floor_enabled()) return;
 
@@ -66,17 +72,20 @@ export function hold_vault_open_floor(
   if (!user_id || !opened) return;
 
   const strong_kdf = opened.iterations >= VAULT_KDF_ITERATIONS_LEVEL2;
-  const floor = read_vault_open_floor(user_id);
+  const earlier = options.vault
+    ? unlinked_earlier_ids(user_id, options.vault)
+    : [];
+  const floors = [user_id, ...earlier].map(read_vault_open_floor);
   const held = {
     strong_kdf,
     bound: opened.bound,
   };
 
-  if (floor.strong_kdf && !strong_kdf) {
+  if (!strong_kdf && floors.some((floor) => floor.strong_kdf)) {
     throw new VaultKdfDowngradeRefusedError();
   }
 
-  if (floor.bound && !opened.bound) {
+  if (!opened.bound && floors.some((floor) => floor.bound)) {
     throw new UnboundVaultRefusedError();
   }
 

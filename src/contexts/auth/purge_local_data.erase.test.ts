@@ -69,6 +69,7 @@ vi.mock("@/services/account_manager", () => ({
   clear_cache: wipe.step("clear_cache"),
   clear_all_switch_tokens: wipe.step("clear_all_switch_tokens"),
   get_current_account: wipe.step("get_current_account"),
+  get_all_accounts: async () => wipe.behavior.get("get_all_accounts")?.() ?? [],
 }));
 
 vi.mock("@/services/secure_storage", () => ({
@@ -626,6 +627,47 @@ describe("signing out every account", () => {
     expect(keeps_history(options, `astermail_vault_lineage_${SECOND}`)).toBe(
       false,
     );
+  });
+
+  it.each([
+    ["erases", [], false],
+    ["keeps a signed-in account's", [{ id: FIRST }], true],
+  ])(
+    "%s saved contact keys from an account's earlier id",
+    async (_name, accounts, kept) => {
+      localStorage.setItem(
+        `astermail_vault_earlier_ids_${SECOND}`,
+        JSON.stringify([FIRST]),
+      );
+      wipe.behavior.set("get_all_accounts", () => accounts);
+
+      const options = await wipe_options([SECOND]);
+
+      localStorage.clear();
+      expect(options.keep_encrypted_entry?.(`storage_name_key_${FIRST}`)).toBe(
+        kept,
+      );
+      expect(keeps_history(options, `astermail_vault_lineage_${FIRST}`)).toBe(
+        kept,
+      );
+    },
+  );
+
+  it("drops secrets before it reads the account list", async () => {
+    const order: string[] = [];
+
+    wipe.behavior.set("clear_vault_from_memory", () => {
+      order.push("secrets");
+    });
+    wipe.behavior.set("get_all_accounts", () => {
+      order.push("accounts");
+
+      return [];
+    });
+    await wipe_options([SECOND]);
+
+    expect(order[0]).toBe("secrets");
+    expect(order).toContain("accounts");
   });
 
   it("keeps each account's saved contact keys under its own name when told to erase none", async () => {

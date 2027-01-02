@@ -48,7 +48,7 @@ export function refuse_rolled_back_vault_with_notice(
 
   try {
     refuse_rolled_back_vault(user_id, vault);
-    hold_vault_open_floor(user_id);
+    hold_vault_open_floor(user_id, { vault });
   } catch (caught) {
     if (caught instanceof VaultRolledBackError) notify();
 

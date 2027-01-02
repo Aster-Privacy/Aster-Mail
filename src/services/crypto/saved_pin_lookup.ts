@@ -24,25 +24,34 @@ import type {
 } from "./ratchet_identity_pin";
 
 import {
+  create_contact_entry,
   open_contact,
   open_contact_as,
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
 import { base64_to_array, compute_hash } from "./key_manager_core";
-import { owner_pin_record, type OwnerPinRecord } from "./owner_pin_order";
 import {
+  awaits_return_review,
+  owner_pin_record,
+  type OwnerPinRecord,
+} from "./owner_pin_order";
+import {
+  hosted_field,
   is_settled,
   load_identity_pin,
   load_owner_pin,
   settled_value,
+  type StoredOwnerKeyPin,
 } from "./ratchet_pin_records";
+import { KeyPinUnavailableError } from "./ratchet_types";
 import { note_peer_alias } from "./ratchet_verification_status";
 import {
   saved_counterpart,
   saved_key_shadow,
   type SavedKeyLookup,
 } from "./saved_key_lookup";
+import { OWNER_KEY_PIN_PREFIX } from "./storage_key_names";
 
 export async function open_pin_contact(
   pin_id: string,
@@ -59,8 +68,10 @@ export async function unpinned_history_refusal(
   fingerprint: string,
   vouched: boolean,
   endorsers: string[],
+  slot?: ContactSlot,
 ): Promise<Extract<IdentityPinStatus, "unreadable" | "drift"> | null> {
   if (!is_settled(history)) return "unreadable";
+  if (slot && (await awaits_return_review(slot, fingerprint))) return "drift";
 
   const keys = settled_value(history) ?? [];
 
@@ -75,11 +86,49 @@ export async function unpinned_history_refusal(
   return "drift";
 }
 
+async function hold_for_return_review(
+  pin_id: string,
+  slot: ContactSlot,
+  fingerprint: string,
+): Promise<boolean> {
+  if (!(await awaits_return_review(slot, fingerprint))) return false;
+
+  try {
+    if ((await load_owner_pin(slot)).state === "absent") {
+      await create_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+        fingerprint,
+        pinned_at: Date.now(),
+        noted: true,
+        ...hosted_field(slot),
+        saved_late: false,
+        held_back: true,
+        unreviewed: true,
+        returned: true,
+      } satisfies StoredOwnerKeyPin);
+    }
+  } catch {
+    throw new KeyPinUnavailableError(pin_id);
+  }
+
+  return true;
+}
+
+export async function is_return_review_open(
+  pin_id: string,
+  fingerprint: string,
+): Promise<boolean> {
+  const slot = await open_pin_contact(pin_id);
+
+  return slot !== null && awaits_return_review(slot, fingerprint);
+}
+
 export async function unconfirmed_pin_shadow(
   pin_id: string,
   slot: ContactSlot,
   fingerprint: string,
 ): Promise<"unknown" | "changed" | null> {
+  if (await hold_for_return_review(pin_id, slot, fingerprint)) return "changed";
+
   const counterpart = await saved_counterpart(pin_id, slot).catch(
     () => "unreadable" as const,
   );

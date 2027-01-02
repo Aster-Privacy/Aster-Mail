@@ -22,6 +22,7 @@ import {
   ACCOUNT_BOUND_START_KEY_PREFIX,
   forget_account_bound_start,
 } from "./handshake_keys/account_bound_start";
+import { read_earlier_ids } from "./earlier_account_ids";
 import {
   forget_recovery_backup_floor,
   RECOVERY_BACKUP_FLOOR_KEY_PREFIX,
@@ -73,6 +74,13 @@ export function stored_contact_history_owners(): string[] {
   }
 
   return [...owners];
+}
+
+export function earlier_accounts_to_erase(
+  user_id: string,
+  signed_in: readonly string[],
+): string[] {
+  return read_earlier_ids(user_id).filter((id) => !signed_in.includes(id));
 }
 
 export function erase_account_contact_history(

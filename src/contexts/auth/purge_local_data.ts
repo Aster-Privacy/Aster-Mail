@@ -47,6 +47,7 @@ import {
 import { note_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
 import {
   is_account_contact_history_key,
+  earlier_accounts_to_erase,
   stored_contact_history_owners,
 } from "@/services/crypto/account_contact_history";
 import { delete_guard_database } from "@/services/crypto/guard_key_store";
@@ -55,6 +56,7 @@ import {
   logout_all as storage_logout_all,
   clear_cache,
   clear_all_switch_tokens,
+  get_all_accounts,
   get_current_account,
   get_current_account_id,
 } from "@/services/account_manager";
@@ -295,6 +297,21 @@ function erases_account(
   return (key) => erase.some((uid) => matches(key, uid));
 }
 
+async function with_earlier_accounts(
+  erase: ContactKeyErase,
+): Promise<ContactKeyErase> {
+  if (erase === "all" || erase.length === 0) return erase;
+
+  const signed_in = (await get_all_accounts()).map((account) => account.id);
+
+  return [
+    ...new Set([
+      ...erase,
+      ...erase.flatMap((uid) => earlier_accounts_to_erase(uid, signed_in)),
+    ]),
+  ];
+}
+
 async function erased_owners(erase: ContactKeyErase): Promise<string[]> {
   if (erase !== "all") return [...erase];
 
@@ -354,7 +371,9 @@ async function sign_out_locally(
     REMOTE_RELEASE_TIMEOUT_MS,
   );
 
-  await run_steps(storage_steps_keeping(kept_account_id, erase), failed);
+  const erased = await with_earlier_accounts(erase).catch(() => erase);
+
+  await run_steps(storage_steps_keeping(kept_account_id, erased), failed);
   if (!clear_handoff_grants()) failed.push("session_handoff");
   await run_steps(
     [[LOCAL_CACHES_STEP, () => clear_local_caches(kept_account_id !== null)]],

@@ -480,6 +480,7 @@ async function pin_identity_in_lock(
       fingerprint,
       endorsed || (verified && (await is_user_confirmed_owner_pin(slot))),
       endorsers,
+      slot,
     );
 
     if (refusal) return refusal;

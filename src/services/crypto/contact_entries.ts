@@ -27,6 +27,7 @@ import {
   type PinContact,
 } from "./pin_identity";
 import {
+  EXTERNAL_ROUTE_PREFIX,
   PIN_SPELLINGS_PREFIX,
   StorageNamesUnavailableError,
   canonical_storage_name,
@@ -34,12 +35,14 @@ import {
   legacy_opaque_names,
   legacy_opaque_starts,
   plain_rest_of,
+  readable_earlier_ids,
   stored_names,
   stored_read,
   stored_remove,
   stored_replace_unopenable,
   stored_write,
 } from "./storage_key_names";
+import { read_earlier_ids } from "./earlier_account_ids";
 import { get_derived_encryption_key } from "./memory_key_store";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -161,6 +164,29 @@ async function survey_legacy(
   prefix: string,
   slot: ContactSlot,
 ): Promise<string[]> {
+  const found = new Set(await survey_account(prefix, slot));
+  const earlier_ids = slot.uid ? read_earlier_ids(slot.uid) : [];
+
+  if (earlier_ids.length === 0) return [...found];
+  if (prefix === EXTERNAL_ROUTE_PREFIX && earlier_ids.length > 1) {
+    return [...found];
+  }
+
+  for (const uid of await readable_earlier_ids(slot.uid)) {
+    const earlier = { ...slot, uid };
+    const name = await canonical_storage_name(prefix, uid, slot.contact.id);
+
+    if ((await stored_names()).has(name)) found.add(name);
+    for (const older of await survey_account(prefix, earlier)) found.add(older);
+  }
+
+  return [...found];
+}
+
+async function survey_account(
+  prefix: string,
+  slot: ContactSlot,
+): Promise<string[]> {
   const stored = await stored_names();
   const starts = await legacy_opaque_starts(prefix, slot.uid, slot.storage_key);
   const found = new Set<string>();
@@ -234,7 +260,11 @@ function is_shared_legacy(
   slot: ContactSlot,
   legacy: string,
 ): boolean {
-  return Boolean(slot.uid) && !legacy.startsWith(`${prefix}${slot.uid}_`);
+  if (!slot.uid) return false;
+
+  return ![slot.uid, ...read_earlier_ids(slot.uid)].some((uid) =>
+    legacy.startsWith(`${prefix}${uid}_`),
+  );
 }
 
 export async function read_contact_entry<T>(

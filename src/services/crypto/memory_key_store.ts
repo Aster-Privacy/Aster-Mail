@@ -29,6 +29,7 @@ import {
   reset_vault_binding_state,
 } from "./vault_binding";
 import { note_vault_owner } from "./vault_owner_note";
+import { join_earlier_accounts } from "./returned_account";
 import { array_to_base64 } from "./key_manager_core";
 import {
   SecureBuffer,
@@ -632,6 +633,9 @@ export async function store_vault_in_memory(
   const next_owner_id = owner_user_id ?? previous_owner_id;
   const same_owner =
     previous_owner_id !== null && next_owner_id === previous_owner_id;
+
+  if (next_owner_id) join_earlier_accounts(next_owner_id, source_vault);
+
   const scoped = is_session_secret_scoped();
   const reuse_session_secret = scoped && is_session_handle(passphrase);
 

@@ -339,6 +339,35 @@ describe("remove_account", () => {
     expect([...key_entries.keys()]).toEqual(kept);
   });
 
+  it.each([
+    ["erases", true],
+    ["keeps", false],
+  ])("%s an earlier id's contact keys with its account", async (_name, erase) => {
+    const earlier = "77777777-8888-4999-8aaa-bbbbbbbbbbbb";
+    const entry = `ratchet_identity_pin_${earlier}_h2_a`;
+    const lineage = `astermail_vault_lineage_${earlier}`;
+
+    key_entries.set(entry, { fingerprint: "a" });
+    localStorage.setItem(lineage, JSON.stringify(["a"]));
+    localStorage.setItem(
+      `astermail_vault_earlier_ids_${FIRST}`,
+      JSON.stringify([earlier, SECOND]),
+    );
+    localStorage.setItem(`astermail_vault_lineage_${SECOND}`, "[]");
+
+    await reload_accounts_from_storage();
+    const { removed } = await remove_account(FIRST, {
+      erase_contact_keys: erase,
+    });
+
+    expect(removed).toBe(true);
+    expect(key_entries.has(entry)).toBe(!erase);
+    expect(localStorage.getItem(lineage) === null).toBe(erase);
+    expect(localStorage.getItem(`astermail_vault_lineage_${SECOND}`)).toBe(
+      "[]",
+    );
+  });
+
   it("clears an account that another tab removed", async () => {
     store_encrypted_vault(SECOND, "vault_second", "nonce_second");
     key_entries.clear();
