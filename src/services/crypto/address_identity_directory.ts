@@ -52,6 +52,7 @@ import {
   fetch_prekey_bundle,
   fetch_ratchet_identity,
 } from "./ratchet_prekey_bundle";
+import { is_return_review_open } from "./saved_pin_lookup";
 import { settle_own_report } from "./handshake_keys/own_version_report";
 import { invalidate_sender_lookups } from "./sender_lookup_cache";
 import { type PrekeyBundle } from "./x3dh";
@@ -561,7 +562,16 @@ async function classify_scoped_entry(
 
   if (owner_pin === "changed") return { trust: "replaced" };
 
-  if (pin.fingerprint === (await fingerprint_of(entry.kem_identity_key))) {
+  const offered = await fingerprint_of(entry.kem_identity_key);
+
+  const review_open = await is_return_review_open(pin_id, offered).catch(
+    () => "unreadable" as const,
+  );
+
+  if (review_open === "unreadable") return "unreadable";
+  if (review_open) return { trust: "replaced" };
+
+  if (pin.fingerprint === offered) {
     return verdict("entry");
   }
 

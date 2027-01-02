@@ -396,7 +396,7 @@ function is_untracked_same_lineage(
   }
 }
 
-function write_store(entries: Record<string, string | null>): void {
+function write_store(entries: Record<string, string | null>): boolean {
   try {
     for (const [key, value] of Object.entries(entries)) {
       if (value === null) {
@@ -405,8 +405,14 @@ function write_store(entries: Record<string, string | null>): void {
         localStorage.setItem(key, value);
       }
     }
+
+    return Object.entries(entries).every(
+      ([key, value]) => localStorage.getItem(key) === value,
+    );
   } catch (caught) {
     ignore_error("services/crypto/vault_generation:pin", caught);
+
+    return false;
   }
 }
 
@@ -506,39 +512,36 @@ function is_pending_reset(user_id: string, facts: VaultFacts): boolean {
   );
 }
 
-function ids_with_lineage(): string[] {
-  const prefixes = [HISTORY_KEY_PREFIXES.lineage, HISTORY_KEY_PREFIXES.retired];
-  const ids = new Set<string>();
+function ids_with_current_identity(identity: string): string[] {
+  const prefix = HISTORY_KEY_PREFIXES.current;
+  const ids: string[] = [];
 
   try {
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index) ?? "";
-      const prefix = prefixes.find((candidate) => key.startsWith(candidate));
 
-      if (prefix) ids.add(key.slice(prefix.length));
+      if (key.startsWith(prefix) && localStorage.getItem(key) === identity) {
+        ids.push(key.slice(prefix.length));
+      }
     }
   } catch {
-    return [...ids];
+    return ids;
   }
 
-  return [...ids];
+  return ids;
 }
 
 export function unlinked_earlier_ids(
   user_id: string,
   vault: GenerationVault,
 ): string[] {
-  const linked = read_earlier_ids(user_id);
-  const held = vault_fingerprints(vault);
+  if (!vault.identity_key) return [];
 
-  return ids_with_lineage().filter(
-    (id) =>
-      id !== user_id &&
-      !linked.includes(id) &&
-      [...read_lineage(id), ...read_retired(id)].some((seen) =>
-        held.includes(seen),
-      ),
-  );
+  const linked = read_earlier_ids(user_id);
+
+  return ids_with_current_identity(
+    identity_fingerprint(vault.identity_key),
+  ).filter((id) => id !== user_id && !linked.includes(id));
 }
 
 export function join_vault_history(
@@ -559,7 +562,7 @@ export function join_vault_history(
     with_saved_vault_markers(earlier_id, vault),
   );
 
-  write_store({
+  return write_store({
     [pin_key(user_id)]: generation > 0 ? String(generation) : null,
     [lineage_key(user_id)]: JSON.stringify(
       union(
@@ -574,8 +577,6 @@ export function join_vault_history(
       ? { [key_record_key(user_id)]: vault_key_record(user_id, marked) }
       : {}),
   });
-
-  return true;
 }
 
 export function is_rolled_back_vault(

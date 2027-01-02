@@ -48,6 +48,10 @@ function read_note(user_id: string): { salt: string; tag: string } | null {
   }
 }
 
+export function has_return_address(user_id: string): boolean {
+  return read_note(user_id) !== null;
+}
+
 export function matches_return_address(
   user_id: string,
   address: string,

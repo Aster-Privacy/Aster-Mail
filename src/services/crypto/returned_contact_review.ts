@@ -30,7 +30,11 @@ import {
   on_vault_cleared,
 } from "./memory_key_store";
 import { armored_key_fingerprint } from "./pgp_key_fingerprint";
-import { matches_return_address } from "./return_address_note";
+import { KeyPinUnavailableError } from "./ratchet_types";
+import {
+  has_return_address,
+  matches_return_address,
+} from "./return_address_note";
 import { contact_key_state } from "./storage_key_names";
 import { unlinked_earlier_ids } from "./vault_generation";
 
@@ -44,12 +48,25 @@ function arm_hook(): void {
   on_vault_cleared(() => settled_accounts.clear());
 }
 
+export function return_address_form(email: string): string {
+  const address = email.trim().toLowerCase();
+
+  return canonical_address_form(address) || address;
+}
+
+async function signed_in_email(uid: string): Promise<string> {
+  const { peek_current_user } = await import("@/services/current_identity");
+  const user = peek_current_user();
+
+  return user?.id === uid ? user.email : "";
+}
+
 export async function return_address_of(uid: string): Promise<string | null> {
   const { get_all_accounts } = await import("@/services/account_manager");
   const account = (await get_all_accounts()).find((entry) => entry.id === uid);
-  const address = account?.user?.email?.trim().toLowerCase() ?? "";
+  const email = account?.user?.email || (await signed_in_email(uid));
 
-  return canonical_address_form(address) || address || null;
+  return return_address_form(email) || null;
 }
 
 async function has_closed_records(
@@ -63,6 +80,13 @@ async function has_closed_records(
   const linked = read_earlier_ids(uid);
   const same_keys = unlinked_earlier_ids(uid, vault);
   const address = await return_address_of(uid);
+
+  if (
+    address === null &&
+    others.some((id) => !linked.includes(id) && has_return_address(id))
+  ) {
+    throw new KeyPinUnavailableError(uid);
+  }
 
   for (const id of others) {
     const is_earlier =

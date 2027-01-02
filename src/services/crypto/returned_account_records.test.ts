@@ -41,13 +41,15 @@ import { create_transactional_indexed_db } from "@/tests/fixtures/transactional_
 const session = vi.hoisted(() => ({
   account: "",
   address: "first@astermail.org",
+  listed: true,
 }));
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => session.account,
-  get_all_accounts: async () => [
-    { id: session.account, user: { email: session.address } },
-  ],
+  get_all_accounts: async () =>
+    session.listed
+      ? [{ id: session.account, user: { email: session.address } }]
+      : [],
   accounts_storage_unreadable: () => false,
 }));
 vi.mock("./account_key_loader", () => ({
@@ -64,7 +66,8 @@ const storage = await import("./encrypted_storage");
 const names = await import("./storage_key_names");
 const pins = await import("./ratchet_identity_pin");
 const { wipe_all_storage } = await import("./secure_storage");
-const { watch_kept_contact_keys } = await import("./kept_contact_keys");
+const { note_signed_in_address, watch_kept_contact_keys } =
+  await import("./kept_contact_keys");
 const { matches_return_address } = await import("./return_address_note");
 const { link_earlier_id, read_earlier_ids } =
   await import("./earlier_account_ids");
@@ -208,6 +211,7 @@ beforeAll(async () => {
 beforeEach(() => {
   localStorage.clear();
   session.address = ADDRESS;
+  session.listed = true;
   stop_watching = watch_kept_contact_keys();
   storage.close_database();
   names.reset_storage_name_state();
@@ -346,6 +350,154 @@ it("refuses a weaker vault under a second id", async () => {
   expect(() =>
     hold_vault_open_floor(SECOND, { vault: random_key_vault(1) }),
   ).toThrow();
+});
+
+const FIRST_OWN = "identity-a";
+const SECOND_OWN = "identity-b";
+const SECOND_ADDRESS = "second@astermail.org";
+
+describe.each([["legacy_identity_keys"], ["previous_keys"]])(
+  "an account key imported into %s of another account",
+  (field) => {
+    const own_vault = (
+      kek: number,
+      identity_key: string,
+      imported: string[],
+      generation: number,
+    ) =>
+      ({
+        ...random_key_vault(kek, generation),
+        identity_key,
+        [field]: imported,
+      }) as EncryptedVault;
+
+    it.each([
+      ["lower", 5, 2, false],
+      ["equal", 5, 5, false],
+      ["higher", 2, 5, false],
+      ["lower", 5, 2, true],
+      ["higher", 2, 5, true],
+    ])(
+      "keeps both accounts apart with a %s number (%i, %i, both ways: %s)",
+      async (_name, first_number, second_number, both_ways) => {
+        const first = own_vault(
+          1,
+          FIRST_OWN,
+          both_ways ? [SECOND_OWN] : [],
+          first_number,
+        );
+        const second = own_vault(2, SECOND_OWN, [FIRST_OWN], second_number);
+        const open = async (
+          account: string,
+          address: string,
+          vault: EncryptedVault,
+        ) => {
+          session.address = address;
+          expect(is_rolled_back_vault(account, vault)).toBe(false);
+          await sign_in(account, await seal(vault));
+          expect(is_rolled_back_vault(account, vault)).toBe(false);
+        };
+
+        await open(FIRST, ADDRESS, first);
+        await pin_peer();
+        const saved = await first_account_records();
+
+        for (const wipes of [true, false, true]) {
+          if (wipes) await end_session();
+          else clear_vault_from_memory();
+          await open(SECOND, SECOND_ADDRESS, second);
+          expect(read_earlier_ids(SECOND)).toEqual([]);
+          expect(await is_account_key_unproven(PEER)).toBe(false);
+          expect(await pins.check_owner_key_pin(PEER, genuine_key)).not.toBe(
+            "changed",
+          );
+
+          if (wipes) await end_session();
+          else clear_vault_from_memory();
+          await open(FIRST, ADDRESS, first);
+          expect(read_earlier_ids(FIRST)).toEqual([]);
+          expect(await first_account_records()).toEqual(saved);
+          expect(await pins.check_owner_key_pin(PEER, other_key)).toBe(
+            "changed",
+          );
+        }
+      },
+    );
+  },
+);
+
+it.each([
+  ["a lower number", 2],
+  ["a higher number", 9],
+])(
+  "asks about each contact after the account key changed, with %s",
+  async (_name, generation) => {
+    await sign_in(FIRST, await seal(random_key_vault(1, 5)));
+    await pin_peer();
+    await vi.waitFor(() =>
+      expect(matches_return_address(FIRST, ADDRESS)).toBe(true),
+    );
+    await end_session();
+    const changed = {
+      ...random_key_vault(1, generation),
+      identity_key: SECOND_OWN,
+      previous_keys: [FIRST_OWN],
+    } as EncryptedVault;
+
+    expect(is_rolled_back_vault(SECOND, changed)).toBe(false);
+    await sign_in(SECOND, await seal(changed));
+
+    expect(read_earlier_ids(SECOND)).toEqual([]);
+    expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
+    expect(await is_account_key_unproven(PEER)).toBe(true);
+  },
+);
+
+it.each([
+  ["the vault history", `astermail_vault_lineage_${SECOND}`],
+  ["the weaker vault mark", `aster_vault_open_floor:${SECOND}`],
+])("links no earlier id while %s can't be saved", async (_name, blocked) => {
+  await sign_in(FIRST, await seal(random_key_vault(1, 5)));
+  raise_vault_open_floor(FIRST, { strong_kdf: true, bound: true });
+  await end_session();
+  const save = localStorage.setItem.bind(localStorage);
+  const full = vi
+    .spyOn(localStorage, "setItem")
+    .mockImplementation((key, value) => {
+      if (key === blocked) throw new Error("full");
+      save(key, value);
+    });
+
+  await sign_in(SECOND, await seal(random_key_vault(1, 5)));
+  expect(read_earlier_ids(SECOND)).toEqual([]);
+  expect(is_rolled_back_vault(SECOND, random_key_vault(1, 2))).toBe(true);
+  full.mockRestore();
+  await end_session();
+  await sign_in(SECOND, await seal(random_key_vault(1, 5)));
+  expect(read_earlier_ids(SECOND)).toEqual([FIRST]);
+});
+
+it("waits for the address when the account isn't listed yet", async () => {
+  session.listed = false;
+  await sign_in(FIRST, await seal(random_key_vault(1)));
+  expect(matches_return_address(FIRST, ADDRESS)).toBe(false);
+  note_signed_in_address(SECOND, ADDRESS);
+  note_signed_in_address(FIRST, ADDRESS);
+  expect(matches_return_address(SECOND, ADDRESS)).toBe(false);
+  expect(matches_return_address(FIRST, ADDRESS)).toBe(true);
+  await pin_peer();
+  await end_session();
+
+  await sign_in(
+    SECOND,
+    await seal({
+      ...random_key_vault(2),
+      identity_key: SECOND_OWN,
+    } as EncryptedVault),
+  );
+  await expect(pins.check_owner_key_pin(PEER, genuine_key)).rejects.toThrow();
+  session.listed = true;
+  expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
 });
 
 it("follows the vault back to its first id", async () => {

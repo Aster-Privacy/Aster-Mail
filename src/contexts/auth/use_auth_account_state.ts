@@ -67,6 +67,7 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
+import { note_signed_in_address } from "@/services/crypto/kept_contact_keys";
 import {
   finish_contact_cleanup_before_sign_in,
   retry_pending_contact_cleanup,
@@ -1377,6 +1378,8 @@ export function use_auth_account_state() {
           5000,
         );
         const persisted = add_result?.success === true;
+
+        note_signed_in_address(user.id, user.email);
 
         if (add_result?.withdrawn === true || (shared_sign_in && !persisted)) {
           await fail_shared_sign_in();

@@ -126,6 +126,7 @@ import {
 } from "@/services/crypto/ratchet_verification_status";
 import {
   IDENTITY_PIN_PREFIX,
+  OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
   canonical_storage_name,
   forget_stored_names,
@@ -224,6 +225,30 @@ describe("endorsed sender key rotation", () => {
     );
     expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
   });
+
+  it.each([true, false])(
+    "accepts no endorsed rotation while the contact waits for a review: %s",
+    async (persist) => {
+      await seed_history([OLD_KEY]);
+      place(
+        await canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", SENDER),
+        {
+          fingerprint: "a".repeat(40),
+          pinned_at: 1,
+          noted: true,
+          held_back: true,
+          unreviewed: true,
+          returned: true,
+        },
+      );
+      publish(NEW_KEY, [OLD_KEY]);
+
+      expect(
+        await accept_endorsed_sender_rotation(SENDER, NEW_KEY, persist),
+      ).toBe(false);
+      expect(await lookup_identity_pin_record(SENDER)).toBeNull();
+    },
+  );
 
   it("keeps warning when no endorser is a key seen before", async () => {
     await seed_history([OLD_KEY]);
