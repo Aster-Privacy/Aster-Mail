@@ -8515,6 +8515,12 @@ export const id: Translations = {
     recovery_previous_password_use: "Masukkan kata sandi sebelumnya",
     recovery_previous_password_skipped_warning:
       "Anda mendapatkan kunci enkripsi baru, jadi Anda dapat membaca email yang diterima mulai sekarang. Email lama tetap terkunci sampai Anda memilih Pulihkan data dan memasukkan kata sandi sebelumnya.",
+    older_recovery_backup_title: "Gunakan cadangan pemulihan ini?",
+    older_recovery_backup_message:
+      "Cadangan pemulihan di server mungkin lebih lama daripada yang terakhir disimpan di perangkat ini. Hal ini dapat terjadi jika Anda membuat kode pemulihan atau mereset kata sandi di versi aplikasi yang lebih lama. Jika Anda melanjutkan, semua perangkat Anda akan menggunakan kunci dalam cadangan ini, dan beberapa pesan yang lebih baru mungkin tidak dapat dibuka. Jika Anda tidak melakukannya atau tidak yakin, pilih Batal dan hubungi dukungan.",
+    older_recovery_backup_confirm: "Gunakan Cadangan Ini",
+    older_recovery_backup_refused:
+      "Cadangan pemulihan di server lebih lama daripada yang terakhir disimpan di perangkat ini. Hubungi dukungan untuk mendapatkan bantuan.",
     review_keys_left_locked:
       "Akun Anda memiliki kunci enkripsi baru. Untuk membaca email lama, pilih Pulihkan data di banner dan masukkan kata sandi sebelumnya.",
     review_codes_left: "Tersisa {{count}} kode pemulihan.",

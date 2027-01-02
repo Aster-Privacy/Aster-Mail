@@ -32,6 +32,7 @@ import {
 } from "./identity_key_materials";
 import { load_openpgp } from "./openpgp_loader";
 import { stored_contact_history_owners } from "./account_contact_history";
+import { read_recovery_backup_floor } from "./recovery_backup_floor";
 import {
   read_vault_generation_pin,
   recovered_vault_generation,
@@ -173,11 +174,13 @@ export async function recovery_account_ids(
   account_address: string | null,
   backup_user_id: string | null,
 ): Promise<string[]> {
-  if (backup_user_id) return [backup_user_id];
-
   const listed = await listed_account_ids(account_address);
+  const known = new Set([
+    ...(backup_user_id ? [backup_user_id] : []),
+    ...listed.matching,
+  ]);
 
-  if (listed.matching.length > 0) return listed.matching;
+  if (known.size > 0) return [...known];
 
   const unlisted = stored_contact_history_owners().filter(
     (id) => !listed.all.includes(id),
@@ -189,6 +192,29 @@ export async function recovery_account_ids(
   if (same_keys.length > 0) return same_keys;
 
   return unlisted.length === 1 ? unlisted : [];
+}
+
+export interface UnnumberedBackupOwner {
+  user_id: string;
+  saved_number: number;
+}
+
+export async function unnumbered_backup_owner(
+  vault: EncryptedVault,
+  account_address: string | null,
+): Promise<UnnumberedBackupOwner> {
+  const owners = stored_contact_history_owners().filter(
+    (id) => vault_ownership(id, vault) === "lineage",
+  );
+  const candidates =
+    owners.length > 0
+      ? owners
+      : (await listed_account_ids(account_address)).matching;
+
+  return {
+    user_id: owners.length === 1 ? owners[0] : "",
+    saved_number: Math.max(0, ...candidates.map(read_recovery_backup_floor)),
+  };
 }
 
 export async function reseal_recovery_vault(

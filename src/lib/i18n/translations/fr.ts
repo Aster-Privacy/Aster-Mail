@@ -13157,6 +13157,13 @@ export const fr = {
     recovery_previous_password_use: "Saisir mon ancien mot de passe",
     recovery_previous_password_skipped_warning:
       "Vous obtenez une nouvelle clé de chiffrement et pouvez donc lire les e-mails que vous recevez à partir de maintenant. Vos anciens e-mails restent verrouillés jusqu'à ce que vous sélectionniez Récupérer les données et saisissiez votre ancien mot de passe.",
+    older_recovery_backup_title:
+      "Utiliser cette sauvegarde de récupération ?",
+    older_recovery_backup_message:
+      "La sauvegarde de récupération sur le serveur est peut-être plus ancienne que la dernière enregistrée sur cet appareil. Cela peut se produire si vous avez créé des codes de récupération ou réinitialisé votre mot de passe dans une ancienne version de l'application. Si vous continuez, tous vos appareils utiliseront les clés de cette sauvegarde et certains messages plus récents pourraient ne pas s'ouvrir. Si vous ne l'avez pas fait ou en cas de doute, sélectionnez Annuler et contactez l'assistance.",
+    older_recovery_backup_confirm: "Utiliser cette sauvegarde",
+    older_recovery_backup_refused:
+      "La sauvegarde de récupération sur le serveur est plus ancienne que la dernière enregistrée sur cet appareil. Contactez l'assistance pour obtenir de l'aide.",
     review_keys_left_locked:
       "Votre compte a une nouvelle clé de chiffrement. Pour lire vos anciens e-mails, sélectionnez Récupérer les données dans la bannière et saisissez votre ancien mot de passe.",
     review_codes_left: "Il reste {{count}} codes de récupération.",

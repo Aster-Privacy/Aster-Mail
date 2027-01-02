@@ -12974,6 +12974,12 @@ export const nl = {
     recovery_previous_password_use: "Mijn vorige wachtwoord invoeren",
     recovery_previous_password_skipped_warning:
       "Je krijgt een nieuwe versleutelingssleutel, zodat je de e-mail kunt lezen die je vanaf nu ontvangt. Je eerdere e-mail blijft vergrendeld tot je Gegevens herstellen selecteert en je vorige wachtwoord invoert.",
+    older_recovery_backup_title: "Deze herstelback-up gebruiken?",
+    older_recovery_backup_message:
+      "De herstelback-up op de server is mogelijk ouder dan de laatste die op dit apparaat is opgeslagen. Dit kan gebeuren als je herstelcodes hebt gemaakt of je wachtwoord opnieuw hebt ingesteld in een oudere versie van de app. Als je doorgaat, gebruiken al je apparaten de sleutels in deze back-up en kunnen sommige nieuwere berichten mogelijk niet worden geopend. Als je dit niet hebt gedaan of het niet zeker weet, selecteer je Annuleren en neem je contact op met support.",
+    older_recovery_backup_confirm: "Deze back-up gebruiken",
+    older_recovery_backup_refused:
+      "De herstelback-up op de server is ouder dan de laatste die op dit apparaat is opgeslagen. Neem contact op met support voor hulp.",
     review_keys_left_locked:
       "Je account heeft een nieuwe versleutelingssleutel. Als je je eerdere e-mail wilt lezen, selecteer je Gegevens herstellen in de banner en voer je je vorige wachtwoord in.",
     review_codes_left: "Nog {{count}} herstelcodes over.",

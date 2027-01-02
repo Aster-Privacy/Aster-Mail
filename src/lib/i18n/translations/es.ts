@@ -13023,6 +13023,12 @@ export const es = {
     recovery_previous_password_use: "Introducir mi contraseña anterior",
     recovery_previous_password_skipped_warning:
       "Recibirás una clave de cifrado nueva, así que podrás leer el correo que recibas a partir de ahora. Tu correo anterior seguirá bloqueado hasta que selecciones Recuperar datos e introduzcas tu contraseña anterior.",
+    older_recovery_backup_title: "¿Usar esta copia de recuperación?",
+    older_recovery_backup_message:
+      "Es posible que la copia de recuperación del servidor sea más antigua que la última que se guardó en este dispositivo. Esto puede ocurrir si creaste códigos de recuperación o restableciste tu contraseña en una versión anterior de la aplicación. Si continúas, todos tus dispositivos usarán las claves de esta copia y es posible que algunos mensajes más recientes no se abran. Si no lo hiciste o no tienes la certeza, selecciona Cancelar y contacta con el soporte.",
+    older_recovery_backup_confirm: "Usar esta copia",
+    older_recovery_backup_refused:
+      "La copia de recuperación del servidor es más antigua que la última que se guardó en este dispositivo. Contacta con el soporte para obtener ayuda.",
     review_keys_left_locked:
       "Tu cuenta tiene una clave de cifrado nueva. Para leer tu correo anterior, selecciona Recuperar datos en el aviso e introduce tu contraseña anterior.",
     review_codes_left: "Quedan {{count}} códigos de recuperación.",

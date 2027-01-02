@@ -13035,6 +13035,12 @@ export const it = {
     recovery_previous_password_use: "Inserisci la password precedente",
     recovery_previous_password_skipped_warning:
       "Ricevi una nuova chiave di crittografia, quindi puoi leggere le email che ricevi da ora in poi. Le email precedenti restano bloccate finché non selezioni Recupera dati e inserisci la password precedente.",
+    older_recovery_backup_title: "Usare questo backup di recupero?",
+    older_recovery_backup_message:
+      "Il backup di recupero sul server potrebbe essere meno recente dell'ultimo salvato su questo dispositivo. Può succedere se hai creato codici di recupero o reimpostato la password in una versione precedente dell'app. Se continui, tutti i tuoi dispositivi useranno le chiavi di questo backup e alcuni messaggi più recenti potrebbero non aprirsi. Se non l'hai fatto o hai dubbi, seleziona Annulla e contatta l'assistenza.",
+    older_recovery_backup_confirm: "Usa questo backup",
+    older_recovery_backup_refused:
+      "Il backup di recupero sul server è meno recente dell'ultimo salvato su questo dispositivo. Contatta l'assistenza per ricevere aiuto.",
     review_keys_left_locked:
       "Il tuo account ha una nuova chiave di crittografia. Per leggere le email precedenti, seleziona Recupera dati nel banner e inserisci la password precedente.",
     review_codes_left: "Restano {{count}} codici di recupero.",

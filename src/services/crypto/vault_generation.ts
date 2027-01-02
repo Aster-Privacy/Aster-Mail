@@ -28,6 +28,7 @@ import {
   KEPT_CONTACT_KEYS_PREFIX,
 } from "./kept_contact_key_marker";
 import { KEPT_CONTACT_OWNER_PREFIX } from "./kept_contact_key_owner";
+import { raise_recovery_backup_floor } from "./recovery_backup_floor";
 import {
   type KeyRecordVault,
   readable_vault_markers,
@@ -46,6 +47,7 @@ type GenerationVault = Pick<
   | "identity_key"
   | "previous_keys"
   | "legacy_identity_keys"
+  | "recovery_backup_generation"
 > &
   KeyRecordVault;
 
@@ -412,6 +414,13 @@ export function pin_vault_generation(
 
   open_generations.set(user_id, facts.generation);
   pin_facts(user_id, facts);
+
+  if (
+    vault_ownership(user_id, vault) === "lineage" &&
+    facts.generation >= read_vault_generation_pin(user_id)
+  ) {
+    raise_recovery_backup_floor(user_id, vault.recovery_backup_generation ?? 0);
+  }
 }
 
 export function forget_open_generation(user_id: string): void {

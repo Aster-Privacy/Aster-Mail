@@ -13069,6 +13069,13 @@ export const de = {
     recovery_previous_password_use: "Vorheriges Passwort eingeben",
     recovery_previous_password_skipped_warning:
       "Du erhältst einen neuen Verschlüsselungsschlüssel und kannst damit alle E-Mails lesen, die du ab jetzt bekommst. Deine früheren E-Mails bleiben gesperrt, bis du Daten wiederherstellen auswählst und dein vorheriges Passwort eingibst.",
+    older_recovery_backup_title:
+      "Diese Wiederherstellungssicherung verwenden?",
+    older_recovery_backup_message:
+      "Die Wiederherstellungssicherung auf dem Server ist möglicherweise älter als die letzte, die auf diesem Gerät gespeichert wurde. Das kann passieren, wenn du in einer älteren Version der App Wiederherstellungscodes erstellt oder dein Passwort zurückgesetzt hast. Wenn du fortfährst, verwenden alle deine Geräte die Schlüssel aus dieser Sicherung, und einige neuere Nachrichten lassen sich möglicherweise nicht öffnen. Wenn du das nicht getan hast oder dir nicht sicher bist, wähle „Abbrechen“ und wende dich an den Support.",
+    older_recovery_backup_confirm: "Diese Sicherung verwenden",
+    older_recovery_backup_refused:
+      "Die Wiederherstellungssicherung auf dem Server ist älter als die letzte, die auf diesem Gerät gespeichert wurde. Wende dich an den Support, um Hilfe zu erhalten.",
     review_keys_left_locked:
       "Dein Konto hat einen neuen Verschlüsselungsschlüssel. Um deine früheren E-Mails zu lesen, wähle im Banner Daten wiederherstellen und gib dein vorheriges Passwort ein.",
     review_codes_left: "Noch {{count}} Wiederherstellungscodes übrig.",
