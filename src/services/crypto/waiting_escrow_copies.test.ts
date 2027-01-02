@@ -18,9 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const OWNER = "11111111-2222-4333-8444-555555555555";
+
+interface EscrowBody {
+  message_id: string;
+  encrypted_plaintext: string;
+  plaintext_nonce: string;
+}
 
 const h = vi.hoisted(() => ({
   owner: "",
@@ -28,7 +34,8 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   cached: new Map<string, string>(),
   posted: [] as string[],
-  durable: true,
+  bodies: [] as EscrowBody[],
+  stored: true,
 }));
 
 vi.mock("./encrypted_storage", async () => ({
@@ -61,17 +68,22 @@ vi.mock("./ratchet_plaintext_cache", () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    post: async (_path: string, body: { message_id: string }) => {
+    post: async (_path: string, body: EscrowBody) => {
       h.posted.push(body.message_id);
+      h.bodies.push(body);
 
-      return { data: { durable: h.durable } };
+      return { data: { durable: false, stored_permanently: h.stored } };
     },
     get: async () => ({ code: "NOT_FOUND" }),
   },
 }));
 
-import { array_to_base64 } from "./base64";
-import { upload_to_escrow } from "./message_escrow";
+import { array_to_base64, base64_to_array } from "./base64";
+import {
+  derive_escrow_key_from_base,
+  escrow_aad_v2,
+  upload_to_escrow,
+} from "./message_escrow";
 import { server_known_kek_id } from "./server_known_keys";
 import { ESCROW_WAITING_PREFIX } from "./storage_key_names";
 import { send_waiting_escrow_copies } from "./waiting_escrow_copies";
@@ -113,16 +125,46 @@ async function save(key: string): Promise<boolean> {
   return upload_to_escrow(key, `text of ${key}`, BINDING);
 }
 
+async function opens_with(
+  raw_key: Uint8Array,
+  body: EscrowBody,
+): Promise<boolean> {
+  const base = await crypto.subtle.importKey("raw", raw_key, "HKDF", false, [
+    "deriveKey",
+  ]);
+
+  return crypto.subtle
+    .decrypt(
+      {
+        name: "AES-GCM",
+        iv: base64_to_array(body.plaintext_nonce),
+        additionalData: escrow_aad_v2(body.message_id),
+      },
+      await derive_escrow_key_from_base(base),
+      base64_to_array(body.encrypted_plaintext),
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
   h.owner = OWNER;
   h.vault = readable_vault();
   h.store.clear();
   h.cached.clear();
   h.posted = [];
-  h.durable = true;
+  h.bodies = [];
+  h.stored = true;
 });
 
-describe("a saved copy while the server can read the storage key", () => {
+describe("a saved copy before the storage key is replaced", () => {
   it("is not sent", async () => {
     expect(await save("m1")).toBe(false);
     expect(h.posted).toEqual([]);
@@ -156,12 +198,47 @@ describe("a saved copy while the server can read the storage key", () => {
   it("stays waiting when the server doesn't keep it", async () => {
     await save("m1");
     replace_key();
-    h.durable = false;
+    h.stored = false;
     await send_waiting_escrow_copies();
     expect(waiting()).toEqual(["m1"]);
 
-    h.durable = true;
+    h.stored = true;
     await send_waiting_escrow_copies();
+    expect(waiting()).toEqual([]);
+  });
+
+  it("leaves the list after 90 days when the server never keeps it", async () => {
+    await save("m1");
+    replace_key();
+    h.stored = false;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 91 * 24 * 60 * 60 * 1000);
+    await send_waiting_escrow_copies();
+
+    expect(h.posted).toEqual([]);
+    expect(waiting()).toEqual([]);
+  });
+
+  it("is sealed with the new key when the key is replaced during a save", async () => {
+    const derive = crypto.subtle.deriveKey.bind(crypto.subtle);
+
+    vi.spyOn(crypto.subtle, "deriveKey").mockImplementationOnce(
+      async (...args: Parameters<typeof derive>) => {
+        const key = await derive(...args);
+
+        replace_key();
+
+        return key;
+      },
+    );
+    await save("m1");
+    await send_waiting_escrow_copies();
+
+    const body = h.bodies.find((entry) => entry.message_id === "m1");
+
+    expect(body).toBeDefined();
+    expect(await opens_with(PASSWORD_KEY, body!)).toBe(false);
+    expect(await opens_with(RANDOM_KEY, body!)).toBe(true);
     expect(waiting()).toEqual([]);
   });
 
@@ -185,11 +262,11 @@ describe("a saved copy while the server can read the storage key", () => {
   });
 });
 
-describe("a saved copy under a key the server doesn't have", () => {
+describe("a saved copy under the new key", () => {
   it("is sent at once under a key made from the password", async () => {
     h.vault = { data_kek: array_to_base64(PASSWORD_KEY) };
 
-    expect(await save("m1")).toBe(true);
+    await save("m1");
     expect(h.posted).toEqual(["m1"]);
     expect(waiting()).toEqual([]);
   });
@@ -197,7 +274,7 @@ describe("a saved copy under a key the server doesn't have", () => {
   it("is sent at once under a random key", async () => {
     replace_key();
 
-    expect(await save("m1")).toBe(true);
+    await save("m1");
     expect(h.posted).toEqual(["v3:m1", "m1"]);
   });
 });

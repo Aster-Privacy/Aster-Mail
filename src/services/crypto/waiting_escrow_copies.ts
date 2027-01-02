@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { PlaintextBinding } from "./ratchet_plaintext_cache";
-import type { EscrowOpening } from "./message_escrow";
+import type { EscrowOpening, SavedCopy } from "./message_escrow";
 
 import { account_write_epoch } from "./account_write_gate";
 import { encrypted_get, encrypted_update } from "./encrypted_storage";
@@ -53,10 +53,26 @@ type UploadCopy = (
   unconfirmed_sender: boolean,
   downgraded: boolean,
   opening: EscrowOpening,
-) => Promise<boolean>;
+) => Promise<SavedCopy>;
 
 function waiting_name(owner: string): Promise<string> {
   return scoped_storage_name(ESCROW_WAITING_PREFIX, owner, WAITING_LIST);
+}
+
+let list_writes: Promise<void> = Promise.resolve();
+
+function write_waiting_list(
+  owner: string,
+  build: (current: WaitingCopies | null) => WaitingCopies,
+  since: number,
+): Promise<void> {
+  const written = list_writes.then(async () =>
+    encrypted_update<WaitingCopies>(await waiting_name(owner), build, since),
+  );
+
+  list_writes = written.catch(() => undefined);
+
+  return written;
 }
 
 export async function hold_escrow_copy(
@@ -68,8 +84,8 @@ export async function hold_escrow_copy(
 
   if (!owner) return;
 
-  await encrypted_update<WaitingCopies>(
-    await waiting_name(owner),
+  await write_waiting_list(
+    owner,
     (current) => ({
       ...current,
       [dedupe_key]: { ...copy, skipped_at: Date.now() },
@@ -85,8 +101,8 @@ async function forget_waiting_copies(
 ): Promise<void> {
   if (done.size === 0) return;
 
-  await encrypted_update<WaitingCopies>(
-    await waiting_name(owner),
+  await write_waiting_list(
+    owner,
     (current) =>
       Object.fromEntries(
         Object.entries(current ?? {}).filter(
@@ -102,16 +118,18 @@ async function send_waiting_copy(
   copy: WaitingCopy,
   upload: UploadCopy,
 ): Promise<boolean> {
+  if (Date.now() - copy.skipped_at > RETENTION_MS) return true;
+
   const plaintext = await get_cached_ratchet_plaintext(
     dedupe_key,
     copy.binding,
   );
 
-  if (plaintext === null) return Date.now() - copy.skipped_at > RETENTION_MS;
+  if (plaintext === null) return false;
 
   const saved = await read_cached_opening(dedupe_key, copy.binding);
 
-  return upload(
+  const sent = await upload(
     dedupe_key,
     plaintext,
     copy.binding,
@@ -119,6 +137,8 @@ async function send_waiting_copy(
     copy.downgraded || saved?.downgraded === true,
     copy.opening,
   );
+
+  return sent.stored;
 }
 
 async function send_all(owner: string, upload: UploadCopy): Promise<void> {
@@ -149,7 +169,7 @@ export function send_waiting_escrow_copies(): Promise<void> {
   if (!owner || is_storage_key_server_readable()) return Promise.resolve();
 
   in_flight ??= import("./message_escrow")
-    .then(({ upload_to_escrow }) => send_all(owner, upload_to_escrow))
+    .then(({ save_escrow_copy }) => send_all(owner, save_escrow_copy))
     .catch((caught) =>
       ignore_error("services/crypto/waiting_escrow_copies:send", caught),
     )

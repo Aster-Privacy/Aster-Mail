@@ -36,12 +36,17 @@ import {
   type IdentityEscrowKey,
   identity_escrow_row_id,
 } from "./identity_escrow";
+import { wait_for_storage_key } from "./storage_key_gate";
 import {
+  get_storage_write_key_bytes,
   is_storage_key_server_readable,
   load_storage_write_key_bytes,
   load_verifying_storage_key_bytes,
 } from "./storage_write_key";
-import { hold_escrow_copy } from "./waiting_escrow_copies";
+import {
+  hold_escrow_copy,
+  send_waiting_escrow_copies,
+} from "./waiting_escrow_copies";
 import { decrypt_with_legacy_derived_keys } from "./legacy_keks";
 import { stored_unbound_policy } from "./aes_gcm_aad_fallback";
 import {
@@ -493,12 +498,19 @@ function copy_scope() {
   return { current, remember, allows_older };
 }
 
+export interface SavedCopy {
+  stored: boolean;
+  durable: boolean;
+}
+
+const NOT_SAVED: SavedCopy = { stored: false, durable: false };
+
 async function post_escrow_entry(
   escrow_key: CryptoKey,
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<{ stored: boolean; durable: boolean }> {
+): Promise<SavedCopy> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -537,29 +549,54 @@ export async function upload_to_escrow(
   downgraded = false,
   opening: EscrowOpening = {},
 ): Promise<boolean> {
-  if (!dedupe_key || !plaintext) return false;
+  const saved = await save_escrow_copy(
+    dedupe_key,
+    plaintext,
+    binding,
+    unconfirmed_sender,
+    downgraded,
+    opening,
+  );
+
+  return saved.durable;
+}
+
+export async function save_escrow_copy(
+  dedupe_key: string,
+  plaintext: string,
+  binding: PlaintextBinding,
+  unconfirmed_sender: boolean,
+  downgraded: boolean,
+  opening: EscrowOpening,
+): Promise<SavedCopy> {
+  if (!dedupe_key || !plaintext) return NOT_SAVED;
 
   if (new TextEncoder().encode(plaintext).length > MAX_ESCROW_PLAINTEXT_BYTES) {
-    return false;
+    return NOT_SAVED;
   }
 
-  if (binding.owner_id !== get_vault_owner_id()) return false;
+  if (binding.owner_id !== get_vault_owner_id()) return NOT_SAVED;
 
   const copies = copy_scope();
   const since = account_write_epoch();
-  const escrow_key = await get_escrow_key();
 
-  if (!escrow_key) return false;
+  await wait_for_storage_key();
 
-  if (is_storage_key_server_readable()) {
-    if (!copies.current()) return false;
+  const key_was_waiting = is_storage_key_server_readable();
+  const escrow_key = await escrow_key_from(get_storage_write_key_bytes());
+
+  if (!escrow_key) return NOT_SAVED;
+
+  if (key_was_waiting || is_storage_key_server_readable()) {
+    if (!copies.current()) return NOT_SAVED;
     await hold_escrow_copy(
       dedupe_key,
       { binding, unconfirmed_sender, downgraded, opening },
       since,
     );
+    void send_waiting_escrow_copies();
 
-    return false;
+    return NOT_SAVED;
   }
 
   const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
@@ -567,7 +604,7 @@ export async function upload_to_escrow(
 
   const verifying_key = await get_verifying_escrow_key();
 
-  if (!copies.current()) return false;
+  if (!copies.current()) return NOT_SAVED;
   const bound_copy = verifying_key
     ? await post_escrow_entry(
         verifying_key,
@@ -589,27 +626,28 @@ export async function upload_to_escrow(
       )
     : null;
 
-  const bound_durable = bound_copy ? bound_copy.durable : null;
-
   if (bound_copy?.stored) await copies.remember(dedupe_key);
-  if (!copies.current()) return false;
+  if (!copies.current()) return NOT_SAVED;
 
   if (
     stored_unbound_policy() === "refuse_unbound" ||
     (await unbound_escrow_writes_retired())
   ) {
-    return bound_durable === true;
+    return bound_copy ?? NOT_SAVED;
   }
 
-  if (!copies.current()) return false;
-  const unbound_durable = await post_escrow_entry(
+  if (!copies.current()) return NOT_SAVED;
+  const unbound_copy = await post_escrow_entry(
     escrow_key,
     dedupe_key,
     new TextEncoder().encode(plaintext),
     escrow_aad_v2(dedupe_key),
   );
 
-  return unbound_durable.durable && bound_durable !== false;
+  return {
+    stored: unbound_copy.stored && bound_copy?.stored !== false,
+    durable: unbound_copy.durable && bound_copy?.durable !== false,
+  };
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
