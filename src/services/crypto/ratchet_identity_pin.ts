@@ -1074,6 +1074,7 @@ export async function replace_owner_key_pin(
       confirmed: true,
       ...replaced_pin_field(existing, fingerprint),
     } satisfies StoredOwnerKeyPin);
+    await note_accepted_pin_in_lock(slot, null, fingerprint, "known");
     await mark_contact_reviewed(slot);
 
     return "trusted" as const;
@@ -1218,6 +1219,7 @@ export async function trust_recipient_keys(
     }
 
     const same_key = known_pin?.fingerprint === fingerprint;
+    const is_undated_offer = accepted_bundle !== null && signed_at === null;
     const identity_pin: StoredIdentityPin | null = fingerprint
       ? {
           fingerprint,
@@ -1231,7 +1233,9 @@ export async function trust_recipient_keys(
             address_rooted || (same_key && known_pin?.address_rooted === true),
           ),
           ...signed_at_field(known_pin?.signed_at, signed_at),
-          ...(same_key && !is_signed_before_pin(known_pin?.signed_at, signed_at)
+          ...(same_key &&
+          !is_undated_offer &&
+          !is_signed_before_pin(known_pin?.signed_at, signed_at)
             ? keys_digest_field(known_pin, null, null)
             : {}),
           ...replaced_pin_field(known_pin, fingerprint),
