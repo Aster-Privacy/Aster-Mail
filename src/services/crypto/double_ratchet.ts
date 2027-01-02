@@ -95,6 +95,7 @@ const MAX_HEADER_VERSION = HEADER_VERSION_COMMITTED;
 const RAW_P256_PUBLIC_KEY_LEN = 65;
 const GCM_NONCE_LEN = 12;
 const ENCODED_NONCE_MAX_LEN = 24;
+const REPLACED_SESSION_EPOCH_LEAD = 1000;
 
 interface RatchetKeyPair {
   public_key: Uint8Array;
@@ -468,8 +469,6 @@ export class InvalidRatchetStateError extends Error {
     this.name = "InvalidRatchetStateError";
   }
 }
-
-const REPLACED_SESSION_EPOCH_LEAD = 1000;
 
 export class DoubleRatchet {
   private state: RatchetState;
@@ -1035,16 +1034,12 @@ export class DoubleRatchet {
     this.state.dirty_since_sync = true;
   }
 
-  outrank_session(previous: SerializedState): void {
-    this.state.epoch = (previous.state.epoch ?? 0) + REPLACED_SESSION_EPOCH_LEAD;
-    this.state.created_at = Math.max(
-      this.state.created_at,
-      previous.state.updated_at + 1,
-    );
-    this.state.updated_at = Math.max(
-      this.state.updated_at,
-      this.state.created_at,
-    );
+  outrank_session({ state: previous }: SerializedState): void {
+    const created_at = Math.max(this.state.created_at, previous.updated_at + 1);
+
+    this.state.epoch = (previous.epoch ?? 0) + REPLACED_SESSION_EPOCH_LEAD;
+    this.state.created_at = created_at;
+    this.state.updated_at = Math.max(this.state.updated_at, created_at);
     this.state.dirty_since_sync = true;
   }
 
