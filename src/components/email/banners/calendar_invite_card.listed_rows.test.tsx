@@ -111,6 +111,8 @@ const { clear_attachment_meta_cache } =
   await import("@/services/attachment_meta_cache");
 const { clear_attachment_preview_cache } =
   await import("@/services/attachment_preview_cache");
+const { clear_sent_file_lists, record_sent_file_list } =
+  await import("@/services/crypto/sent_file_list");
 const { clear_attachment_keys, register_envelope_attachment_keys } =
   await import("@/services/crypto/inbound_attachment_keys");
 
@@ -206,6 +208,7 @@ beforeEach(() => {
   save_request_response.mockClear();
   decrypt_attachment_meta.mockClear();
   clear_attachment_keys();
+  clear_sent_file_lists();
   clear_attachment_meta_cache();
   clear_attachment_preview_cache();
 });
@@ -259,6 +262,19 @@ describe.each([
     expect(decrypt_attachment_meta).toHaveBeenCalled();
     for (const [, , mail_item_id] of decrypt_attachment_meta.mock.calls)
       expect(mail_item_id).toBe("mail-1");
+  });
+
+  it.each([
+    ["the file that was sent", "session", true],
+    ["a file that is not the one sent", "sent_key", false],
+  ])("handles %s on a sent message", async (_case, key, is_shown) => {
+    record_sent_file_list("mail-1", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key }],
+    });
+    stored_rows.current = [invite_row("mail-1")];
+
+    expect(await shows_card(hint)).toBe(is_shown);
   });
 
   it.each([

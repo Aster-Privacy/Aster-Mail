@@ -38,7 +38,7 @@ interface AttachmentCardProps {
   att: DecryptedAttachmentInfo;
   is_downloading: boolean;
   is_password_protected?: boolean;
-  is_unverified?: boolean;
+  unverified_desc?: string;
   on_click: () => void;
   on_download: (e: React.MouseEvent) => void;
 }
@@ -88,7 +88,7 @@ export function AttachmentCard({
   att,
   is_downloading,
   is_password_protected = false,
-  is_unverified = false,
+  unverified_desc,
   on_click,
   on_download,
 }: AttachmentCardProps) {
@@ -148,11 +148,11 @@ export function AttachmentCard({
             ) : (
               <FileMeta att={att} />
             )}
-            {is_unverified && (
+            {unverified_desc && (
               <span
                 className="mt-0.5 flex-shrink-0 whitespace-pre text-[11px] leading-4 text-txt-muted"
                 data-testid="attachment_unverified"
-                title={t("common.file_unverified_desc")}
+                title={unverified_desc}
               >
                 {` · ${t("mail.email_auth_unverified")}`}
               </span>

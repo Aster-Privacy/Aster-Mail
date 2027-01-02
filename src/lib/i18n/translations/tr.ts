@@ -1972,6 +1972,9 @@ export const tr = {
       "Anahtarlarınızı yeniden yüklemek için oturumu kapatıp yeniden oturum açın. Mesaj hâlâ açılmazsa hello@astermail.org ile iletişime geçin.",
     files_protected_in_transit:
       "Bu dosyalar aktarım sırasında korunmuş ve şifrelenmiştir.",
+    changed_file_title: "Bu dosya eşleşmiyor",
+    changed_file_desc:
+      "Bu dosya, bu iletiyle gönderilen dosyayla eşleşmiyor ve değiştirilmiş olabilir. Dosyayı tanımıyorsanız açmayın.",
     file_unverified_desc:
       "Aster, bu dosyanın içe aktarıldıktan sonra değişmediğini doğrulayamıyor.",
     files_outside_encrypted_label: "Şifreli mesajın dışında",

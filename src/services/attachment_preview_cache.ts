@@ -22,6 +22,7 @@ import {
   list_attachments,
   type MailAttachment,
 } from "@/services/api/attachments";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
@@ -311,6 +312,7 @@ export async function prefetch_attachment_previews(
         );
 
         if (!current() || !is_previewable_image(meta.content_type)) return;
+        if (!(await is_sent_file_row(mail_item_id, att, meta))) return;
 
         const data = await decrypt_attachment_data(
           att.encrypted_data,

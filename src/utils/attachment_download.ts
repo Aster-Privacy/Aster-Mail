@@ -31,6 +31,7 @@ import {
   AttachmentIntegrityError,
   AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 
 export class AttachmentTemporarilyUnavailableError extends Error {
@@ -87,8 +88,9 @@ export async function fetch_attachment_for_download(
 export async function download_attachment_by_id(
   attachment_id: string,
   mail_item_id: string,
-  envelope_source?: string,
-): Promise<{ is_unverified: boolean }> {
+  envelope_source: string | undefined,
+  confirm_changed_file: () => Promise<boolean>,
+): Promise<{ is_unverified: boolean } | null> {
   const attachment = await fetch_attachment_for_download(
     attachment_id,
     mail_item_id,
@@ -99,6 +101,13 @@ export async function download_attachment_by_id(
     attachment.mail_item_id,
     attachment.seq_num,
   );
+
+  if (
+    !(await is_sent_file_row(mail_item_id, attachment, meta)) &&
+    !(await confirm_changed_file())
+  ) {
+    return null;
+  }
 
   const data = await decrypt_attachment_data(
     attachment.encrypted_data,

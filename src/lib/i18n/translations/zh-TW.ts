@@ -1520,6 +1520,9 @@ export const zh_TW = {
     message_end_to_end_encrypted: "這封郵件已端對端加密。",
     files_end_to_end_encrypted: "這些檔案已端對端加密。",
     files_protected_in_transit: "這些檔案在傳輸過程中受到保護和加密。",
+    changed_file_title: "此檔案不一致",
+    changed_file_desc:
+      "此檔案與隨此郵件傳送的檔案不一致，可能已被替換。如果您不認得此檔案，請勿開啟。",
     file_unverified_desc: "Aster 無法確認此檔案自匯入後未被更改。",
     files_outside_encrypted_label: "不在加密郵件內",
     files_outside_encrypted: "這些檔案不屬於加密郵件。請僅在信任寄件者時開啟。",

@@ -1706,6 +1706,9 @@ export const pt = {
     empty: "Vazio",
     files_protected_in_transit:
       "Estes ficheiros foram protegidos e encriptados em trânsito.",
+    changed_file_title: "Este ficheiro não corresponde",
+    changed_file_desc:
+      "Este ficheiro não corresponde ao que foi enviado com esta mensagem e pode ter sido substituído. Se não o reconhecer, não o abra.",
     file_unverified_desc:
       "O Aster não consegue confirmar que este ficheiro não mudou desde a importação.",
     files_outside_encrypted_label: "Fora da mensagem encriptada",

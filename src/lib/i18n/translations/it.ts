@@ -2004,6 +2004,9 @@ export const it = {
     files_end_to_end_encrypted: "Questi file sono crittografati end-to-end.",
     files_protected_in_transit:
       "Questi file sono stati protetti e crittografati durante il transito.",
+    changed_file_title: "Questo file non corrisponde",
+    changed_file_desc:
+      "Questo file non corrisponde a quello inviato con questo messaggio, quindi potrebbe essere stato sostituito. Se non lo riconosci, non aprirlo.",
     file_unverified_desc:
       "Aster non può confermare che questo file sia rimasto invariato dopo l'importazione.",
     files_outside_encrypted_label: "Fuori dal messaggio crittografato",

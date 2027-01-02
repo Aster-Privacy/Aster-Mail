@@ -280,6 +280,7 @@ describe("MobileThreadMessage attachments", () => {
       "att-0",
       MAIL_ITEM_ID,
       undefined,
+      expect.any(Function),
     );
   });
 
@@ -326,6 +327,7 @@ describe("MobileThreadMessage attachments", () => {
         "att-0",
         MAIL_ITEM_ID,
         envelope_source,
+        expect.any(Function),
       );
     },
   );

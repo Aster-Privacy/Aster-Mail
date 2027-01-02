@@ -1521,6 +1521,9 @@ export const zh_CN = {
     message_end_to_end_encrypted: "这封邮件已端到端加密。",
     files_end_to_end_encrypted: "这些文件已端到端加密。",
     files_protected_in_transit: "这些文件在传输过程中受到保护和加密。",
+    changed_file_title: "此文件不一致",
+    changed_file_desc:
+      "此文件与随此邮件发送的文件不一致，可能已被替换。如果您不认识此文件，请勿打开。",
     file_unverified_desc:
       "Aster 无法确认此文件自导入后未被更改。",
     files_outside_encrypted_label: "不在加密邮件内",

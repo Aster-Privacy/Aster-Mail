@@ -1658,6 +1658,9 @@ export const nl = {
     files_end_to_end_encrypted: "Deze bestanden zijn end-to-end versleuteld.",
     files_protected_in_transit:
       "Deze bestanden waren beveiligd en versleuteld tijdens het transport.",
+    changed_file_title: "Dit bestand komt niet overeen",
+    changed_file_desc:
+      "Dit bestand komt niet overeen met het bestand dat met dit bericht is verzonden. Het is mogelijk vervangen. Als je het niet herkent, open het dan niet.",
     file_unverified_desc:
       "Aster kan niet bevestigen dat dit bestand ongewijzigd is sinds je het hebt geïmporteerd.",
     files_outside_encrypted_label: "Niet in het versleutelde bericht",

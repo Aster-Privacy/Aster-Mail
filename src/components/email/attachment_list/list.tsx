@@ -61,6 +61,12 @@ import {
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import {
+  has_sent_file_list,
+  is_off_sent_file_list,
+} from "@/services/crypto/sent_file_list";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
+import { use_changed_file_warning } from "@/hooks/use_changed_file_warning";
 import { is_unverified_attachment } from "@/services/crypto/unverified_attachment";
 import { attachment_row_key } from "@/lib/attachment_row_owner";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
@@ -107,6 +113,10 @@ import {
   note_attachment_opened,
   note_locked_attachment,
 } from "@/services/locked_attachment_store";
+
+function changed_file_key(att: DecryptedAttachmentInfo): string {
+  return `${attachment_row_key(att)}:${att.meta_nonce}:${att.encrypted_meta}`;
+}
 
 const UNKNOWN_COUNT_LOADING_DELAY_MS = 400;
 
@@ -289,6 +299,9 @@ function ServerAttachmentList({
               info.mail_item_id,
               info.seq_num,
             );
+
+            if (!(await is_sent_file_row(mail_item_id, info, meta))) return;
+
             const data = await decrypt_attachment_data(
               info.encrypted_data,
               info.data_nonce,
@@ -319,7 +332,7 @@ function ServerAttachmentList({
         }),
       );
     },
-    [],
+    [mail_item_id],
   );
 
   const generate_pdf_thumbnails = useCallback(
@@ -370,6 +383,9 @@ function ServerAttachmentList({
             att.mail_item_id,
             att.seq_num,
           );
+
+          if (!(await is_sent_file_row(mail_item_id, att, meta))) continue;
+
           const data = await decrypt_attachment_data(
             att.encrypted_data,
             att.data_nonce,
@@ -430,7 +446,7 @@ function ServerAttachmentList({
         }
       }
     },
-    [],
+    [mail_item_id],
   );
 
   const ensure_attachment_bytes = useCallback(
@@ -796,6 +812,106 @@ function ServerAttachmentList({
     [t],
   );
 
+  const { confirm_changed_file, changed_file_dialog } =
+    use_changed_file_warning();
+  const accepted_files_ref = useRef<Map<string, DecryptedAttachmentInfo>>(
+    new Map(),
+  );
+  const changed_preview_url_ref = useRef<string | null>(null);
+  const open_request_ref = useRef(0);
+  const [changed_files, set_changed_files] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+
+  const accept_file = useCallback(
+    async (
+      att: DecryptedAttachmentInfo,
+    ): Promise<{ file: DecryptedAttachmentInfo; is_changed: boolean } | null> => {
+      if (!has_sent_file_list(mail_item_id)) {
+        return { file: att, is_changed: false };
+      }
+
+      const key = changed_file_key(att);
+      const accepted = accepted_files_ref.current.get(key);
+
+      if (accepted) return { file: accepted, is_changed: true };
+
+      const meta = await decrypt_attachment_meta(
+        att.encrypted_meta,
+        att.meta_nonce,
+        att.mail_item_id,
+        att.seq_num,
+      );
+
+      if (!is_off_sent_file_list(mail_item_id, att.seq_num, meta.session_key)) {
+        return { file: att, is_changed: false };
+      }
+
+      const hydrated = await ensure_attachment_bytes(att);
+
+      if (await is_sent_file_row(mail_item_id, hydrated, meta)) {
+        return { file: hydrated, is_changed: false };
+      }
+
+      set_changed_files((prev) =>
+        prev.has(key) ? prev : new Set(prev).add(key),
+      );
+      open_request_ref.current += 1;
+      set_preview_state(null);
+      if (!(await confirm_changed_file())) return null;
+      accepted_files_ref.current.set(key, hydrated);
+
+      return { file: hydrated, is_changed: true };
+    },
+    [mail_item_id, ensure_attachment_bytes, confirm_changed_file],
+  );
+
+  useEffect(() => {
+    if (is_unopened || !has_sent_file_list(mail_item_id)) return;
+
+    let cancelled = false;
+
+    async function find_changed_files() {
+      for (const att of attachments) {
+        try {
+          const meta = await decrypt_attachment_meta(
+            att.encrypted_meta,
+            att.meta_nonce,
+            att.mail_item_id,
+            att.seq_num,
+          );
+
+          if (cancelled) return;
+          if (
+            !att.encrypted_data ||
+            !is_off_sent_file_list(mail_item_id, att.seq_num, meta.session_key)
+          ) {
+            continue;
+          }
+          if (await is_sent_file_row(mail_item_id, att, meta)) continue;
+          if (cancelled) return;
+
+          const key = changed_file_key(att);
+
+          set_changed_files((prev) =>
+            prev.has(key) ? prev : new Set(prev).add(key),
+          );
+        } catch (caught) {
+          ignore_error(
+            "components/email/attachment_list/list:find_changed_files",
+            caught,
+          );
+        }
+      }
+    }
+
+    void find_changed_files();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attachments, is_unopened, mail_item_id, sent_encryption_scope]);
+
   const handle_download = useCallback(
     async (att: DecryptedAttachmentInfo, e?: React.MouseEvent) => {
       if (e) {
@@ -805,7 +921,12 @@ function ServerAttachmentList({
       set_downloading(attachment_row_key(att));
 
       try {
-        const hydrated = await ensure_attachment_bytes(att);
+        const accepted = await accept_file(att);
+
+        if (!accepted) return;
+
+        const hydrated = await ensure_attachment_bytes(accepted.file);
+
         const meta = await decrypt_attachment_meta(
           hydrated.encrypted_meta,
           hydrated.meta_nonce,
@@ -837,7 +958,7 @@ function ServerAttachmentList({
         set_downloading(null);
       }
     },
-    [show_attachment_error, ensure_attachment_bytes],
+    [show_attachment_error, accept_file, ensure_attachment_bytes],
   );
 
   const holds_pdf = useCallback(
@@ -864,9 +985,42 @@ function ServerAttachmentList({
     [],
   );
 
-  const handle_click = useCallback(
-    (att: DecryptedAttachmentInfo) => {
-      if (is_previewable_image(att.content_type) && att.preview_url) {
+  const release_changed_image = useCallback(() => {
+    if (changed_preview_url_ref.current) {
+      URL.revokeObjectURL(changed_preview_url_ref.current);
+    }
+    changed_preview_url_ref.current = null;
+  }, []);
+
+  useEffect(() => release_changed_image, [release_changed_image]);
+
+  const show_changed_image = useCallback(
+    (att: DecryptedAttachmentInfo, blob: Blob) => {
+      release_changed_image();
+
+      const url = URL.createObjectURL(blob);
+
+      changed_preview_url_ref.current = url;
+      set_preview_state({
+        type: "image",
+        src: url,
+        filename: att.filename,
+        att: { ...att, preview_url: undefined },
+      });
+    },
+    [release_changed_image],
+  );
+
+  const open_file = useCallback(
+    (att: DecryptedAttachmentInfo, is_changed: boolean) => {
+      const request = ++open_request_ref.current;
+      const is_latest = () => open_request_ref.current === request;
+
+      if (
+        is_previewable_image(att.content_type) &&
+        att.preview_url &&
+        !is_changed
+      ) {
         set_preview_state({
           type: "image",
           src: att.preview_url,
@@ -899,6 +1053,13 @@ function ServerAttachmentList({
               data,
               hydrated.content_type,
             );
+
+            if (is_changed) {
+              if (is_latest()) show_changed_image(hydrated, blob);
+
+              return;
+            }
+
             const url = set_cached_preview_url(slot, URL.createObjectURL(blob));
 
             set_attachments((prev) =>
@@ -909,6 +1070,7 @@ function ServerAttachmentList({
                   : a,
               ),
             );
+            if (!is_latest()) return;
             set_preview_state({
               type: "image",
               src: url,
@@ -935,6 +1097,7 @@ function ServerAttachmentList({
             }
 
             if (attachment_preview_slot(hydrated) !== slot) return;
+            if (!is_latest()) return;
 
             set_preview_state({
               type: "pdf",
@@ -959,12 +1122,48 @@ function ServerAttachmentList({
       ensure_attachment_bytes,
       show_attachment_error,
       holds_pdf,
+      show_changed_image,
     ],
+  );
+
+  const handle_click = useCallback(
+    (att: DecryptedAttachmentInfo) => {
+      if (!has_sent_file_list(mail_item_id)) {
+        open_file(att, false);
+
+        return;
+      }
+
+      accept_file(att)
+        .then((accepted) => {
+          if (accepted) open_file(accepted.file, accepted.is_changed);
+        })
+        .catch((error) => {
+          show_attachment_error(
+            error,
+            () => handle_click_ref.current?.(att),
+            att.id,
+          );
+        });
+    },
+    [mail_item_id, open_file, accept_file, show_attachment_error],
   );
 
   useEffect(() => {
     handle_click_ref.current = handle_click;
   }, [handle_click]);
+
+  const unverified_desc = (
+    att: DecryptedAttachmentInfo,
+  ): string | undefined => {
+    if (changed_files.has(changed_file_key(att))) {
+      return t("common.changed_file_desc");
+    }
+
+    return is_unverified_attachment(att, envelope_source)
+      ? t("common.file_unverified_desc")
+      : undefined;
+  };
 
   const shown_attachments = useMemo(() => {
     const listed = decrypted_content_tag
@@ -1076,8 +1275,8 @@ function ServerAttachmentList({
     sent_encryption_scope,
   });
   const shows_end_to_end = files_label === "end_to_end";
-  const has_unverified = shown_attachments.some((att) =>
-    is_unverified_attachment(att, envelope_source),
+  const has_unverified = shown_attachments.some(
+    (att) => unverified_desc(att) !== undefined,
   );
   const total_size_bytes = shown_attachments.reduce(
     (total, att) => total + Math.max(0, att.size_bytes || 0),
@@ -1174,7 +1373,7 @@ function ServerAttachmentList({
               is_password_protected={locked_pdf_ids.has(
                 attachment_row_key(att),
               )}
-              is_unverified={is_unverified_attachment(att, envelope_source)}
+              unverified_desc={unverified_desc(att)}
               on_click={() => handle_click(att)}
               on_download={(e) => handle_download(att, e)}
             />
@@ -1182,14 +1381,12 @@ function ServerAttachmentList({
         />
       </div>
 
+      {changed_file_dialog}
+
       <AnimatePresence>
         {preview_state?.type === "image" && (
           <ImagePreviewModal
-            note={
-              is_unverified_attachment(preview_state.att, envelope_source)
-                ? t("common.file_unverified_desc")
-                : undefined
-            }
+            note={unverified_desc(preview_state.att)}
             counter={
               show_image_nav
                 ? `${current_image_index + 1} / ${previewable_images.length}`
@@ -1209,11 +1406,7 @@ function ServerAttachmentList({
           <PdfPreviewModal
             att={preview_state.att}
             filename={preview_state.filename}
-            note={
-              is_unverified_attachment(preview_state.att, envelope_source)
-                ? t("common.file_unverified_desc")
-                : undefined
-            }
+            note={unverified_desc(preview_state.att)}
             on_close={() => set_preview_state(null)}
             reduce_motion={reduce_motion}
           />

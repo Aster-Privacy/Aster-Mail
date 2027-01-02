@@ -2013,6 +2013,9 @@ export const es = {
       "Para recargar tus claves, cierra sesión y vuelve a iniciarla. Si el mensaje sigue sin abrirse, escribe a hello@astermail.org.",
     files_protected_in_transit:
       "Estos archivos fueron protegidos y cifrados en tránsito.",
+    changed_file_title: "Este archivo no coincide",
+    changed_file_desc:
+      "Este archivo no coincide con el que se envió con este mensaje, por lo que es posible que se haya reemplazado. Si no lo reconoces, no lo abras.",
     file_unverified_desc:
       "Aster no puede confirmar que este archivo no haya cambiado desde que lo importaste.",
     files_outside_encrypted_label: "Fuera del mensaje cifrado",

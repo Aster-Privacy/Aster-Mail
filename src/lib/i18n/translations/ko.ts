@@ -1689,6 +1689,9 @@ export const ko = {
     files_end_to_end_encrypted: "이 파일은 종단간 암호화되어 있습니다.",
     files_protected_in_transit:
       "이 파일은 전송 중에 보호되고 암호화되었습니다.",
+    changed_file_title: "이 파일이 일치하지 않음",
+    changed_file_desc:
+      "이 파일은 이 메시지와 함께 보낸 파일과 일치하지 않으므로 교체되었을 수 있습니다. 알 수 없는 파일이면 열지 마세요.",
     file_unverified_desc:
       "Aster는 이 파일이 가져온 이후 변경되지 않았는지 확인할 수 없습니다.",
     files_outside_encrypted_label: "암호화된 메시지에 포함되지 않음",

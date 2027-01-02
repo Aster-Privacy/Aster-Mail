@@ -30,12 +30,14 @@ vi.mock("./memory_key_store", async (import_original) => ({
 import type { Attachment } from "@/components/compose/compose_shared";
 
 import {
+  decrypt_attachment_meta,
   encrypt_attachments_for_send,
   plan_sealed_attachments,
   resolve_attachment_meta,
 } from "./attachment_crypto";
 import { encrypt_envelope_with_bytes } from "./envelope";
 import { clear_sent_file_lists, record_sent_file_list } from "./sent_file_list";
+import { is_sent_file_row } from "./sent_file_rows";
 
 import { stored_attachment_encryption } from "@/components/email/attachment_list/encryption_state";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
@@ -95,6 +97,83 @@ const label_of = (row_seqs: number[]) =>
   }).label;
 
 afterEach(() => clear_sent_file_lists());
+
+async function is_sent_row(
+  row: Awaited<ReturnType<typeof encrypt_attachments_for_send>>[number],
+  seq_num: number,
+): Promise<boolean> {
+  const meta = await decrypt_attachment_meta(
+    row.sender_encrypted_meta,
+    row.sender_meta_nonce,
+    MAIL_ITEM_ID,
+    seq_num,
+  );
+
+  return is_sent_file_row(
+    MAIL_ITEM_ID,
+    {
+      mail_item_id: MAIL_ITEM_ID,
+      seq_num,
+      encrypted_data: row.encrypted_data,
+      data_nonce: row.data_nonce,
+    },
+    meta,
+  );
+}
+
+describe("the files of an honest sent message", () => {
+  const typed = (name: string, mime_type: string): Attachment => ({
+    ...make_file(name),
+    mime_type,
+  });
+
+  const files = () => [
+    typed("report.pdf", "application/pdf"),
+    typed("photo.heic", ""),
+    typed("photo.png", "application/octet-stream"),
+    typed("scan.jpg", "image/pjpeg"),
+    typed("notes", ""),
+    make_file("inline.png", "image_one"),
+  ];
+
+  it("match the list after one send", async () => {
+    const rows = await send_and_open(files());
+
+    for (const [seq, row] of rows.entries()) {
+      expect(await is_sent_row(row, seq)).toBe(true);
+    }
+  });
+
+  it("match the list after a repeated send used other keys", async () => {
+    const sent = files();
+
+    await send_and_open(sent);
+
+    const repeated = await encrypt_attachments_for_send(
+      sent,
+      undefined,
+      false,
+    );
+
+    for (const [seq, row] of repeated.entries()) {
+      expect(await is_sent_row(row, seq)).toBe(true);
+    }
+  });
+
+  it("do not match when a row holds other contents", async () => {
+    await send_and_open(files());
+
+    const replaced = await encrypt_attachments_for_send(
+      files(),
+      undefined,
+      false,
+    );
+
+    for (const [seq, row] of replaced.entries()) {
+      expect(await is_sent_row(row, seq)).toBe(false);
+    }
+  });
+});
 
 describe("the label on files of a sent message", () => {
   it("stays end to end for the files that were sent, inline ones included", async () => {
