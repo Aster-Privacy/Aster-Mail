@@ -20,7 +20,10 @@
 //
 import type { EncryptedVault } from "./key_manager";
 
-import type { ApiResponse } from "@/services/api/client/helpers";
+import type {
+  ApiResponse,
+  RequestOwner,
+} from "@/services/api/client/helpers";
 
 import { decrypt_vault, encrypt_vault } from "./key_manager";
 import {
@@ -734,11 +737,14 @@ function is_conflict(response: VaultWriteError): boolean {
   return response.status === 409 || response.code === "CONFLICT";
 }
 
-export async function fetch_latest_vault(): Promise<FetchResult> {
+export async function fetch_latest_vault(
+  request_owner?: RequestOwner,
+): Promise<FetchResult> {
   try {
     const response = await api_client.get<ServerVaultView>(VAULT_PATH, {
       skip_cache: true,
       skip_dedup: true,
+      ...(request_owner ? { request_owner } : {}),
     });
 
     if (response.code === "NOT_FOUND") return { kind: "missing" };
@@ -766,8 +772,10 @@ export async function fetch_latest_vault(): Promise<FetchResult> {
   }
 }
 
-export async function fetch_server_vault_snapshot(): Promise<ServerVaultSnapshot | null> {
-  const fetched = await fetch_latest_vault();
+export async function fetch_server_vault_snapshot(
+  request_owner?: RequestOwner,
+): Promise<ServerVaultSnapshot | null> {
+  const fetched = await fetch_latest_vault(request_owner);
 
   if (fetched.kind !== "ok" || !fetched.snapshot.vault_sha256) return null;
 

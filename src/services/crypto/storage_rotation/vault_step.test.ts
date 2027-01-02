@@ -28,6 +28,12 @@ interface ServerVault {
   vault_sha256: string;
 }
 
+interface FetchOptions {
+  request_owner?: { user_id: string; current: () => boolean };
+}
+
+const fetches: (FetchOptions | undefined)[] = [];
+
 const server: { vault: ServerVault | null; puts: number; before_put?: () => Promise<void> } = {
   vault: null,
   puts: 0,
@@ -52,8 +58,13 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: async () =>
-      server.vault ? { data: { ...server.vault } } : { error: "missing", status: 404 },
+    get: async (path: string, options?: FetchOptions) => {
+      if (path === "/crypto/v1/keys/vault") fetches.push(options);
+
+      return server.vault
+        ? { data: { ...server.vault } }
+        : { error: "missing", status: 404 };
+    },
     put: async (_path: string, body: Record<string, string>) => {
       if (server.before_put) {
         const hook = server.before_put;
@@ -170,6 +181,7 @@ describe("storage key vault step", () => {
     server.vault = null;
     server.puts = 0;
     server.before_put = undefined;
+    fetches.length = 0;
     reset_account_write_gate();
     clear_vault_from_memory();
     await store_vault_in_memory(base_vault(), PASSWORD, USER_ID);
@@ -177,6 +189,29 @@ describe("storage key vault step", () => {
 
   afterEach(() => {
     clear_vault_from_memory();
+  });
+
+  it("names the account on each vault request", LONG_TEST, async () => {
+    const vault = random_vault();
+
+    await put_server_vault(vault);
+    await ensure_random_storage_key(PASSWORD);
+    await server_storage_key_matches(PASSWORD, vault.data_kek!);
+    await mark_storage_rekey_done(PASSWORD, vault.data_kek!);
+
+    expect(fetches.length).toBeGreaterThanOrEqual(3);
+    expect(fetches.map((options) => options?.request_owner?.user_id)).toEqual(
+      fetches.map(() => USER_ID),
+    );
+    expect(fetches.every((options) => options!.request_owner!.current())).toBe(
+      true,
+    );
+
+    clear_vault_from_memory();
+    await store_vault_in_memory(base_vault(), PASSWORD, OTHER_ID);
+    expect(fetches.some((options) => options!.request_owner!.current())).toBe(
+      false,
+    );
   });
 
   it("does not adopt the server vault for a removed account", LONG_TEST, async () => {
