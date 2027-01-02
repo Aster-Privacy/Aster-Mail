@@ -171,7 +171,7 @@ describe("shared mailbox sign-in on this device", () => {
     expect(claim).toBeGreaterThan(-1);
     expect(guarded).toBeLessThan(body.indexOf("await ", claim));
     expect(body).toMatch(
-      /\} finally \{\n\s*close_shared_sign_in\(\);\n\s*\}\n\s*\},\n\s*\[t, backfill_user_profile\],/,
+      /\} finally \{\n\s*key_step\?\.release\(\);\n\s*close_shared_sign_in\(\);\n\s*\}\n\s*\},\n\s*\[t, backfill_user_profile\],/,
     );
   });
 });

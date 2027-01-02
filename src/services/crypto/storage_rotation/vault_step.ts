@@ -28,7 +28,11 @@ import {
   begin_gated_vault_write,
   type GatedVaultWrite,
 } from "../gated_vault_write";
-import { get_vault_from_memory } from "../memory_key_store";
+import {
+  get_vault_from_memory,
+  get_vault_owner_id,
+  is_vault_owned_by,
+} from "../memory_key_store";
 import {
   is_vault_write_lock_timeout,
   with_vault_write_lock_bounded,
@@ -64,6 +68,8 @@ import { get_current_account } from "@/services/account_manager";
 export const VAULT_LOCK_WAIT_MS = 10_000;
 export const STORAGE_STEP_UNSUPPORTED = "unsupported";
 export const STORAGE_STEP_UNREADABLE = "vault_unreadable";
+export const STORAGE_STEP_NO_ACCOUNT = "no_account";
+export const STORAGE_STEP_ACCOUNT_CHANGED = "account_changed";
 
 export {
   fetch_server_vault_snapshot,
@@ -155,7 +161,10 @@ async function write_vault_with_cas(
   snapshot: ServerVaultSnapshot,
   passphrase: string,
   user_id: string,
+  loaded_owner_id: string | null,
 ): Promise<CasWrite> {
+  if (get_vault_owner_id() !== loaded_owner_id) return { status: "failed" };
+
   const result = await write_vault_merged({
     next,
     base,
@@ -174,11 +183,16 @@ async function write_vault_with_cas(
   return { status: "conflict" };
 }
 
-async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
+async function rotate_locked(
+  passphrase: string,
+  loaded_owner_id: string | null,
+): Promise<StorageVaultOutcome> {
   const since = account_write_epoch();
   const user_id = await current_user_id();
 
-  if (!user_id) return { status: "skipped", reason: "no_account" };
+  if (!user_id || !is_vault_owned_by(user_id)) {
+    return { status: "skipped", reason: STORAGE_STEP_NO_ACCOUNT };
+  }
 
   const gate = begin_gated_vault_write(user_id, since);
 
@@ -241,6 +255,7 @@ async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
       snapshot,
       passphrase,
       user_id,
+      loaded_owner_id,
     );
 
     if (outcome.status === "written") {
@@ -257,8 +272,10 @@ async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
 export function ensure_random_storage_key(
   passphrase: string,
 ): Promise<StorageVaultOutcome> {
+  const loaded_owner_id = get_vault_owner_id();
+
   return with_vault_write_lock_bounded(
-    () => rotate_locked(passphrase),
+    () => rotate_locked(passphrase, loaded_owner_id),
     VAULT_LOCK_WAIT_MS,
   ).catch((error: unknown): StorageVaultOutcome => {
     if (is_vault_write_lock_timeout(error)) {
@@ -271,6 +288,7 @@ export function ensure_random_storage_key(
 async function finish_locked(
   passphrase: string,
   expected_data_kek: string,
+  loaded_owner_id: string | null,
 ): Promise<StorageRekeyFinish> {
   const since = account_write_epoch();
   const user_id = await current_user_id();
@@ -317,6 +335,7 @@ async function finish_locked(
       snapshot,
       passphrase,
       user_id,
+      loaded_owner_id,
     );
 
     if (outcome.status === "written") return "done";
@@ -344,8 +363,10 @@ export function mark_storage_rekey_done(
   passphrase: string,
   expected_data_kek: string,
 ): Promise<StorageRekeyFinish> {
+  const loaded_owner_id = get_vault_owner_id();
+
   return with_vault_write_lock_bounded(
-    () => finish_locked(passphrase, expected_data_kek),
+    () => finish_locked(passphrase, expected_data_kek, loaded_owner_id),
     VAULT_LOCK_WAIT_MS,
   ).catch((error: unknown): StorageRekeyFinish => {
     if (is_vault_write_lock_timeout(error)) return "failed";

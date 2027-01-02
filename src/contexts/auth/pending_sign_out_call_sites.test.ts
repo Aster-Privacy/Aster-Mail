@@ -342,7 +342,7 @@ describe("account session call sites", () => {
     expect(sign_ins).toHaveLength(3);
     for (const before of sign_ins.slice(0, -1)) {
       expect(before.trimEnd()).toMatch(
-        /await finish_contact_cleanup_before_sign_in\(user\.id\);\s*refuse_rolled_back_vault_with_notice\([^;]*\);$/,
+        /await finish_contact_cleanup_before_sign_in\(user\.id\);\s*refuse_rolled_back_vault_with_notice\([^;]*\);\s*(?:key_step = prepare_sign_in_key_step\(user\.id, passphrase\);|const key_step = prepare_sign_in_key_step\(user\.id, passphrase\);\s*try \{)$/,
       );
     }
   });

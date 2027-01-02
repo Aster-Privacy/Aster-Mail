@@ -41,7 +41,14 @@ const server: {
   online: boolean;
   conflicts: number;
   legacy: boolean;
-} = { vault: null, online: true, conflicts: 0, legacy: false };
+  on_read: () => void;
+} = {
+  vault: null,
+  online: true,
+  conflicts: 0,
+  legacy: false,
+  on_read: () => undefined,
+};
 
 async function sha_of(value: string): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -54,16 +61,22 @@ async function sha_of(value: string): Promise<string> {
     .join("");
 }
 
+const account = vi.hoisted(() => ({
+  id: "11111111-2222-4333-8444-555555555555" as string | null,
+}));
+
 vi.mock("@/services/account_manager", () => ({
-  get_current_account: async () => ({
-    user: { id: "11111111-2222-4333-8444-555555555555" },
-  }),
+  accounts_storage_unreadable: () => false,
+  get_current_account_id: async () => account.id,
+  get_current_account: async () =>
+    account.id ? { user: { id: account.id } } : null,
 }));
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async () => {
       if (!server.online) throw new TypeError("Failed to fetch");
+      server.on_read();
 
       if (server.vault && server.legacy) {
         return {
@@ -114,12 +127,16 @@ vi.mock("../vault_key_fingerprints", () => ({
 
 import { array_to_base64 } from "../base64";
 import { decrypt_vault, encrypt_vault } from "../key_manager";
+import { decrypt_aes_gcm_with_fallback } from "../legacy_keks";
 import {
   STORAGE_KDF_VERSION_LEGACY,
   clear_vault_from_memory,
+  has_vault_in_memory,
   derive_encryption_key_from_passphrase,
+  get_or_create_derived_encryption_crypto_key,
   store_vault_in_memory,
 } from "../memory_key_store";
+import { clear_all_ratchet_states } from "../ratchet_state_store";
 import { load_storage_write_key_bytes } from "../storage_write_key";
 import {
   is_first_storage_step_pending,
@@ -129,6 +146,7 @@ import {
 
 import {
   STORAGE_KEY_PENDING_RETRY_DELAYS_MS,
+  hold_vault_step,
   is_storage_key_rotation_pending,
   prepare_storage_key_gate,
   retry_storage_key_step,
@@ -142,6 +160,7 @@ import {
 
 const PASSWORD = "Gate-Step-Passw0rd-31";
 const USER_ID = "11111111-2222-4333-8444-555555555555";
+const OTHER_USER_ID = "22222222-2222-4333-8444-555555555555";
 const LONG_TEST = { timeout: 180000 };
 
 let password_key_b64: string;
@@ -233,6 +252,8 @@ describe("storage key gate", () => {
     server.online = true;
     server.conflicts = 0;
     server.legacy = false;
+    server.on_read = () => undefined;
+    account.id = USER_ID;
     clear_vault_from_memory();
   });
 
@@ -425,6 +446,215 @@ describe("storage key gate", () => {
     expect(outcome.status).toBe("skipped");
     expect(is_first_storage_step_pending()).toBe(false);
     expect(waiting_copies.sent).toHaveBeenCalled();
+  });
+
+  it("waits for the sign-in to finish and then completes a held save", LONG_TEST, async () => {
+    const { release } = hold_vault_step();
+
+    account.id = null;
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+
+    account.id = USER_ID;
+    release();
+    await writer.promise;
+
+    const stored = await read_server_vault();
+
+    expect(stored.data_kek_random).toBe(true);
+    expect(array_to_base64(writer.bytes!)).toBe(stored.data_kek);
+  });
+
+  it("checks the key again at the next sign-in after it was let through", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+    clear_vault_from_memory();
+    server.legacy = false;
+
+    const { release } = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+
+    release();
+    await writer.promise;
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
+  it("starts the check for a save after an unlock that follows an earlier retry", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+    clear_vault_from_memory();
+    server.legacy = false;
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await Promise.race([
+      writer.promise,
+      new Promise((resolve) => setTimeout(resolve, 60000)),
+    ]);
+    expect(writer.done).toBe(true);
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
+  it("opens stored data after an offline unlock while a save waits", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: nonce },
+        (await get_or_create_derived_encryption_crypto_key())!,
+        new TextEncoder().encode("stored before"),
+      ),
+    );
+
+    stop_storage_key_retries();
+    clear_vault_from_memory();
+    server.legacy = false;
+    await unlock_weak_session();
+    server.online = false;
+
+    const writer = track_writer();
+
+    await run_vault_step(PASSWORD);
+
+    const opened = await decrypt_aes_gcm_with_fallback(
+      (await get_or_create_derived_encryption_crypto_key())!,
+      sealed,
+      nonce,
+    );
+
+    expect(new TextDecoder().decode(opened)).toBe("stored before");
+    expect(writer.done).toBe(false);
+
+    server.online = true;
+    await run_vault_step(PASSWORD);
+    await writer.promise;
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
+  it("clears saved chats without waiting for the step", LONG_TEST, async () => {
+    const { release } = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const finished = await Promise.race([
+      clear_all_ratchet_states().then(() => "cleared"),
+      new Promise((resolve) => setTimeout(() => resolve("waiting"), 3000)),
+    ]);
+
+    release();
+    expect(finished).toBe("cleared");
+  });
+
+  it("lets saves through for good when the step is given up", LONG_TEST, async () => {
+    await unlock_weak_session();
+    server.online = false;
+    await run_vault_step(PASSWORD);
+
+    const { abandon } = hold_vault_step();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+
+    server.online = true;
+    account.id = null;
+    abandon();
+    await writer.promise;
+    window.dispatchEvent(new Event("online"));
+    await settle();
+    expect((await run_vault_step(PASSWORD)).status).toBe("skipped");
+
+    const later = track_writer();
+
+    await later.promise;
+    expect(later.done).toBe(true);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+  });
+
+  it("keeps the newer sign-in waiting when an earlier one is given up", LONG_TEST, async () => {
+    const earlier = hold_vault_step();
+    const newer = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    earlier.abandon();
+    await settle();
+    expect(writer.done).toBe(false);
+
+    newer.release();
+    await writer.promise;
+    expect((await read_server_vault()).data_kek_random).toBe(true);
+  });
+
+  it("writes nothing when the vault is closed during the step", LONG_TEST, async () => {
+    await unlock_weak_session();
+
+    const before = server.vault;
+
+    server.on_read = () => clear_vault_from_memory();
+
+    const outcome = await run_vault_step(PASSWORD);
+
+    expect(outcome.status).toBe("skipped");
+    expect(server.vault).toBe(before);
+    expect(has_vault_in_memory()).toBe(false);
+  });
+
+  it("changes nothing while another account is the saved one", LONG_TEST, async () => {
+    await unlock_weak_session();
+    account.id = OTHER_USER_ID;
+
+    const outcome = await run_vault_step(PASSWORD);
+
+    expect(outcome).toEqual({ status: "skipped", reason: "no_account" });
+    expect(is_first_storage_step_pending()).toBe(true);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+
+    account.id = USER_ID;
+    expect((await run_vault_step(PASSWORD)).status).toBe("rotated");
+    expect(is_first_storage_step_pending()).toBe(false);
+  });
+
+  it("checks the next account after the step of the previous one", LONG_TEST, async () => {
+    await unlock_weak_session();
+
+    const previous = run_vault_step(PASSWORD);
+
+    clear_vault_from_memory();
+    account.id = OTHER_USER_ID;
+    await put_server_vault(weak_vault());
+    prepare_storage_key_gate();
+    await store_vault_in_memory(weak_vault(), PASSWORD, OTHER_USER_ID);
+
+    const next = run_vault_step(PASSWORD);
+
+    await previous;
+    expect(is_first_storage_step_pending()).toBe(true);
+
+    const outcome = await next;
+
+    expect(outcome.status).toBe("rotated");
+    expect(is_first_storage_step_pending()).toBe(false);
   });
 
   it("does not hold saves when no unlock registered the step", LONG_TEST, async () => {
