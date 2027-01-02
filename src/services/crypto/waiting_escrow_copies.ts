@@ -29,7 +29,10 @@ import {
   read_cached_opening,
   RETENTION_MS,
 } from "./ratchet_plaintext_cache";
-import { ESCROW_WAITING_PREFIX, scoped_storage_name } from "./storage_key_names";
+import {
+  ESCROW_WAITING_PREFIX,
+  scoped_storage_name,
+} from "./storage_key_names";
 import { is_storage_key_server_readable } from "./storage_write_key";
 
 import { ignore_error } from "@/lib/ignore_error";
