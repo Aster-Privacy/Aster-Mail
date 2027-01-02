@@ -94,6 +94,11 @@ vi.mock("@/services/crypto/sender_history_refusal", () => ({
   unpinned_sender_refusal: vi.fn(async () => null),
 }));
 
+vi.mock("@/services/account_key_standing", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  is_account_key_unproven: vi.fn(async () => false),
+}));
+
 vi.mock("@/services/crypto/ratchet_manager", () => ({
   KeyPinUnavailableError: class extends Error {},
   RecipientPinUnreadableError: class extends Error {},

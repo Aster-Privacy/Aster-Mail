@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  is_owner_evidence_damaged,
   is_owner_evidence_readable,
   has_owner_evidence,
   named_owner_key,
@@ -46,9 +47,28 @@ import { get_active_translations } from "@/lib/i18n/translations";
 export async function is_account_key_unproven(
   recipient: string,
 ): Promise<boolean> {
-  const owner = await lookup_owner_key_pin(recipient.trim().toLowerCase());
+  const pin_id = recipient.trim().toLowerCase();
+  const owner = await lookup_owner_key_pin(pin_id);
 
-  return owner !== null && owner !== "unreadable" && owner.held === true;
+  if (owner === null || owner === "unreadable") return false;
+  if (owner.held) return true;
+
+  if (!(await has_readable_evidence(pin_id))) return false;
+
+  return (await file_key_review(pin_id)) === "unconfirmed";
+}
+
+async function has_readable_evidence(pin_id: string): Promise<boolean> {
+  try {
+    const slot = await open_pin_contact(pin_id);
+
+    return slot !== null && !(await is_owner_evidence_damaged(slot));
+  } catch {
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.key_trust_check_failed,
+    );
+  }
 }
 
 export type FileKeyReview =

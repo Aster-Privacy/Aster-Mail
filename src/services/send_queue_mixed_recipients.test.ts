@@ -74,6 +74,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   identity_pin_presence: vi.fn(async () => "present"),
 }));
 
+vi.mock("@/services/account_key_standing", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  is_account_key_unproven: vi.fn(async () => false),
+}));
+
 vi.mock("@/services/crypto/hosted_contact_route", () => ({
   forget_external_route: vi.fn(async () => undefined),
   is_external_route_blocked: vi.fn(async () => false),

@@ -59,6 +59,7 @@ import {
   is_authenticated_post_quantum_recipient_data,
   recipient_post_quantum_status,
 } from "./crypto/ratchet_manager";
+import { is_account_key_unproven } from "./account_key_standing";
 import {
   assert_account_key_proven,
   assert_owner_key_trusted,
@@ -458,6 +459,15 @@ export async function check_post_quantum_status(
             status = "untrusted";
           }
         }
+      }
+
+      if (
+        status !== "untrusted" &&
+        (lacks_bundle() ||
+          !(await has_open_session(ratchet_sender, recipient))) &&
+        (await is_account_key_unproven(recipient))
+      ) {
+        status = "untrusted";
       }
 
       if (status === "untrusted") {
