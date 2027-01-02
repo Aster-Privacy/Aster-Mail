@@ -258,6 +258,28 @@ describe("keys served for an own address that the vault does not hold", () => {
   });
 });
 
+describe("an account key served with the own published bundle", () => {
+  const OWN_BUNDLE = {
+    ...SERVED_BUNDLE,
+    kem_identity_key: OWN_IDENTITY,
+    signed_prekey: OWN_PREKEY,
+  } as unknown as PrekeyBundle;
+
+  it("is refused when it is not the own key", async () => {
+    await expect(
+      settle_own_bundle(ME, OWN_BUNDLE, trusted(foreign.publicKey), own_vault()),
+    ).rejects.toBeInstanceOf(OwnAddressKeyRefusedError);
+  });
+
+  it("is kept when it is the own key", async () => {
+    const verification = trusted(own.publicKey);
+
+    expect(
+      await settle_own_bundle(ME, OWN_BUNDLE, verification, own_vault()),
+    ).toBe(verification);
+  });
+});
+
 describe("keys served for an own address that stay usable", () => {
   it("keeps an own address served the current own key with a newer prekey", async () => {
     const verification = trusted(own.publicKey);

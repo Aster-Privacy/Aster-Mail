@@ -199,6 +199,16 @@ export function is_verifying_storage_key(
   );
 }
 
+export function is_storage_key_server_readable(): boolean {
+  const vault = get_vault_from_memory();
+
+  return (
+    !!vault?.data_kek &&
+    (is_public_mail_kek(vault.data_kek) ||
+      is_server_known_encoded(vault.data_kek, vault))
+  );
+}
+
 export async function load_verifying_storage_key_bytes(): Promise<Uint8Array | null> {
   await wait_for_storage_key();
 

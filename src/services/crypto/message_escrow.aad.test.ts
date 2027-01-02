@@ -258,7 +258,7 @@ describe("escrow entries are bound to their message", () => {
     expect((await fetch_from_escrow(KEY, ALICE))?.verified).toBe(false);
   });
 
-  it("writes no bound entry while the storage key is server-derivable", async () => {
+  it("writes no entry while the storage key is server-derivable", async () => {
     vault_state.server_known_kek_ids = [server_known_kek_id(MASTER)];
     await upload_to_escrow(KEY, "real body", ALICE);
 
@@ -272,7 +272,7 @@ describe("escrow entries are bound to their message", () => {
       escrow_switch.bound_only = true;
     }
 
-    expect(posted.map((entry) => entry.message_id)).toEqual([KEY]);
+    expect(posted).toEqual([]);
   });
 
   it("caches nothing from a full sync while the storage key is server-derivable", async () => {

@@ -22,9 +22,12 @@ import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { get_cached_preferences } from "@/services/api/preferences";
-import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
+import {
+  confirm_unconfirmed_keys,
+  settle_recipient_routes,
+} from "@/services/key_trust_consent";
+import { held_recipients } from "@/services/recipient_classification";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
-import { classify_recipients } from "@/services/recipient_classification";
 import { check_reply_send } from "@/services/reply_send_gate";
 import { send_awaits_settings } from "@/services/send_encryption_setting";
 import { queue_email, type EncryptionOptions } from "@/services/send_queue";
@@ -218,14 +221,25 @@ const UNCLASSIFIED: InviteConsent = {
   blocked_by: "errors.recipient_classification_unavailable",
 };
 
-async function classified(recipients: string[]): Promise<boolean> {
-  try {
-    await classify_recipients(recipients, { require_resolved: true });
+type RouteAnswer = "settled" | "declined" | "unclassified";
 
-    return true;
+async function settle_routes(recipients: string[]): Promise<RouteAnswer> {
+  try {
+    return (await settle_recipient_routes(recipients)) ? "settled" : "declined";
   } catch {
-    return false;
+    return "unclassified";
   }
+}
+
+function without_declined(
+  guests: CalendarAttendee[],
+  answer: RouteAnswer,
+): CalendarAttendee[] {
+  if (answer !== "declined") return guests;
+
+  return guests.filter(
+    (guest) => held_recipients([header_safe(guest.email)]).length === 0,
+  );
 }
 
 async function post_quantum_grant_for(
@@ -271,7 +285,7 @@ async function send_one(
       ? undefined
       : header_safe(sender_display_name);
 
-  if (!(await classified([header_safe(to)]))) return false;
+  if ((await settle_routes([header_safe(to)])) !== "settled") return false;
 
   const encryption_options = required_encryption_options();
   const awaits_settings = send_awaits_settings(
@@ -377,17 +391,30 @@ export async function send_invitations(
         : "calendar.invite_subject";
   const subject = t(subject_key, { title, range });
   const body = request_body(options);
-  const result: InviteSendResult = { sent: 0, failed: 0 };
-  const addresses = guests.map((guest) => header_safe(guest.email));
-  const consent = (await classified(addresses))
-    ? await post_quantum_grant_for(addresses, options.sender)
-    : UNCLASSIFIED;
+  const answer = await settle_routes(
+    guests.map((guest) => header_safe(guest.email)),
+  );
+  const invited = without_declined(guests, answer);
+  const result: InviteSendResult = {
+    sent: 0,
+    failed: guests.length - invited.length,
+  };
+
+  if (invited.length === 0) return result;
+
+  const consent =
+    answer === "unclassified"
+      ? UNCLASSIFIED
+      : await post_quantum_grant_for(
+          invited.map((guest) => header_safe(guest.email)),
+          options.sender,
+        );
 
   if (!consent.proceed && !consent.blocked_by) {
     return { sent: 0, failed: guests.length };
   }
 
-  for (const guest of guests) {
+  for (const guest of invited) {
     const guest_key = guest.email.trim().toLowerCase();
     const itip_options = {
       organizer,

@@ -130,11 +130,12 @@ export async function settle_own_bundle(
 ): Promise<BundleVerification> {
   if (!vault) return verification;
 
-  if (!is_own_published_bundle(bundle, vault)) {
+  if (
+    !is_own_published_bundle(bundle, vault) ||
+    !is_bundle_untrusted(verification)
+  ) {
     return refuse_unheld_own_address_key(pin_id, verification, vault);
   }
-
-  if (!is_bundle_untrusted(verification)) return verification;
 
   return refresh_own_identity_pins(
     pin_id,

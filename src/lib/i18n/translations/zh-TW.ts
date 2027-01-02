@@ -1033,6 +1033,8 @@ export const zh_TW = {
       "無法載入你的設定，因此郵件未傳送。重新聯網後，請重試。",
     cannot_send_key_changed_offline:
       "此郵件等待傳送期間，某位收件者的加密金鑰發生了變化，因此未傳送。",
+    cannot_send_outside_unconfirmed:
+      "某位收件者的地址現在不屬於 Aster，因此這封郵件未傳送。若要在沒有端對端加密的情況下傳送，請重新傳送，並在 Aster 詢問時確認。",
     failed_to_merge_contacts: "合併未能完成。請重試。您原有的聯絡人未受影響。",
     enter_valid_emails: "輸入有效的電子郵件地址",
     enter_contact_details: "輸入聯絡人詳情",

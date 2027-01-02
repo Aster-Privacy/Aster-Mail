@@ -1214,6 +1214,8 @@ export const fr = {
       "Impossible de charger vos réglages, le message n'a donc pas été envoyé. Une fois reconnecté, réessayez.",
     cannot_send_key_changed_offline:
       "La clé de chiffrement d'un destinataire a changé pendant que ce message attendait d'être envoyé, il n'a donc pas été envoyé.",
+    cannot_send_outside_unconfirmed:
+      "L'adresse d'un destinataire se trouve maintenant en dehors d'Aster, ce message n'a donc pas été envoyé. Pour l'envoyer sans chiffrement de bout en bout, renvoyez-le et confirmez lorsque Aster vous le demande.",
     failed_to_merge_contacts:
       "La fusion n'a pas abouti. Réessayez. Vos contacts d'origine sont inchangés.",
     enter_valid_emails: "Saisissez des adresses e-mail valides",

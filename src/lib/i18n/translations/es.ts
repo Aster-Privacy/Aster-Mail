@@ -1209,6 +1209,8 @@ export const es = {
       "No se pudo cargar tu configuración, así que el mensaje no se envió. Cuando vuelvas a estar conectado, inténtalo de nuevo.",
     cannot_send_key_changed_offline:
       "La clave de cifrado de un destinatario cambió mientras este mensaje esperaba para enviarse, así que no se envió.",
+    cannot_send_outside_unconfirmed:
+      "La dirección de un destinatario ahora es externa a Aster, así que este mensaje no se envió. Para enviarlo sin cifrado de extremo a extremo, envíalo de nuevo y confirma cuando Aster te lo pida.",
     failed_to_merge_contacts:
       "La combinación no se completó. Inténtalo de nuevo. Tus contactos originales no han cambiado.",
     enter_valid_emails: "Introduce direcciones de correo válidas",

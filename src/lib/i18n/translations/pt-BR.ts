@@ -1066,6 +1066,8 @@ export const pt_br = {
       "Não foi possível carregar suas configurações, então a mensagem não foi enviada. Quando estiver conectado de novo, tente novamente.",
     cannot_send_key_changed_offline:
       "A chave de criptografia de um destinatário mudou enquanto esta mensagem aguardava o envio, então ela não foi enviada.",
+    cannot_send_outside_unconfirmed:
+      "O endereço de um destinatário agora está fora do Aster, então esta mensagem não foi enviada. Para enviá-la sem criptografia de ponta a ponta, envie novamente e confirme quando o Aster perguntar.",
     failed_to_merge_contacts:
       "A combinação não foi concluída. Tente novamente. Seus contatos originais não foram alterados.",
     enter_valid_emails: "Digite endereços de e-mail válidos",

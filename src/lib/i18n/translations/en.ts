@@ -1216,6 +1216,8 @@ export const en: Translations = {
       "Your settings couldn't be loaded, so the message wasn't sent. When you're connected again, try again.",
     cannot_send_key_changed_offline:
       "A recipient's encryption key changed while this message was waiting to send, so it wasn't sent.",
+    cannot_send_outside_unconfirmed:
+      "A recipient's address is now outside Aster, so this message wasn't sent. To send it without end-to-end encryption, send it again and confirm when Aster asks.",
     failed_to_merge_contacts:
       "The merge did not complete. Try again. Your original contacts are unchanged.",
     enter_valid_emails: "Enter valid email addresses",

@@ -43,6 +43,35 @@ async function is_current_own_key(
   return (await read_own_identity_keys(vault)).current === fingerprint;
 }
 
+async function is_served_own_key(
+  public_key: string,
+  vault: EncryptedVault | null,
+): Promise<boolean> {
+  const served = await served_fingerprint(public_key);
+
+  if (!served) return false;
+  if (await is_current_own_key(served, vault)) return true;
+
+  return (
+    (await refresh_own_keys_once(served)) &&
+    (await is_current_own_key(served, get_vault_from_memory()))
+  );
+}
+
+export async function is_foreign_key_for_own_address(
+  address: string,
+  public_key: string,
+): Promise<boolean> {
+  const standing = await own_address_standing(address).catch(
+    () => "other" as const,
+  );
+
+  return (
+    standing === "own" &&
+    !(await is_served_own_key(public_key, get_vault_from_memory()))
+  );
+}
+
 export class OwnAddressKeyRefusedError extends KeyPinUnavailableError {
   constructor(pin_id: string) {
     super(pin_id);
@@ -63,15 +92,7 @@ export async function refuse_unheld_own_address_key(
 
   if (standing === "other") return verification;
 
-  const served = await served_fingerprint(verification.owner_public_key);
-
-  if (served && (await is_current_own_key(served, vault))) return verification;
-
-  if (
-    served &&
-    (await refresh_own_keys_once(served)) &&
-    (await is_current_own_key(served, get_vault_from_memory()))
-  ) {
+  if (await is_served_own_key(verification.owner_public_key, vault)) {
     return verification;
   }
 
