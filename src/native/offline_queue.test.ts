@@ -67,6 +67,7 @@ const hoisted = vi.hoisted(() => ({
   vault: { value: null as unknown },
   route_accepted: { value: true },
   can_ask_route: { value: true },
+  on_queue_opened: { value: null as (() => void) | null },
   saved_key_address: { value: null as string | null },
   create_context: vi.fn((..._args: unknown[]) => "ctx_1"),
   save_draft: vi.fn(
@@ -136,8 +137,11 @@ vi.mock("@/services/crypto/secure_storage", () => ({
       n: "nonce",
       c: Buffer.from(data, "utf8").toString("base64"),
     }),
-  device_decrypt: async (sealed: string) =>
-    Buffer.from(JSON.parse(sealed).c, "base64").toString("utf8"),
+  device_decrypt: async (sealed: string) => {
+    hoisted.on_queue_opened.value?.();
+
+    return Buffer.from(JSON.parse(sealed).c, "base64").toString("utf8");
+  },
 }));
 
 vi.mock("@/services/send_queue_encryption", () => ({
@@ -924,6 +928,7 @@ describe("offline queue replay gates", () => {
     hoisted.key_changes.value = [];
     hoisted.route_accepted.value = true;
     hoisted.can_ask_route.value = true;
+    hoisted.on_queue_opened.value = null;
     hoisted.can_ask.value = true;
     hoisted.ensure_post_quantum_consent.mockReset();
     hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: true });
@@ -1509,19 +1514,14 @@ describe("offline queue replay gates", () => {
       JSON.stringify([send_payload({ to: ["me@own-domain.example"] })]),
     );
 
-    const read = Storage.prototype.getItem;
-    const reads = vi
-      .spyOn(Storage.prototype, "getItem")
-      .mockImplementation(function (this: Storage, key: string) {
-        if (hoisted.classify_recipients.mock.calls.length > 0) {
-          hoisted.can_ask_route.value = true;
-        }
-
-        return read.call(this, key);
-      });
+    hoisted.on_queue_opened.value = () => {
+      if (hoisted.classify_recipients.mock.calls.length > 0) {
+        hoisted.can_ask_route.value = true;
+      }
+    };
 
     await process_offline_queue();
-    reads.mockRestore();
+    hoisted.on_queue_opened.value = null;
 
     const queue = await get_queue();
 
