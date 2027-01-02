@@ -74,12 +74,11 @@ import {
   type BackupVault,
 } from "@/services/crypto/backup_unlocked_keys";
 import {
-  recovery_account_ids,
+  unnumbered_backup_owner,
   recovery_needs_previous_password,
   RecoveryPreviousPasswordIncorrect,
   reseal_recovery_vault,
 } from "@/services/crypto/recovery_vault_reseal";
-import { vault_ownership } from "@/services/crypto/vault_generation";
 import {
   ESCROW_FORMAT,
   encode_escrow_seed,
@@ -826,6 +825,7 @@ export function use_recovery_flow() {
       return;
     }
 
+    keep_unnumbered_ref.current = false;
     show_step("processing");
     set_processing_status(t("auth.verifying_recovery_code"));
 
@@ -969,8 +969,10 @@ export function use_recovery_flow() {
       backup_generation,
       read_recovery_backup_floor(backup_user_id),
     );
+    const stays_unnumbered =
+      backup_generation === 0 && keep_unnumbered_ref.current;
     const new_binding =
-      backup_user_id && backup_number > 0 && !keep_unnumbered_ref.current
+      backup_user_id && backup_number > 0 && !stays_unnumbered
         ? fit_recovery_backup_binding(
             next_recovery_backup_binding(backup_user_id, backup_number),
           )
@@ -1078,6 +1080,7 @@ export function use_recovery_flow() {
       throw new Error(recovery_completion_message(complete_response, t));
     }
 
+    keep_unnumbered_ref.current = false;
     if (new_binding) {
       raise_recovery_backup_floor(new_binding.user_id, new_binding.generation);
     }
@@ -1108,19 +1111,6 @@ export function use_recovery_flow() {
     go_to("new_codes");
   };
 
-  const saved_account_of = async (
-    source: EncryptedVault,
-    address: string,
-  ): Promise<string> => {
-    const matching = (await recovery_account_ids(source, address, null)).filter(
-      (id) =>
-        read_recovery_backup_floor(id) > 0 &&
-        vault_ownership(id, source) === "lineage",
-    );
-
-    return matching.length === 1 ? matching[0] : "";
-  };
-
   const attempt_recovery = async (
     session: RecoverySession,
   ): Promise<"done" | "needs_previous"> => {
@@ -1146,15 +1136,18 @@ export function use_recovery_flow() {
         accepted_backup_ref.current === session.vault_backup.encrypted_data,
       );
       const backup_vault: BackupVault = opened_backup.vault;
-      const backup_user_id =
-        opened_backup.user_id ||
-        (await saved_account_of(
-          strip_backup_fields(backup_vault),
-          session.email,
-        ));
+      const unnumbered_owner =
+        opened_backup.generation === 0
+          ? await unnumbered_backup_owner(
+              strip_backup_fields(backup_vault),
+              session.email,
+            )
+          : null;
+      const backup_user_id = unnumbered_owner?.user_id ?? opened_backup.user_id;
 
       if (
-        opened_backup.generation < read_recovery_backup_floor(backup_user_id) &&
+        unnumbered_owner &&
+        unnumbered_owner.saved_number > 0 &&
         accepted_backup_ref.current !== session.vault_backup.encrypted_data
       ) {
         throw new RecoveryBackupOlderError(true);

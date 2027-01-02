@@ -38,6 +38,7 @@ export default function ForgotPasswordPage() {
       <ConfirmationModal
         cancel_text={flow.t("common.cancel")}
         confirm_text={flow.t("auth.older_recovery_backup_confirm")}
+        focus_cancel
         is_open={flow.asks_older_backup}
         message={flow.t("auth.older_recovery_backup_message")}
         on_cancel={flow.handle_decline_older_backup}

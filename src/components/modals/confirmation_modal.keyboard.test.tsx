@@ -62,13 +62,18 @@ describe("confirmation modal keyboard confirm", () => {
     trigger.remove();
   });
 
-  async function render(on_confirm: () => void, on_cancel: () => void) {
+  async function render(
+    on_confirm: () => void,
+    on_cancel: () => void,
+    focus_cancel = false,
+  ) {
     await act(async () => {
       root.render(
         <I18nProvider default_language="en">
           <ConfirmationModal
             cancel_text="Cancel"
             confirm_text="Delete"
+            focus_cancel={focus_cancel}
             is_open={true}
             message="Delete this draft?"
             on_cancel={on_cancel}
@@ -89,6 +94,12 @@ describe("confirmation modal keyboard confirm", () => {
 
     expect(confirm).toBeDefined();
     expect(document.activeElement).toBe(confirm);
+  });
+
+  it("moves focus to the cancel button when asked to", async () => {
+    await render(vi.fn(), vi.fn(), true);
+
+    expect(document.activeElement).toBe(find_button("Cancel"));
   });
 
   it("confirms once when the focused button is activated", async () => {

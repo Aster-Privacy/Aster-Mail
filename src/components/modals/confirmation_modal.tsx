@@ -45,6 +45,7 @@ interface ConfirmationModalProps {
   confirm_text?: string | null;
   cancel_text?: string | null;
   show_cancel?: boolean;
+  focus_cancel?: boolean;
   variant?: ConfirmationVariant;
   show_dont_ask_again?: boolean;
   learn_more_url?: string;
@@ -71,6 +72,7 @@ export function ConfirmationModal({
   confirm_text,
   cancel_text,
   show_cancel = true,
+  focus_cancel = false,
   variant = "info",
   show_dont_ask_again = false,
   learn_more_url,
@@ -86,6 +88,7 @@ export function ConfirmationModal({
   const [internal_open, set_internal_open] = useState(false);
   const closing_ref = useRef(false);
   const confirm_button_ref = useRef<HTMLButtonElement>(null);
+  const cancel_button_ref = useRef<HTMLButtonElement>(null);
   const button_variant = VARIANT_MAP[variant];
   const is_busy = is_saving || is_loading;
 
@@ -152,7 +155,12 @@ export function ConfirmationModal({
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
-          confirm_button_ref.current?.focus({ preventScroll: true });
+          const target =
+            focus_cancel && show_cancel
+              ? cancel_button_ref
+              : confirm_button_ref;
+
+          target.current?.focus({ preventScroll: true });
         }}
       >
         <div className="px-6 pt-6 pb-5">
@@ -200,6 +208,7 @@ export function ConfirmationModal({
         <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
           {show_cancel && (
             <Button
+              ref={cancel_button_ref}
               className="mt-0 whitespace-nowrap max-sm:flex-1"
               disabled={is_busy}
               variant="outline"

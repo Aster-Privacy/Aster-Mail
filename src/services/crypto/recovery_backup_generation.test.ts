@@ -195,7 +195,7 @@ describe("recovery backup generation", () => {
 
     expect(opened.vault.identity_key).toBe("legacy");
     expect(opened.generation).toBe(0);
-    expect(opened.user_id).toBe("user-1");
+    expect(opened.user_id).toBe("");
     await expect(
       recovery_key_module.decrypt_vault_backup(legacy, key),
     ).resolves.toMatchObject({ identity_key: "legacy" });

@@ -339,7 +339,7 @@ describe("recovery backup after the server ended the session", () => {
       ).rejects.toMatchObject({ can_continue: true });
       await expect(
         open_recovery_backup(unnumbered, key, USER_ID, true),
-      ).resolves.toMatchObject({ user_id: USER_ID, generation: 0 });
+      ).resolves.toMatchObject({ user_id: "", generation: 0 });
     },
     LONG_TEST,
   );

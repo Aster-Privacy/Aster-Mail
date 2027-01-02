@@ -425,7 +425,7 @@ export async function open_recovery_backup(
     throw new RecoveryBackupOlderError(can_continue);
   }
 
-  return { ...opened, user_id };
+  return opened;
 }
 
 export async function encrypt_recovery_key_with_code(

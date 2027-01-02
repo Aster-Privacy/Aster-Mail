@@ -44,6 +44,9 @@ const initiate_recovery_mock = vi.fn();
 const complete_recovery_mock = vi.fn<(...args: unknown[]) => Promise<CompleteResult>>();
 const prepare_calls: unknown[][] = [];
 const sealed_bindings: unknown[] = [];
+const listed_accounts: { id: string; user: { id: string; email: string } }[] =
+  [];
+let opened_backup = { user_id: "", generation: 0 };
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ACCOUNT_ID = "22222222-2222-4222-8222-222222222222";
 
@@ -100,8 +103,7 @@ vi.mock("@/services/crypto/recovery_key", async () => {
     decrypt_recovery_key_with_code: async () => new Uint8Array(32),
     open_recovery_backup: async () => ({
       vault: source_vault(),
-      user_id: "",
-      generation: 0,
+      ...opened_backup,
     }),
     encrypt_vault_backup: async (
       _vault: unknown,
@@ -126,6 +128,14 @@ vi.mock("@/services/crypto/recovery_backup_refresh", async () => {
   >("@/services/crypto/recovery_backup_refresh");
 
   return { ...actual, stored_user_id_for_email: async () => "" };
+});
+
+vi.mock("@/services/account_manager", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/services/account_manager")
+  >("@/services/account_manager");
+
+  return { ...actual, get_all_accounts: async () => listed_accounts };
 });
 
 vi.mock("@/services/crypto/backup_unlocked_keys", async () => {
@@ -310,6 +320,8 @@ describe("account recovery keeps the user's place", () => {
     complete_recovery_mock.mockResolvedValue({ data: { success: true } });
     prepare_calls.length = 0;
     sealed_bindings.length = 0;
+    listed_accounts.length = 0;
+    opened_backup = { user_id: "", generation: 0 };
     localStorage.clear();
     forget_vault_ownership();
   });
@@ -425,6 +437,96 @@ describe("account recovery keeps the user's place", () => {
 
     expect(flow().asks_older_backup).toBe(false);
     expect(flow().step).toBe("new_codes");
+  }, 30000);
+
+  function list_account(id: string, address: string) {
+    listed_accounts.push({ id, user: { id, email: address } });
+  }
+
+  function save_other_account_number() {
+    pin_vault_generation(OTHER_ACCOUNT_ID, {
+      ...source_vault(),
+      identity_key: "another identity",
+      vault_generation: 5,
+    });
+    raise_recovery_backup_floor(OTHER_ACCOUNT_ID, 3);
+  }
+
+  it("keeps the next backup free of a listed account with other keys", async () => {
+    save_other_account_number();
+    await reach_password_step();
+    list_account(OTHER_ACCOUNT_ID, flow().email);
+    await submit_new_password();
+
+    expect(flow().asks_older_backup).toBe(true);
+    await accept_backup();
+
+    expect(flow().step).toBe("new_codes");
+    expect(sealed_bindings).toEqual([null]);
+    expect(read_recovery_backup_floor(OTHER_ACCOUNT_ID)).toBe(3);
+  }, 30000);
+
+  it("numbers the next backup for the account with the same keys", async () => {
+    save_backup_number();
+    save_other_account_number();
+    await reach_password_step();
+    list_account(OTHER_ACCOUNT_ID, flow().email);
+    await submit_new_password();
+    await accept_backup();
+
+    expect(sealed_bindings).toEqual([{ user_id: ACCOUNT_ID, generation: 4 }]);
+  }, 30000);
+
+  it("asks when the account is listed under another address", async () => {
+    save_backup_number();
+    list_account(ACCOUNT_ID, "another.address@example.com");
+    await reach_password_step();
+    await submit_new_password();
+
+    expect(flow().asks_older_backup).toBe(true);
+    await accept_backup();
+
+    expect(sealed_bindings).toEqual([{ user_id: ACCOUNT_ID, generation: 4 }]);
+  }, 30000);
+
+  it("asks when two accounts have the same keys and leaves out the number", async () => {
+    save_backup_number();
+    pin_vault_generation(OTHER_ACCOUNT_ID, {
+      ...source_vault(),
+      vault_generation: 5,
+    });
+    await reach_password_step();
+    await submit_new_password();
+
+    expect(flow().asks_older_backup).toBe(true);
+    await accept_backup();
+
+    expect(flow().step).toBe("new_codes");
+    expect(sealed_bindings).toEqual([null]);
+  }, 30000);
+
+  it("numbers a numbered backup that follows a retry without a number", async () => {
+    save_backup_number();
+    complete_recovery_mock.mockReset();
+    complete_recovery_mock
+      .mockImplementationOnce(async () => {
+        opened_backup = { user_id: ACCOUNT_ID, generation: 6 };
+
+        return {
+          error: "Conflict",
+          status: 409,
+          server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        };
+      })
+      .mockResolvedValue({ data: { success: true } });
+    await reach_password_step();
+    await submit_new_password();
+    await accept_backup();
+
+    expect(sealed_bindings).toEqual([
+      { user_id: ACCOUNT_ID, generation: 4 },
+      { user_id: ACCOUNT_ID, generation: 7 },
+    ]);
   }, 30000);
 
   it("starts a fresh session and finishes when the first one has ended", async () => {
