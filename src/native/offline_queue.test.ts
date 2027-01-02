@@ -1501,6 +1501,36 @@ describe("offline queue replay gates", () => {
     expect(await get_queue()).toHaveLength(0);
   });
 
+  it("keeps a replay queued when the question becomes available too late", async () => {
+    hoisted.route_accepted.value = false;
+    hoisted.can_ask_route.value = false;
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["me@own-domain.example"] })]),
+    );
+
+    const read = Storage.prototype.getItem;
+    const reads = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(function (this: Storage, key: string) {
+        if (hoisted.classify_recipients.mock.calls.length > 0) {
+          hoisted.can_ask_route.value = true;
+        }
+
+        return read.call(this, key);
+      });
+
+    await process_offline_queue();
+    reads.mockRestore();
+
+    const queue = await get_queue();
+
+    expect(hoisted.can_ask_route.value).toBe(true);
+    expect(await get_failed_actions()).toEqual([]);
+    expect(queue).toHaveLength(1);
+    expect(queue[0].retry_count).toBe(0);
+  });
+
   it.each([true, false])(
     "leaves a message alone that another tab finished during the question, answered %s",
     async (accepted) => {

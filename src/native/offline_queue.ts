@@ -1073,12 +1073,11 @@ async function settle_offline_routes(
   const was_app_locked = app_lock_watch();
 
   const was_settled = await settle_recipient_routes(recipients);
+  const was_asked = can_ask_key_trust() && !was_app_locked();
 
   await assert_still_queued(action, owner);
 
   if (was_settled) return;
-
-  const was_asked = can_ask_key_trust() && !was_app_locked();
 
   throw new OfflineActionError(
     refusal,
