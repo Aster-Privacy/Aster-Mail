@@ -281,9 +281,11 @@ export function PopupEmailBody({
           ) : (
             <p className="text-sm text-txt-secondary text-center">{error}</p>
           )}
-          {payload_unavailable && on_retry && (
+          {on_retry && (payload_unavailable || !decrypt_failed) && (
             <Button size="md" variant="outline" onClick={on_retry}>
-              {t("common.unavailable_try_again")}
+              {payload_unavailable
+                ? t("common.unavailable_try_again")
+                : t("common.retry")}
             </Button>
           )}
           <Button size="md" variant="outline" onClick={on_close}>
@@ -301,7 +303,11 @@ export function PopupEmailBody({
   if (!email) {
     return (
       <div className="relative flex-1 min-h-0">
-        <EmailOpenSkeleton variant="popup" />
+        <EmailOpenSkeleton
+          on_retry={on_retry}
+          open_id={email_id}
+          variant="popup"
+        />
       </div>
     );
   }

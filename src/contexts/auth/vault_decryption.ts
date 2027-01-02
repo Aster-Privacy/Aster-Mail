@@ -141,6 +141,7 @@ import { sync_escrow_to_cache } from "@/services/crypto/message_escrow";
 import { generate_and_upload_prekeys } from "@/services/crypto/prekey_service";
 import { reset_screener_store } from "@/stores/screener_store";
 import { api_client } from "@/services/api/client";
+import { request_cache } from "@/services/api/request_cache";
 
 const PQ_MIN_THRESHOLD = 5;
 
@@ -262,7 +263,11 @@ async function write_mail_legacy_marker(
 function mail_legacy_migration_deps(user_id: string): MailLegacyMigrationDeps {
   return {
     list: envelope_v2_rekey_deps.list,
-    get_item: (item_id) => get_mail_item(item_id),
+    get_item: (item_id) => {
+      request_cache.invalidate(`/mail/v1/messages/${item_id}`);
+
+      return get_mail_item(item_id);
+    },
     rewrap: (item_id, data) => rewrap_mail_item_envelope(item_id, data),
     update_metadata: (item_id, data) => update_mail_item(item_id, data),
     batch_attachment_meta: (mail_ids) => batch_attachment_meta(mail_ids),

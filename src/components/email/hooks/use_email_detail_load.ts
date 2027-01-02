@@ -101,6 +101,7 @@ import {
   settle_within,
   VIEWER_AUTO_RETRY_DELAYS_MS,
 } from "@/services/load_deadline";
+import { use_message_open_priority } from "@/components/email/hooks/use_message_open_priority";
 import {
   claim_in_flight_preload,
   is_preloaded_email_fresh,
@@ -254,6 +255,8 @@ export function use_email_detail_load() {
   const swept_threads_ref = useRef<Set<string>>(new Set());
   const [thread_truncated, set_thread_truncated] = useState(false);
   const [pending_thread_count, set_pending_thread_count] = useState(0);
+
+  use_message_open_priority(email_id, is_loading || pending_thread_count > 0);
   const [thread_draft, set_thread_draft] = useState<DraftWithContent | null>(
     null,
   );

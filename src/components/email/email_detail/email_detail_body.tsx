@@ -181,7 +181,11 @@ export function EmailDetailBody({
     >
       {is_loading && !email ? (
         <div className="relative h-full min-h-[320px]">
-          <EmailOpenSkeleton variant="detail" />
+          <EmailOpenSkeleton
+            on_retry={on_retry}
+            open_id={email_id}
+            variant="detail"
+          />
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center h-full gap-4 px-4">

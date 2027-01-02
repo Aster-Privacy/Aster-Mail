@@ -71,6 +71,10 @@ import {
 import { open_vouched_login_salted_envelope } from "./vouched_login_salt_envelope";
 import { is_legacy_unverified } from "./sent_encryption_evidence";
 import { zero_uint8_array } from "./secure_memory";
+import { has_same_storage_keys } from "./storage_key_identity";
+
+import { create_background_slicer } from "@/lib/background_yield";
+import { run_after_list_painted } from "@/services/list_paint_gate";
 
 export const MAIL_LEGACY_MIGRATION_PAGE_SIZE = 50;
 
@@ -91,6 +95,7 @@ const RECENT_MARGIN_MS = 60 * 60 * 1000;
 const UNREADABLE_ID_LIMIT = 500;
 const UNREADABLE_DIGEST_LIMIT = 20_000;
 const UNREADABLE_DIGEST_BYTES = 9;
+const scan_slicer = create_background_slicer();
 const SEAL_PROBE = Object.freeze({ seal_probe: true });
 
 type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -603,7 +608,7 @@ type MetadataOutcome = RewrapOutcome | "unsealable";
 export async function migrate_item_metadata(
   item: Pick<MailItem, "id"> & MetadataFields,
   metadata_key: Uint8Array,
-  deps: Pick<MailLegacyMigrationDeps, "update_metadata">,
+  deps: Pick<MailLegacyMigrationDeps, "update_metadata" | "get_item">,
   prior_keys: Uint8Array[] = [],
 ): Promise<RewrapOutcome> {
   const outcome = await migrate_item_metadata_detail(
@@ -644,7 +649,7 @@ async function seal_verified_metadata(
 async function migrate_item_metadata_detail(
   item: Pick<MailItem, "id"> & MetadataFields,
   metadata_key: Uint8Array,
-  deps: Pick<MailLegacyMigrationDeps, "update_metadata">,
+  deps: Pick<MailLegacyMigrationDeps, "update_metadata" | "get_item">,
   prior_keys: Uint8Array[],
 ): Promise<MetadataOutcome> {
   const state = await classify_stored_metadata(item, metadata_key, prior_keys);
@@ -660,6 +665,20 @@ async function migrate_item_metadata_detail(
   }
 
   try {
+    if (deps.get_item) {
+      const latest = await deps.get_item(item.id);
+
+      if (!latest.data) {
+        return latest.error ? classify_rewrap_response(latest) : "paused";
+      }
+      if (
+        latest.data.encrypted_metadata !== item.encrypted_metadata ||
+        latest.data.metadata_nonce !== item.metadata_nonce
+      ) {
+        return "changed";
+      }
+    }
+
     return classify_rewrap_response(
       await deps.update_metadata(item.id, {
         encrypted_metadata: blob.encrypted_data,
@@ -1023,6 +1042,10 @@ async function process_item(
     forget_retry(state, item.id);
 
     return null;
+  }
+  if (scan_slicer.should_yield()) {
+    await scan_slicer.yield();
+    if (!has_same_storage_keys(deps.get_vault(), keys.vault)) return "paused";
   }
   if (deps.is_draft_busy?.(item.id)) {
     note_retry(state, item.id, false);
@@ -1649,12 +1672,15 @@ export function subscribe_mail_legacy_migration(
 
 let generation = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
+let cancel_start_wait: (() => void) | null = null;
 let active: { user_id: string; deps: MailLegacyMigrationDeps } | null = null;
 
 export function stop_mail_legacy_migration(): void {
   generation += 1;
   if (timer) clearTimeout(timer);
   timer = null;
+  cancel_start_wait?.();
+  cancel_start_wait = null;
   active = null;
   set_progress(IDLE_PROGRESS);
 }
@@ -1740,7 +1766,10 @@ export function start_mail_legacy_migration(
   if (is_mail_legacy_retired()) return;
 
   active = { user_id, deps };
-  schedule(START_DELAY_MS, false, 0);
+  cancel_start_wait = run_after_list_painted(() => {
+    cancel_start_wait = null;
+    schedule(START_DELAY_MS, false, 0);
+  });
 }
 
 export function retry_mail_legacy_migration(): void {

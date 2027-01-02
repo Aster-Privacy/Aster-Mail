@@ -627,6 +627,8 @@ export function SplitEmailViewer({
         {show_content_skeleton && (
           <EmailOpenSkeleton
             is_message_shown={steady.is_message_uncovered}
+            on_retry={viewer.retry_load}
+            open_id={email_id}
             reveal_delay_ms={steady.skeleton_delay_ms}
             variant="split"
           />

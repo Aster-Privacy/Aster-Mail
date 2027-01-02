@@ -97,6 +97,7 @@ import {
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { use_message_open_priority } from "@/components/email/hooks/use_message_open_priority";
 import { arm_load_deadline } from "@/services/load_deadline";
 import { envelope_source_id } from "@/services/crypto/envelope_source";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
@@ -230,6 +231,11 @@ export function use_popup_viewer({
     string | null
   >(null);
   const [pending_thread_count, set_pending_thread_count] = useState(0);
+
+  use_message_open_priority(
+    email_id,
+    (!email && !error) || pending_thread_count > 0,
+  );
   const [thread_draft, set_thread_draft] = useState<DraftWithContent | null>(
     null,
   );

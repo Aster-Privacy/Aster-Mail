@@ -95,6 +95,7 @@ import { received_reactions } from "@/services/received_reactions";
 import { compare_timestamps_asc } from "@/utils/email_timestamp";
 import {
   settle_within,
+  settle_within_served_time,
   REACTION_PAINT_WAIT_MS,
   THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
 } from "@/services/load_deadline";
@@ -988,7 +989,7 @@ export async function fetch_and_decrypt_thread_messages(
     };
   };
   const decrypt_promises = messages_to_decrypt.map((msg) =>
-    settle_within<DecryptedThreadMessage>(
+    settle_within_served_time<DecryptedThreadMessage>(
       decrypt_message(msg),
       THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
       () => {

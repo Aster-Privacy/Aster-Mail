@@ -48,7 +48,9 @@ import {
 } from "./vault_level2";
 import { zero_uint8_array } from "./secure_memory";
 import { stored_envelope_write_binding } from "./stored_envelope_write";
+import { has_same_storage_keys } from "./storage_key_identity";
 
+import { create_background_slicer } from "@/lib/background_yield";
 import { run_after_list_painted } from "@/services/list_paint_gate";
 
 export const ENVELOPE_V2_REKEY_RUN_LIMIT = 200;
@@ -364,7 +366,8 @@ export async function run_envelope_v2_rekey(
     state.done_at = undefined;
   }
 
-  const kek = envelope_v2_write_key(deps.get_vault());
+  const vault = deps.get_vault();
+  const kek = envelope_v2_write_key(vault);
 
   if (!kek) return "unavailable";
 
@@ -377,6 +380,7 @@ export async function run_envelope_v2_rekey(
   }
 
   let attempted = 0;
+  const slicer = create_background_slicer();
 
   try {
     while (state.type_index < ENVELOPE_V2_REKEY_ITEM_TYPES.length) {
@@ -411,6 +415,15 @@ export async function run_envelope_v2_rekey(
         if (attempted >= ENVELOPE_V2_REKEY_RUN_LIMIT) return "more";
 
         attempted += 1;
+        if (slicer.should_yield()) {
+          await slicer.yield();
+          if (!has_same_storage_keys(deps.get_vault(), vault)) return "paused";
+          if (deps.is_draft_busy?.(item.id)) {
+            meta_items.pop();
+            state.incomplete = true;
+            continue;
+          }
+        }
 
         const outcome = await rekey_envelope_item(item, passphrase, kek, deps);
 

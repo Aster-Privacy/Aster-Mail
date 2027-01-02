@@ -45,6 +45,7 @@ import {
   is_mailing_list_mail,
 } from "@/utils/unsubscribe_detector";
 import { has_protected_folder_label } from "@/hooks/use_folders";
+import { create_background_slicer } from "@/lib/background_yield";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
@@ -544,6 +545,7 @@ export async function run_background_scan(
   let can_restart = !!progress;
   let unsaved_pages = 0;
   let checkpoints_enabled = true;
+  const slicer = create_background_slicer();
 
   while (has_next) {
     if (cursor) {
@@ -610,6 +612,9 @@ export async function run_background_scan(
       start < scannable.length;
       start += DECRYPT_CONCURRENCY
     ) {
+      if (slicer.should_yield()) await slicer.yield();
+      if (is_cancelled()) return 0;
+
       const batch = scannable.slice(start, start + DECRYPT_CONCURRENCY);
       const envelopes = await Promise.all(
         batch.map((item) =>

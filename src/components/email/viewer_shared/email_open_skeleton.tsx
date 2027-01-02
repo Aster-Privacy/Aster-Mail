@@ -18,9 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { Button } from "@aster/ui";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
+import { SLOW_OPEN_RETRY_MS } from "@/services/load_deadline";
 
 const REVEAL_DELAY_MS = 80;
 
@@ -30,12 +34,31 @@ interface EmailOpenSkeletonProps {
   variant?: EmailOpenSkeletonVariant;
   is_message_shown?: boolean;
   reveal_delay_ms?: number;
+  open_id?: string | null;
+  on_retry?: () => void;
+}
+
+function SlowOpenRetry({ on_retry }: { on_retry: () => void }) {
+  const { t } = use_i18n();
+  const is_slow = use_delayed_flag(true, SLOW_OPEN_RETRY_MS, 0);
+
+  if (!is_slow) return null;
+
+  return (
+    <div className="pointer-events-auto absolute inset-x-0 bottom-10 z-20 flex justify-center">
+      <Button variant="outline" onClick={on_retry}>
+        {t("common.retry")}
+      </Button>
+    </div>
+  );
 }
 
 export function EmailOpenSkeleton({
   variant,
   is_message_shown = false,
   reveal_delay_ms = REVEAL_DELAY_MS,
+  open_id,
+  on_retry,
 }: EmailOpenSkeletonProps) {
   const is_revealed = use_delayed_flag(!is_message_shown, reveal_delay_ms, 0);
 
@@ -80,6 +103,9 @@ export function EmailOpenSkeleton({
           </div>
         )}
       </div>
+      {!is_message_shown && on_retry && (
+        <SlowOpenRetry key={open_id} on_retry={on_retry} />
+      )}
     </div>
   );
 }

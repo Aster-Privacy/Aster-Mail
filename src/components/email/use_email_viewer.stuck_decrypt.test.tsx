@@ -147,7 +147,11 @@ function render_hook(on_dismiss: () => void): {
   return { errors, loading, root };
 }
 
-const { VIEWER_LOAD_DEADLINE_MS } = await import("@/services/load_deadline");
+const { DEADLINE_MAX_STRETCH, VIEWER_LOAD_DEADLINE_MS } =
+  await import("@/services/load_deadline");
+const { is_message_opening } = await import("@/lib/message_open_gate");
+
+const BUSY_FACTOR = 3;
 
 async function advance(ms: number): Promise<void> {
   await act(async () => {
@@ -224,5 +228,82 @@ describe("the reading pane when a message never finishes decrypting", () => {
     expect(on_dismiss).not.toHaveBeenCalled();
 
     act(() => root.unmount());
+  });
+
+  it("holds background work until the message settles", async () => {
+    let finish_decrypt = (_value: unknown): void => undefined;
+
+    retry.decrypt.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish_decrypt = resolve;
+        }),
+    );
+    const { loading, root } = render_hook(vi.fn());
+
+    await advance(50);
+    expect(loading.at(-1)).toBe(true);
+    expect(is_message_opening()).toBe(true);
+
+    finish_decrypt({
+      from: { name: "Sender", email: "sender@example.org" },
+      body_text: "Ready",
+    });
+    await advance(400);
+    expect(loading.at(-1)).toBe(false);
+    expect(is_message_opening()).toBe(false);
+
+    act(() => root.unmount());
+  });
+
+  describe("while the page is busy", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "performance"],
+      });
+      const fake_now = performance.now.bind(performance);
+
+      vi.spyOn(performance, "now").mockImplementation(
+        () => fake_now() * BUSY_FACTOR,
+      );
+    });
+
+    it("keeps loading and shows the message when it arrives late", async () => {
+      let finish_decrypt = (_value: unknown): void => undefined;
+
+      retry.decrypt.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish_decrypt = resolve;
+          }),
+      );
+      const { errors, loading, root } = render_hook(vi.fn());
+
+      await advance(VIEWER_LOAD_DEADLINE_MS + 1_000);
+      expect(errors.at(-1)).toBeNull();
+      expect(loading.at(-1)).toBe(true);
+
+      finish_decrypt({
+        from: { name: "Sender", email: "sender@example.org" },
+        body_text: "Ready",
+      });
+      await advance(400);
+      expect(loading.at(-1)).toBe(false);
+      expect(errors.every((error) => error === null)).toBe(true);
+
+      act(() => root.unmount());
+    });
+
+    it("still reports a message that never arrives", async () => {
+      const { errors, loading, root } = render_hook(vi.fn());
+
+      await advance(
+        (VIEWER_LOAD_DEADLINE_MS * DEADLINE_MAX_STRETCH) / BUSY_FACTOR + 500,
+      );
+      expect(loading.at(-1)).toBe(false);
+      expect(errors.at(-1)).toBe("common.failed_to_load_email");
+
+      act(() => root.unmount());
+    });
   });
 });

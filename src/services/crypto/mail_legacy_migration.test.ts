@@ -52,6 +52,7 @@ import {
 } from "./legacy_keks";
 import {
   classify_rewrap_response,
+  classify_stored_envelope,
   is_mail_legacy_folder_pass_done,
   migrate_attachment_meta,
   migrate_item_metadata,
@@ -72,6 +73,11 @@ import {
   sync_mail_legacy_retirement,
 } from "./mail_legacy_retirement";
 
+import {
+  mark_list_painted,
+  reset_list_paint_gate,
+} from "@/services/list_paint_gate";
+import { begin_message_open } from "@/lib/message_open_gate";
 import inbound_vectors from "@/tests/fixtures/inbound_envelope_vectors.json";
 
 const PUBLIC_RAW = sha256(
@@ -686,6 +692,162 @@ describe("run_mail_legacy_migration", () => {
     expect(read_mail_legacy_migration_state(h.store, OWNER).cursor).toBe(
       undefined,
     );
+  });
+
+  it("waits for the inbox to paint before the first listing", async () => {
+    const h = harness([]);
+
+    reset_list_paint_gate();
+    vi.useFakeTimers();
+    try {
+      start_mail_legacy_migration(OWNER, h.deps);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(h.deps.list).not.toHaveBeenCalled();
+
+      mark_list_painted();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(h.deps.list).toHaveBeenCalled();
+    } finally {
+      stop_mail_legacy_migration();
+      reset_list_paint_gate();
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps details that changed while the pass was paused", async () => {
+    const metadata_key = new Uint8Array(32).fill(3);
+    const current = await encrypt_envelope_with_identity_key(
+      { subject: "new" },
+      IDENTITY,
+    );
+    const before = await encrypt_metadata(
+      { is_read: false },
+      PUBLIC_RAW,
+      METADATA_CONTEXT,
+    );
+    const after = await encrypt_metadata(
+      { is_read: true, category: "social" },
+      metadata_key,
+      METADATA_CONTEXT,
+    );
+    let stored = item("a", current, before!);
+    const end_open = begin_message_open();
+    const h = harness(
+      [stored],
+      { get_item: vi.fn(async () => ({ data: stored })) },
+      metadata_key,
+    );
+    const pending = run_mail_legacy_migration(OWNER, h.deps);
+
+    await vi.waitFor(() => expect(h.deps.list).toHaveBeenCalled());
+    stored = item("a", current, after!);
+    end_open();
+    await pending;
+
+    expect(h.update_metadata).not.toHaveBeenCalled();
+  });
+
+  it("stops when the storage key changed while the pass was paused", async () => {
+    const legacy = await seal_identity_under(PUBLIC_RAW, { subject: "old" });
+    let vault = { identity_key: IDENTITY, data_kek: "before" };
+    const end_open = begin_message_open();
+    const h = harness([item("a", legacy)], {
+      get_vault: () => vault as EncryptedVault,
+    });
+    const pending = run_mail_legacy_migration(OWNER, h.deps);
+
+    await vi.waitFor(() => expect(h.deps.list).toHaveBeenCalled());
+    vault = { identity_key: IDENTITY, data_kek: "after" };
+    end_open();
+
+    expect(await pending).toBe("paused");
+    expect(h.rewrap).not.toHaveBeenCalled();
+  });
+
+  it("pauses for an opening message and finishes after the app is killed", async () => {
+    const total = 120;
+    const kill_after = 70;
+    const server = new Map<string, MailItem>();
+    const writes = new Map<string, number>();
+
+    for (let index = 0; index < total; index++) {
+      const id = `m${String(index).padStart(3, "0")}`;
+
+      server.set(
+        id,
+        item(id, await seal_identity_under(PUBLIC_RAW, { subject: id })),
+      );
+    }
+
+    const store = memory_store();
+    const launch = (after_write: () => Promise<void>) => {
+      const app = { alive: true };
+      const while_alive = async <T>(value: T): Promise<T> => {
+        if (!app.alive) await new Promise<never>(() => {});
+
+        return value;
+      };
+      const h = harness([], {
+        storage: () => store,
+        list: vi.fn(async ({ cursor, limit = 50 }) => {
+          await while_alive(null);
+          const start = Number(cursor ?? 0);
+          const all = Array.from(server.values());
+          const next = start + limit;
+
+          return {
+            data: {
+              items: all.slice(start, next).map((entry) => ({ ...entry })),
+              total: all.length,
+              has_more: next < all.length,
+              next_cursor: next < all.length ? String(next) : undefined,
+            },
+          };
+        }) as unknown as MailLegacyMigrationDeps["list"],
+        rewrap: vi.fn(async (id: string, data) => {
+          await while_alive(null);
+          writes.set(id, (writes.get(id) ?? 0) + 1);
+          server.set(id, { ...server.get(id)!, ...data } as MailItem);
+          await after_write();
+
+          return while_alive({ data: { status: "ok" } });
+        }) as unknown as MailLegacyMigrationDeps["rewrap"],
+      });
+
+      return { app, h };
+    };
+
+    let end_open = (): void => undefined;
+    const first = launch(async () => {
+      if (writes.size === kill_after) end_open = begin_message_open();
+    });
+
+    void run_mail_legacy_migration(OWNER, first.h.deps);
+    await vi.waitFor(() => expect(writes.size).toBe(kill_after), 10_000);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(writes.size).toBe(kill_after);
+    expect(read_mail_legacy_migration_state(store, OWNER).cursor).toBe("50");
+
+    first.app.alive = false;
+    end_open();
+
+    const second = launch(async () => undefined);
+
+    expect(await run_mail_legacy_migration(OWNER, second.h.deps)).toBe("done");
+    expect(writes.size).toBe(total);
+    expect(Array.from(writes.values()).every((count) => count === 1)).toBe(
+      true,
+    );
+    expect(second.h.write_marker).toHaveBeenCalledTimes(1);
+    for (const entry of server.values()) {
+      expect(
+        await classify_stored_envelope(
+          entry,
+          { identity_key: IDENTITY } as EncryptedVault,
+          new Uint8Array(32).fill(9),
+        ),
+      ).toEqual({ kind: "current" });
+    }
   });
 
   it("keeps the marker off until every signed-in device supports the new format", async () => {
