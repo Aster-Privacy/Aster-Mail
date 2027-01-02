@@ -118,7 +118,9 @@ describe("compose toolbar footer spacing", () => {
     ];
 
     for (const row of rows) {
-      expect(row.classList).toContain("[&_:focus-visible]:[outline-offset:-2px]");
+      expect(row.classList).toContain(
+        "[&_:focus-visible]:[outline-offset:-2px]",
+      );
     }
   });
 
