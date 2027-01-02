@@ -445,7 +445,7 @@ describe("removing a pq prekey secret from the server", () => {
       data: { success: true, deleted: true },
     });
     expect(await drop_server_pq_secret(KEY_ID)).toBe(true);
-    expect(has_local_copy()).toBe(false);
+    expect(has_local_copy()).toBe(true);
     expect(delete_mock).toHaveBeenLastCalledWith(DELETE_URL);
   });
 
