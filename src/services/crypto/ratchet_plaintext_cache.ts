@@ -57,7 +57,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
-const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+export const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const SWAP_ATTEMPTS = 3;
 
 interface CachedPlaintext {

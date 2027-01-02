@@ -37,9 +37,11 @@ import {
   identity_escrow_row_id,
 } from "./identity_escrow";
 import {
+  is_storage_key_server_readable,
   load_storage_write_key_bytes,
   load_verifying_storage_key_bytes,
 } from "./storage_write_key";
+import { hold_escrow_copy } from "./waiting_escrow_copies";
 import { decrypt_with_legacy_derived_keys } from "./legacy_keks";
 import { stored_unbound_policy } from "./aes_gcm_aad_fallback";
 import {
@@ -544,9 +546,21 @@ export async function upload_to_escrow(
   if (binding.owner_id !== get_vault_owner_id()) return false;
 
   const copies = copy_scope();
+  const since = account_write_epoch();
   const escrow_key = await get_escrow_key();
 
   if (!escrow_key) return false;
+
+  if (is_storage_key_server_readable()) {
+    if (!copies.current()) return false;
+    await hold_escrow_copy(
+      dedupe_key,
+      { binding, unconfirmed_sender, downgraded, opening },
+      since,
+    );
+
+    return false;
+  }
 
   const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
   const saved = await read_cached_opening(dedupe_key, binding);
