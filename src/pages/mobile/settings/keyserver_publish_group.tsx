@@ -77,10 +77,9 @@ export function KeyserverPublishGroup({
     <SettingsGroup title={t("settings.publish_to_keyservers_title")}>
       <SettingsRow
         description={hint()}
-        label={t("settings.keyserver_publication_status")}
-        value={
+        label={
           published === null
-            ? undefined
+            ? t("settings.keyserver_publication_status")
             : state_label(published && !state ? "published" : state)
         }
       />
