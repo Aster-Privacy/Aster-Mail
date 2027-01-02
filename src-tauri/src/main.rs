@@ -1215,6 +1215,9 @@ fn main() {
                 }
                 let _ = window.app_handle().save_window_state(window_state_flags());
             }
+            if matches!(event, WindowEvent::Destroyed) && window.label() == "main" {
+                window.state::<boot_guard::BootState>().mark_closing();
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let state: State<boot_guard::BootState> = window.state();
                 if !state.is_usable() {
@@ -1250,6 +1253,9 @@ fn main() {
             std::process::exit(1);
         })
         .run(|app, event| {
+            if matches!(event, tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit) {
+                app.state::<boot_guard::BootState>().mark_closing();
+            }
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = &event {
                 show_main_window(app);

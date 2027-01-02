@@ -149,7 +149,11 @@ function rows() {
   }));
 }
 
-function render_hook(view: string): { seen: Seen[]; refresh: () => void; unmount: () => void } {
+function render_hook(view: string): {
+  seen: Seen[];
+  refresh: () => void;
+  unmount: () => void;
+} {
   const seen: Seen[] = [];
   let refresh: () => void = () => undefined;
 
@@ -217,6 +221,59 @@ describe("use_email_list when a page load never settles", () => {
     expect(last.is_loading).toBe(false);
     expect(last.has_load_error).toBe(true);
     expect(mocks.fetch_mail_from_api).toHaveBeenCalledTimes(2);
+
+    unmount();
+  });
+
+  it("keeps loading through short connection failures at startup", async () => {
+    let calls = 0;
+
+    mocks.fetch_mail_from_api.mockImplementation(() => {
+      calls += 1;
+      if (calls < 4) return Promise.reject(new Error("offline"));
+
+      return Promise.resolve({
+        emails: rows(),
+        total: 50,
+        has_more: false,
+        raw_consumed: 50,
+      });
+    });
+
+    const { seen, unmount } = render_hook("inbox");
+
+    await advance(20_000);
+
+    expect(seen.some((entry) => entry.has_load_error)).toBe(false);
+    expect(seen.at(-1)!.ids).toHaveLength(50);
+
+    unmount();
+  });
+
+  it("loads the list by itself once the server answers again", async () => {
+    let offline = true;
+
+    mocks.fetch_mail_from_api.mockImplementation(() =>
+      offline
+        ? Promise.reject(new Error("offline"))
+        : Promise.resolve({
+            emails: rows(),
+            total: 50,
+            has_more: false,
+            raw_consumed: 50,
+          }),
+    );
+
+    const { seen, unmount } = render_hook("inbox");
+
+    await advance(25_000);
+    expect(seen.at(-1)!.has_load_error).toBe(true);
+
+    offline = false;
+    await advance(35_000);
+
+    expect(seen.at(-1)!.has_load_error).toBe(false);
+    expect(seen.at(-1)!.ids).toHaveLength(50);
 
     unmount();
   });

@@ -24,6 +24,8 @@ import { RATE_LIMIT_RECOVERED_EVENT } from "@/services/api/client/request_govern
 
 export const LOAD_DEADLINE_MS = 20_000;
 export const RECOVERY_RETRY_MIN_GAP_MS = 5000;
+export const QUIET_RETRY_WINDOW_MS = 12_000;
+export const FAILED_LIST_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000];
 
 export function use_loading_deadline(
   is_loading: boolean,
@@ -88,4 +90,38 @@ export function use_retry_on_recovery(
       document.removeEventListener("visibilitychange", on_visibility);
     };
   }, [active, min_gap_ms]);
+}
+
+export function use_failed_list_retry(
+  failed: boolean,
+  retry: () => void,
+): void {
+  const retry_ref = useRef(retry);
+
+  retry_ref.current = retry;
+  use_retry_on_recovery(failed, retry);
+
+  useEffect(() => {
+    if (!failed) return;
+
+    let attempt = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const schedule = (): void => {
+      const delay =
+        FAILED_LIST_RETRY_DELAYS_MS[
+          Math.min(attempt, FAILED_LIST_RETRY_DELAYS_MS.length - 1)
+        ];
+
+      timer = setTimeout(() => {
+        attempt += 1;
+        if (!document.hidden) retry_ref.current();
+        schedule();
+      }, delay);
+    };
+
+    schedule();
+
+    return () => clearTimeout(timer);
+  }, [failed]);
 }
