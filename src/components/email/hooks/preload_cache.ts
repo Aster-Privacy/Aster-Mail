@@ -56,6 +56,7 @@ import {
   is_decrypted_ratchet_body,
   is_password_protected_body,
   is_ratchet_end_to_end_body,
+  is_ratchet_sender_unconfirmed_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
@@ -668,6 +669,11 @@ export async function preload_email_detail(
         body_text,
         item.id,
       );
+      const sender_unconfirmed = is_ratchet_sender_unconfirmed_body(
+        resolved_text,
+        body_text,
+        item.id,
+      );
       const sender_identity = carried_sender_identity(
         envelope,
         item.id,
@@ -731,6 +737,7 @@ export async function preload_email_detail(
         fields_sealed,
         item.id,
         envelope_source,
+        sender_unconfirmed,
       );
       const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(

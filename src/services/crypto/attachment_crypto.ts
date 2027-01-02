@@ -62,6 +62,7 @@ import {
   attachment_keys_version,
   get_attachment_key,
   get_attachment_entry,
+  get_unconfirmed_attachment_entry,
   has_envelope_attachment_keys,
   is_opened_without_attachment_list,
   type InboundAttachmentEntry,
@@ -90,7 +91,7 @@ export interface ExternalAttachmentForSend {
   is_inline?: boolean;
 }
 
-export type AttachmentDataVersion = 1 | 2 | "unlisted";
+export type AttachmentDataVersion = 1 | 2 | "unlisted" | "listed";
 
 export interface AttachmentMeta {
   data_version?: AttachmentDataVersion;
@@ -733,6 +734,29 @@ function resolved_data_version(
   return row_meta && row_meta.data_version === undefined ? 1 : 2;
 }
 
+function listed_attachment_meta(
+  entry: InboundAttachmentEntry,
+  row_size: number | undefined,
+): ResolvedAttachmentMeta {
+  const filename = entry.filename ?? null;
+
+  return {
+    filename,
+    content_type:
+      filename === null
+        ? null
+        : effective_content_type(
+            entry.content_type ?? DEFAULT_ATTACHMENT_CONTENT_TYPE,
+            filename,
+          ),
+    session_key: entry.key,
+    content_id: entry.content_id,
+    is_inline: entry.is_inline,
+    size_bytes: entry.size ?? row_size ?? 0,
+    is_placeholder: filename === null,
+  };
+}
+
 export async function resolve_attachment_meta(
   input: ResolveAttachmentMetaInput,
 ): Promise<ResolvedAttachmentMeta> {
@@ -751,25 +775,7 @@ export async function resolve_attachment_meta(
     };
   }
 
-  if (entry?.sealed) {
-    const sealed_filename = entry.filename ?? null;
-
-    return {
-      filename: sealed_filename,
-      content_type:
-        sealed_filename === null
-          ? null
-          : effective_content_type(
-              entry.content_type ?? DEFAULT_ATTACHMENT_CONTENT_TYPE,
-              sealed_filename,
-            ),
-      session_key: entry.key,
-      content_id: entry.content_id,
-      is_inline: entry.is_inline,
-      size_bytes: entry.size ?? input.size_bytes ?? 0,
-      is_placeholder: sealed_filename === null,
-    };
-  }
+  if (entry?.sealed) return listed_attachment_meta(entry, input.size_bytes);
 
   const row_meta = checked_row_meta(
     await read_row_attachment_meta(
@@ -783,6 +789,18 @@ export async function resolve_attachment_meta(
 
   if (keyed) {
     note_row_file_key(mail_item_id, seq_num, row_meta?.session_key ?? "");
+
+    const listed =
+      !entry && row_meta?.session_key === ""
+        ? get_unconfirmed_attachment_entry(mail_item_id, seq_num)
+        : null;
+
+    if (listed) {
+      return {
+        ...listed_attachment_meta(listed, input.size_bytes),
+        data_version: "listed",
+      };
+    }
   }
 
   const filename = entry?.filename || row_meta?.filename || null;
@@ -943,6 +961,21 @@ export async function decrypt_attachment_data(
       get_attachment_entry(mail_item_id, seq_num),
       seq_num,
       is_opened_without_attachment_list(mail_item_id),
+    );
+  }
+
+  if (data_version === "listed") {
+    const listed =
+      mail_item_id !== undefined && seq_num !== undefined
+        ? get_unconfirmed_attachment_entry(mail_item_id, seq_num)
+        : null;
+
+    return decrypt_listed_attachment_data(
+      encrypted_data_b64,
+      data_nonce_b64,
+      listed?.key === session_key_b64 ? listed : null,
+      seq_num ?? -1,
+      false,
     );
   }
 

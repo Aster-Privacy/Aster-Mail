@@ -37,6 +37,7 @@ import {
   is_decrypted_ratchet_body,
   is_password_protected_body,
   is_ratchet_end_to_end_body,
+  is_ratchet_sender_unconfirmed_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
@@ -230,6 +231,11 @@ async function resolve_envelope_body(
     body_text,
     message_id,
   );
+  const sender_unconfirmed = is_ratchet_sender_unconfirmed_body(
+    resolved_text,
+    body_text,
+    message_id,
+  );
   const identity = sender_identity_field(
     carried_sender_identity(
       envelope,
@@ -311,7 +317,14 @@ async function resolve_envelope_body(
     pgp.verified === true,
   );
 
-  settle_sealed_fields(envelope, bundle, fields_sealed, message_id, source);
+  settle_sealed_fields(
+    envelope,
+    bundle,
+    fields_sealed,
+    message_id,
+    source,
+    sender_unconfirmed,
+  );
   settle_pgp_verification();
   const e2e_details_sealed = has_sealed_details(bundle, fields_sealed);
 

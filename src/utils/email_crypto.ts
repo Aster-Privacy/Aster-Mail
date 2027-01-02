@@ -71,6 +71,7 @@ import {
 } from "@/services/crypto/external_pgp_key";
 import {
   is_end_to_end_ratchet_plaintext,
+  is_only_sender_unconfirmed,
   is_trusted_ratchet_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import {
@@ -230,6 +231,17 @@ export function is_ratchet_verified_body(
   return (
     is_decrypted_ratchet_body(raw_body, decrypted_body) &&
     is_trusted_ratchet_plaintext(decrypted_body, message_id)
+  );
+}
+
+export function is_ratchet_sender_unconfirmed_body(
+  raw_body: string | null | undefined,
+  decrypted_body: string | null | undefined,
+  message_id?: string,
+): boolean {
+  return (
+    is_decrypted_ratchet_body(raw_body, decrypted_body) &&
+    is_only_sender_unconfirmed(decrypted_body, message_id)
   );
 }
 

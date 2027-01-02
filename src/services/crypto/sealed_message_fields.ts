@@ -21,7 +21,9 @@ import type { SubjectBundle } from "@/utils/email_crypto";
 import type { SealedAddress } from "@/utils/sealed_message_details";
 
 import {
+  drop_unconfirmed_attachment_list,
   note_opened_without_attachment_list,
+  register_unconfirmed_attachment_list,
   settle_attachment_manifest,
 } from "./inbound_attachment_keys";
 
@@ -55,9 +57,7 @@ export function are_fields_sealed(
   ratchet_sealed: boolean,
   signature_verified: boolean,
 ): boolean {
-  return (
-    ratchet_sealed || (signature_verified && bundle.details !== undefined)
-  );
+  return ratchet_sealed || (signature_verified && bundle.details !== undefined);
 }
 
 function settle_sealed_details(
@@ -113,9 +113,19 @@ export function settle_sealed_fields(
   sealed: boolean,
   mail_item_id?: string,
   source?: string,
+  sender_unconfirmed = false,
 ): boolean {
   const has_list = bundle.attachment_manifest !== undefined;
   const opened_without_list = !has_list && is_body_opened(bundle.body);
+
+  if (!sealed && has_list && sender_unconfirmed) {
+    register_unconfirmed_attachment_list(
+      mail_item_id,
+      bundle.attachment_manifest,
+    );
+  } else if (has_list || opened_without_list) {
+    drop_unconfirmed_attachment_list(mail_item_id);
+  }
 
   if (!sealed) {
     settle_attachment_manifest(
