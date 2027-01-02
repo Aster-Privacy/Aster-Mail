@@ -127,11 +127,13 @@ vi.mock("../vault_key_fingerprints", () => ({
 
 import { array_to_base64 } from "../base64";
 import { decrypt_vault, encrypt_vault } from "../key_manager";
+import { decrypt_aes_gcm_with_fallback } from "../legacy_keks";
 import {
   STORAGE_KDF_VERSION_LEGACY,
   clear_vault_from_memory,
   has_vault_in_memory,
   derive_encryption_key_from_passphrase,
+  get_or_create_derived_encryption_crypto_key,
   store_vault_in_memory,
 } from "../memory_key_store";
 import { clear_all_ratchet_states } from "../ratchet_state_store";
@@ -485,6 +487,45 @@ describe("storage key gate", () => {
     expect(writer.done).toBe(false);
 
     release();
+    await writer.promise;
+    expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
+  });
+
+  it("opens stored data after an offline unlock while only saves wait", LONG_TEST, async () => {
+    server.legacy = true;
+    await unlock_weak_session();
+    await run_vault_step(PASSWORD);
+
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: nonce },
+        (await get_or_create_derived_encryption_crypto_key())!,
+        new TextEncoder().encode("stored before"),
+      ),
+    );
+
+    stop_storage_key_retries();
+    clear_vault_from_memory();
+    server.legacy = false;
+    await unlock_weak_session();
+    server.online = false;
+
+    const writer = track_writer();
+
+    await run_vault_step(PASSWORD);
+
+    const opened = await decrypt_aes_gcm_with_fallback(
+      (await get_or_create_derived_encryption_crypto_key())!,
+      sealed,
+      nonce,
+    );
+
+    expect(new TextDecoder().decode(opened)).toBe("stored before");
+    expect(writer.done).toBe(false);
+
+    server.online = true;
+    await run_vault_step(PASSWORD);
     await writer.promise;
     expect(array_to_base64(writer.bytes!)).not.toBe(password_key_b64);
   });
