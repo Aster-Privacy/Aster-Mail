@@ -1181,6 +1181,8 @@ export const tr = {
       "Ayarlarınız yüklenemediği için ileti gönderilmedi. Yeniden bağlandığınızda tekrar deneyin.",
     cannot_send_key_changed_offline:
       "Bu ileti gönderilmeyi beklerken bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi.",
+    cannot_send_outside_unconfirmed:
+      "Bir alıcının adresi artık Aster dışında olduğundan bu ileti gönderilmedi. Uçtan uca şifreleme olmadan göndermek için iletiyi yeniden gönderin ve Aster sorduğunda onaylayın.",
     failed_to_merge_contacts:
       "Birleştirme tamamlanmadı. Tekrar deneyin. Özgün kişileriniz değişmedi.",
     enter_valid_emails: "Geçerli e-posta adresleri girin",

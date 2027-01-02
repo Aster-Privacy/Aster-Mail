@@ -1204,6 +1204,8 @@ export const pl = {
       "Nie udało się wczytać Twoich ustawień, więc wiadomość nie została wysłana. Gdy znów połączysz się z internetem, spróbuj ponownie.",
     cannot_send_key_changed_offline:
       "Klucz szyfrowania odbiorcy zmienił się, gdy ta wiadomość czekała na wysłanie, więc nie została wysłana.",
+    cannot_send_outside_unconfirmed:
+      "Adres odbiorcy znajduje się teraz poza Aster, więc ta wiadomość nie została wysłana. Aby wysłać ją bez szyfrowania end-to-end, wyślij ją ponownie i potwierdź, gdy Aster o to zapyta.",
     failed_to_merge_contacts:
       "Scalanie nie zostało ukończone. Spróbuj ponownie. Oryginalne kontakty są bez zmian.",
     enter_valid_emails: "Wprowadź prawidłowe adresy e-mail",

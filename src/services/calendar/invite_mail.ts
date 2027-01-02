@@ -22,9 +22,11 @@ import type { Attachment } from "@/components/compose/compose_shared_core";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 import { get_cached_preferences } from "@/services/api/preferences";
-import { confirm_unconfirmed_keys } from "@/services/key_trust_consent";
+import {
+  confirm_unconfirmed_keys,
+  settle_recipient_routes,
+} from "@/services/key_trust_consent";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
-import { classify_recipients } from "@/services/recipient_classification";
 import { check_reply_send } from "@/services/reply_send_gate";
 import { send_awaits_settings } from "@/services/send_encryption_setting";
 import { queue_email, type EncryptionOptions } from "@/services/send_queue";
@@ -218,11 +220,9 @@ const UNCLASSIFIED: InviteConsent = {
   blocked_by: "errors.recipient_classification_unavailable",
 };
 
-async function classified(recipients: string[]): Promise<boolean> {
+async function routes_settled(recipients: string[]): Promise<boolean> {
   try {
-    await classify_recipients(recipients, { require_resolved: true });
-
-    return true;
+    return await settle_recipient_routes(recipients);
   } catch {
     return false;
   }
@@ -271,7 +271,7 @@ async function send_one(
       ? undefined
       : header_safe(sender_display_name);
 
-  if (!(await classified([header_safe(to)]))) return false;
+  if (!(await routes_settled([header_safe(to)]))) return false;
 
   const encryption_options = required_encryption_options();
   const awaits_settings = send_awaits_settings(
@@ -379,7 +379,7 @@ export async function send_invitations(
   const body = request_body(options);
   const result: InviteSendResult = { sent: 0, failed: 0 };
   const addresses = guests.map((guest) => header_safe(guest.email));
-  const consent = (await classified(addresses))
+  const consent = (await routes_settled(addresses))
     ? await post_quantum_grant_for(addresses, options.sender)
     : UNCLASSIFIED;
 

@@ -1076,6 +1076,8 @@ export const pt = {
       "Não foi possível carregar as suas definições, por isso a mensagem não foi enviada. Quando voltar a estar ligado, tente novamente.",
     cannot_send_key_changed_offline:
       "A chave de encriptação de um destinatário mudou enquanto esta mensagem aguardava envio, por isso não foi enviada.",
+    cannot_send_outside_unconfirmed:
+      "O endereço de um destinatário está agora fora do Aster, pelo que esta mensagem não foi enviada. Para a enviar sem encriptação ponto a ponto, envie-a novamente e confirme quando o Aster perguntar.",
     failed_to_merge_contacts:
       "A combinação não foi concluída. Tente novamente. Os seus contactos originais não foram alterados.",
     enter_valid_emails: "Introduza endereços de e-mail válidos",

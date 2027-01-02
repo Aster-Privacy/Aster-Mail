@@ -956,6 +956,8 @@ const common_id_additional = {
     "Pengaturan Anda tidak dapat dimuat, jadi pesan tidak dikirim. Coba lagi setelah koneksi tersambung kembali.",
   cannot_send_key_changed_offline:
     "Kunci enkripsi penerima berubah saat pesan ini menunggu untuk dikirim, sehingga pesan tidak dikirim.",
+  cannot_send_outside_unconfirmed:
+    "Alamat penerima sekarang berada di luar Aster, sehingga pesan ini tidak dikirim. Untuk mengirimnya tanpa enkripsi end-to-end, kirim lagi dan konfirmasi saat Aster bertanya.",
   failed_to_merge_contacts:
     "Penggabungan belum selesai. Coba lagi. Kontak asli Anda tidak berubah.",
   enter_valid_emails: "Masukkan alamat email yang valid",

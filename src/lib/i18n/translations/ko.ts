@@ -1223,6 +1223,8 @@ export const ko = {
       "설정을 불러올 수 없어 메시지를 보내지 않았습니다. 다시 연결되면 다시 시도하세요.",
     cannot_send_key_changed_offline:
       "이 메시지가 전송을 기다리는 동안 수신자의 암호화 키가 변경되어 전송되지 않았습니다.",
+    cannot_send_outside_unconfirmed:
+      "수신자의 주소가 이제 Aster 외부에 있어 이 메시지를 보내지 않았습니다. 종단 간 암호화 없이 보내려면 다시 보내고 Aster가 물을 때 확인하세요.",
     failed_to_merge_contacts:
       "병합이 완료되지 않았습니다. 다시 시도하세요. 원래 연락처는 변경되지 않았습니다.",
     enter_valid_emails: "유효한 이메일 주소를 입력하세요",

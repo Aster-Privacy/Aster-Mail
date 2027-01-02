@@ -952,7 +952,7 @@ async function process_send_email(
     );
   }
 
-  const { classify_recipients, is_internal_recipient } =
+  const { is_internal_recipient } =
     await import("@/services/recipient_classification");
   const recipients = [
     ...payload.to,
@@ -960,7 +960,10 @@ async function process_send_email(
     ...(payload.bcc || []),
   ];
 
-  await classify_recipients(recipients, { require_resolved: true });
+  await settle_offline_routes(
+    recipients,
+    strings.cannot_send_outside_unconfirmed,
+  );
 
   const has_external = recipients.some((r) => !is_internal_recipient(r));
   const has_internal = recipients.some((r) => is_internal_recipient(r));
@@ -1035,6 +1038,25 @@ async function process_send_email(
     callbacks: { on_complete: () => {}, on_cancel: () => {} },
     post_quantum_grant,
   });
+}
+
+async function settle_offline_routes(
+  recipients: string[],
+  refusal: string,
+): Promise<void> {
+  const { can_ask_key_trust, settle_recipient_routes } =
+    await import("@/services/key_trust_consent");
+  const was_app_locked = app_lock_watch();
+
+  if (await settle_recipient_routes(recipients)) return;
+
+  const was_asked = can_ask_key_trust() && !was_app_locked();
+
+  throw new OfflineActionError(
+    refusal,
+    was_asked ? GATE_REJECTED_STATUS : undefined,
+    !was_asked,
+  );
 }
 
 async function offline_post_quantum_grant(

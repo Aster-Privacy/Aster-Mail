@@ -1089,6 +1089,8 @@ export const de = {
       "Ihre Einstellungen konnten nicht geladen werden, daher wurde die Nachricht nicht gesendet. Versuchen Sie es erneut, sobald Sie wieder verbunden sind.",
     cannot_send_key_changed_offline:
       "Der Verschlüsselungsschlüssel eines Empfängers hat sich geändert, während diese Nachricht auf den Versand wartete, daher wurde sie nicht gesendet.",
+    cannot_send_outside_unconfirmed:
+      "Die Adresse eines Empfängers liegt jetzt außerhalb von Aster, daher wurde diese Nachricht nicht gesendet. Um sie ohne Ende-zu-Ende-Verschlüsselung zu senden, senden Sie sie erneut und bestätigen Sie die Nachfrage von Aster.",
     failed_to_merge_contacts:
       "Das Zusammenführen wurde nicht abgeschlossen. Versuchen Sie es erneut. Ihre ursprünglichen Kontakte sind unverändert.",
     enter_valid_emails: "Geben Sie gültige E-Mail-Adressen ein",
