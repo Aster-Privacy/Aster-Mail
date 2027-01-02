@@ -36,6 +36,8 @@ const h = vi.hoisted(() => ({
   publish: vi.fn(async () => true),
   tried: [] as number[],
   refresh: vi.fn(async () => undefined),
+  check_rows: vi.fn(async (..._args: unknown[]) => "checked"),
+  move_rows: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 
 vi.mock("@/services/api/aliases", () => ({
@@ -89,6 +91,11 @@ vi.mock("@/services/crypto/address_identity_directory", () => ({
 vi.mock("@/services/crypto/ratchet_lane_key_store", () => ({
   begin_address_round: () => 7,
   note_address_rows_tried: (round: number) => h.tried.push(round),
+}));
+
+vi.mock("@/services/crypto/lane_storage_rows", () => ({
+  check_own_rows: h.check_rows,
+  move_older_rows: h.move_rows,
 }));
 
 vi.mock("@/services/api/external_accounts", () => ({
@@ -149,6 +156,8 @@ beforeEach(() => {
   h.publish.mockClear();
   h.tried = [];
   h.refresh.mockClear();
+  h.check_rows.mockReset().mockResolvedValue("checked");
+  h.move_rows.mockClear();
   clear_sender_aliases_cache();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -205,6 +214,42 @@ describe("own address entries", () => {
       expect(h.tried).toEqual([]);
     },
   );
+});
+
+describe("own stored rows", () => {
+  const unlock = async () => {
+    h.vault = { ratchet_identity_key: "k" };
+    await act(async () => {
+      root.render(<Probe />);
+    });
+    await flush();
+  };
+
+  it("are checked and moved with every own address, the primary one included", async () => {
+    await unlock();
+
+    const own = [ALIAS_ADDRESS, DOMAIN_ADDRESS, "real@astermail.org"];
+
+    expect(h.check_rows).toHaveBeenCalledWith(h.vault, own);
+    expect(h.move_rows).toHaveBeenCalledWith(h.vault, own);
+  });
+
+  it("don't count as tried after a failed check", async () => {
+    h.check_rows.mockResolvedValue("failed");
+    await unlock();
+
+    expect(h.tried).toEqual([]);
+  });
+
+  it("aren't moved while the address lists are incomplete", async () => {
+    vi.mocked(list_ghost_aliases).mockResolvedValueOnce({
+      error: "offline",
+    } as never);
+    await unlock();
+
+    expect(h.check_rows).not.toHaveBeenCalled();
+    expect(h.move_rows).not.toHaveBeenCalled();
+  });
 });
 
 describe("aliases removed for safety", () => {

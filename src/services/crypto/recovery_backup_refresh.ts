@@ -37,6 +37,7 @@ import {
   classify_recovery_backup_coverage,
   inbound_key_marks,
   read_recovery_backup_coverage,
+  record_recovery_backup_pairs,
   write_recovery_backup_coverage,
 } from "./recovery_backup_coverage";
 import {
@@ -457,6 +458,11 @@ async function record_recovery_backup_coverage(
     write_recovery_backup_coverage(user_id, marks);
     clear_backup_refusal(user_id);
     last_backed_up = { user_id, digest };
+    await record_recovery_backup_pairs(
+      user_id,
+      binding?.generation ?? 0,
+      vault,
+    );
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:coverage", caught);
   }

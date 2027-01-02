@@ -26,6 +26,12 @@ import {
   lane_storage_attempt_id,
   lane_storage_pq_secrets,
 } from "./lane_storage_secret";
+import {
+  forget_rows_checked,
+  forget_sealed_identities,
+  has_sealed_identity,
+  note_sealed_identity,
+} from "./lane_storage_seen";
 import { get_vault_from_memory, on_vault_cleared } from "./memory_key_store";
 import {
   capture_publish_owner,
@@ -44,6 +50,7 @@ import {
   seal_lane_key_private,
   signed_lane_key,
   verify_lane_key_record,
+  type BuiltLaneKey,
   type LaneKeyPublic,
   type LaneKeySecret,
 } from "./ratchet_lane_key";
@@ -59,6 +66,8 @@ const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
 const OWN_REFRESH_MS = 60 * 1000;
 const UNOPENED_ROW_LIMIT = 512;
+const SEALED_KEY_MARGIN_SECONDS = 24 * 60 * 60;
+const UPLOAD_WAIT_MS = 60 * 60 * 1000;
 
 export class LaneKeyLookupUnavailableError extends RatchetLookupUnavailableError {
   constructor() {
@@ -78,12 +87,12 @@ function is_expired_record(record: string, identity_public: string): boolean {
   );
 }
 
-interface OwnLaneKeyRow {
+export interface OwnLaneKeyRow {
   record: string;
   sealed_private: string;
 }
 
-interface OwnLaneIdentity {
+export interface OwnLaneIdentity {
   identity_jwk: string;
   identity_public: string;
   address_form: string | null;
@@ -98,14 +107,16 @@ const unopened_rows = new Set<string>();
 const unreadable_rows = new Map<string, string>();
 const unanswered_rows = new Map<string, string>();
 const tried_identities = new Set<string>();
+const upload_waits = new Map<string, { until: number; is_refused: boolean }>();
 let account_identity: string | null = null;
+let is_account_storage_ready = false;
 let address_round = 0;
 let are_address_rows_tried = false;
 let account_state: "unknown" | "lacking" | "read" = "unknown";
 let row_state: "unknown" | "unreadable" | "readable" = "unknown";
 const own_rows = new Map<
   string,
-  { rows: OwnLaneKeyRow[]; fetched_at: number }
+  { rows: OwnLaneKeyRow[]; fetched_at: number; storage_ready: boolean }
 >();
 
 function now_seconds(): number {
@@ -138,6 +149,9 @@ function wipe_lane_key_cache(event?: { same_owner: boolean }): void {
   if (event?.same_owner) return;
 
   account_identity = null;
+  is_account_storage_ready = false;
+  upload_waits.clear();
+  forget_sealed_identities();
   forget_row_results();
 }
 
@@ -277,9 +291,10 @@ async function load_own_rows(
     return cached.rows;
   }
 
-  const response = await api_client.get<{ keys: OwnLaneKeyRow[] }>(
-    `${LANE_KEY_API}/own?identity=${encodeURIComponent(identity_public)}`,
-  );
+  const response = await api_client.get<{
+    keys: OwnLaneKeyRow[];
+    storage_ready?: boolean;
+  }>(`${LANE_KEY_API}/own?identity=${encodeURIComponent(identity_public)}`);
 
   if (response.error || !Array.isArray(response.data?.keys)) {
     throw new Error("lane keys unavailable");
@@ -288,7 +303,9 @@ async function load_own_rows(
   own_rows.set(identity_public, {
     rows: response.data.keys,
     fetched_at: Date.now(),
+    storage_ready: response.data.storage_ready === true,
   });
+  is_account_storage_ready = response.data.storage_ready === true;
 
   const served = new Set(response.data.keys.map(own_row_id));
 
@@ -408,6 +425,7 @@ async function open_own_row(
   }
 
   if (round !== address_round) return held;
+  if (held) note_sealed_identity(own.identity_public);
 
   const row_id = own_row_id(row);
 
@@ -415,6 +433,7 @@ async function open_own_row(
     unreadable_rows.delete(row_id);
     unanswered_rows.delete(row_id);
   } else if (signed_lane_key(row.record, own.identity_public)) {
+    forget_rows_checked();
     if (is_answered) {
       unanswered_rows.delete(row_id);
       unreadable_rows.set(row_id, own.identity_public);
@@ -425,6 +444,39 @@ async function open_own_row(
   note_row_state();
 
   return held;
+}
+
+export function was_storage_ready(): boolean {
+  return is_account_storage_ready;
+}
+
+export async function try_own_row(
+  own: OwnLaneIdentity,
+  row: OwnLaneKeyRow,
+): Promise<void> {
+  const secret = await open_own_row(own, row);
+
+  secret?.ec_private.fill(0);
+  secret?.pq_secret.fill(0);
+}
+
+export function noted_row_ids(): string[] {
+  return [...unreadable_rows.keys(), ...unanswered_rows.keys()];
+}
+
+export function forget_unlisted_rows(
+  noted: string[],
+  rows: OwnLaneKeyRow[],
+): void {
+  const listed = new Set(rows.map(own_row_id));
+
+  for (const row_id of noted) {
+    if (listed.has(row_id)) continue;
+
+    unreadable_rows.delete(row_id);
+    unanswered_rows.delete(row_id);
+  }
+  note_row_state();
 }
 
 export async function readable_lane_version(): Promise<number> {
@@ -454,10 +506,7 @@ export async function readable_lane_version(): Promise<number> {
     for (const row of await load_own_rows(own.identity_public, true)) {
       if (!is_seal_key_sealed_private(row.sealed_private)) continue;
 
-      const secret = await open_own_row(own, row);
-
-      secret?.ec_private.fill(0);
-      secret?.pq_secret.fill(0);
+      await try_own_row(own, row);
     }
   } catch {
     return KEYED_LANE_CAPABILITY_VERSION;
@@ -529,6 +578,57 @@ async function usable_own_not_after(
   return key?.not_after ?? 0;
 }
 
+type StorageChoice = { secret: string | null } | "wait";
+
+async function choose_storage(
+  own: OwnLaneIdentity,
+  is_due: boolean,
+  sealed_time_left: number,
+): Promise<StorageChoice> {
+  const is_seen = has_sealed_identity(own.identity_public);
+  const is_ending = sealed_time_left <= SEALED_KEY_MARGIN_SECONDS;
+  const confirmed = await import("./lane_storage_confirmation")
+    .then(({ confirmed_storage_secret }) =>
+      confirmed_storage_secret(own, is_due && is_seen && is_ending),
+    )
+    .catch(() => ({ state: "unconfirmed" as const }));
+
+  if (confirmed.state === "confirmed") return { secret: confirmed.secret };
+  if (!is_due) {
+    upload_waits.set(own.identity_public, {
+      until: Date.now() + UPLOAD_WAIT_MS,
+      is_refused: false,
+    });
+
+    return "wait";
+  }
+  if (!is_seen) return { secret: null };
+
+  return confirmed.state === "uncovered" && is_ending
+    ? { secret: confirmed.secret }
+    : "wait";
+}
+
+async function seal_new_lane_key(
+  own: OwnLaneIdentity,
+  built: BuiltLaneKey,
+  storage_secret: string | null,
+): Promise<string | null> {
+  if (!storage_secret) {
+    return seal_lane_key_private(own.identity_jwk, built.record, built.secret);
+  }
+
+  const { seal_with_confirmed_secret } =
+    await import("./lane_storage_confirmation");
+
+  return seal_with_confirmed_secret(
+    own,
+    built.record,
+    built.secret,
+    storage_secret,
+  );
+}
+
 export async function ensure_lane_key_current(
   identity_jwk: string,
   identity_public: string,
@@ -542,29 +642,48 @@ export async function ensure_lane_key_current(
   const now = now_seconds();
   const round = address_round;
   const rows = await load_own_rows(identity_public, true);
+  const is_storage_ready =
+    own_rows.get(identity_public)?.storage_ready === true;
   let newest = 0;
+  let newest_sealed = 0;
 
   for (const row of rows) {
-    newest = Math.max(newest, await usable_own_not_after(own, row, now));
+    const not_after = await usable_own_not_after(own, row, now);
+
+    newest = Math.max(newest, not_after);
+    if (is_seal_key_sealed_private(row.sealed_private)) {
+      newest_sealed = Math.max(newest_sealed, not_after);
+    }
   }
   if (round === address_round) tried_identities.add(identity_public);
 
-  if (
-    newest - LANE_KEY_LIFETIME_SECONDS + LANE_KEY_ROTATE_AFTER_SECONDS >
-    now
-  ) {
-    return false;
+  const is_due =
+    newest - LANE_KEY_LIFETIME_SECONDS + LANE_KEY_ROTATE_AFTER_SECONDS <= now;
+  const moves_storage = is_storage_ready && newest_sealed < newest;
+
+  if (!is_due && !moves_storage) return false;
+
+  let storage_secret: string | null = null;
+
+  if (is_storage_ready || has_sealed_identity(identity_public)) {
+    const wait = upload_waits.get(identity_public);
+
+    if (wait && Date.now() < wait.until && (!is_due || wait.is_refused)) {
+      return false;
+    }
+
+    const choice = await choose_storage(own, is_due, newest_sealed - now);
+
+    if (choice === "wait") return false;
+    storage_secret = choice.secret;
   }
 
   const built = generate_lane_key(identity_jwk, identity_public, now);
 
   try {
-    const sealed_private = await seal_lane_key_private(
-      identity_jwk,
-      built.record,
-      built.secret,
-    );
+    const sealed_private = await seal_new_lane_key(own, built, storage_secret);
 
+    if (!sealed_private) return false;
     if (!(await publish_owner_is_current(owner_user_id))) return false;
 
     const response = await api_client.put<{ success: boolean }>(LANE_KEY_API, {
@@ -573,6 +692,17 @@ export async function ensure_lane_key_current(
     });
 
     own_rows.delete(identity_public);
+
+    if (storage_secret) {
+      if (response.error) {
+        upload_waits.set(identity_public, {
+          until: Date.now() + UPLOAD_WAIT_MS,
+          is_refused: true,
+        });
+      } else {
+        note_sealed_identity(identity_public);
+      }
+    }
 
     return !response.error;
   } finally {

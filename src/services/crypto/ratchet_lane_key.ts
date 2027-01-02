@@ -29,6 +29,8 @@ export const LANE_KEY_LABEL = "aster.ratchet.lane-key.v2";
 export const LANE_KEY_STORAGE_LABEL = "aster.ratchet.lane-key.storage.v2";
 export const LANE_KEY_STORAGE_SEALED_LABEL =
   "aster.ratchet.lane-key.storage.v3";
+export const LANE_KEY_STORAGE_REPLACE_LABEL =
+  "aster.ratchet.lane-key.storage-replace.v1";
 export const LANE_KEY_ROTATE_AFTER_SECONDS = 7 * 24 * 60 * 60;
 export const LANE_KEY_LIFETIME_SECONDS = 14 * 24 * 60 * 60;
 export const LANE_KEY_MAX_AHEAD_SECONDS = 30 * 24 * 60 * 60;
@@ -299,6 +301,92 @@ export async function seal_lane_key_private(
     return array_to_base64(concat([nonce, new Uint8Array(sealed)]));
   } finally {
     plaintext.fill(0);
+  }
+}
+
+export async function seal_lane_key_with_seal_key(
+  identity_jwk: string,
+  record: string,
+  secret: LaneKeySecret,
+  seal_key: Uint8Array,
+  nonce: Uint8Array = crypto.getRandomValues(new Uint8Array(NONCE_LEN)),
+): Promise<string> {
+  const parsed = parse_lane_key_record(record);
+
+  if (!parsed) throw new Error("bad lane key record");
+  if (seal_key.length !== SEAL_KEY_LEN) throw new Error("bad lane seal key");
+
+  const version = new Uint8Array([SEALED_V3_VERSION]);
+  const plaintext = concat([secret.ec_private, secret.pq_secret]);
+
+  try {
+    const sealed = await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv: nonce,
+        additionalData: concat([version, sha256(parsed.message)]),
+      },
+      await storage_key(identity_jwk, parsed.message, seal_key),
+      plaintext,
+    );
+
+    return array_to_base64(concat([version, nonce, new Uint8Array(sealed)]));
+  } finally {
+    plaintext.fill(0);
+  }
+}
+
+function account_id_bytes(user_id: string): Uint8Array {
+  const hex = user_id.replace(/-/g, "");
+
+  if (!/^[0-9a-f]{32}$/i.test(hex)) throw new Error("bad account id");
+
+  return Uint8Array.from({ length: 16 }, (_, index) =>
+    parseInt(hex.slice(index * 2, index * 2 + 2), 16),
+  );
+}
+
+export function sign_lane_storage_replace(
+  identity_jwk: string,
+  user_id: string,
+  record: string,
+  stored_private: string,
+  sealed_private: string,
+): { replaces_sha256: string; signature: string } {
+  const parsed = parse_lane_key_record(record);
+
+  if (!parsed) throw new Error("bad lane key record");
+
+  const lane_key_id = new Uint8Array(4);
+
+  new DataView(lane_key_id.buffer).setUint32(0, parsed.key.lane_key_id, false);
+
+  const replaces = sha256(base64_to_array(stored_private));
+  const message = concat([
+    new TextEncoder().encode(LANE_KEY_STORAGE_REPLACE_LABEL),
+    new Uint8Array([0]),
+    account_id_bytes(user_id),
+    base64_to_array(parsed.key.identity_public),
+    lane_key_id,
+    sha256(base64_to_array(record)),
+    replaces,
+    sha256(base64_to_array(sealed_private)),
+  ]);
+  const scalar = identity_scalar(identity_jwk);
+
+  try {
+    return {
+      replaces_sha256: array_to_base64(replaces),
+      signature: array_to_base64(
+        p256.sign(sha256(message), scalar, {
+          prehash: false,
+          lowS: true,
+          extraEntropy: false,
+        }),
+      ),
+    };
+  } finally {
+    scalar.fill(0);
   }
 }
 

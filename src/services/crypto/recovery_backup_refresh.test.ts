@@ -45,6 +45,11 @@ import {
   read_recovery_backup_floor,
   raise_recovery_backup_floor,
 } from "./recovery_backup_floor";
+import { generate_ratchet_keys } from "./ratchet_keys";
+import {
+  identity_pair_mark,
+  read_recovery_backup_pairs,
+} from "./recovery_backup_coverage";
 import { refresh_recovery_backup } from "./recovery_backup_refresh";
 import {
   note_code_hash_optional,
@@ -170,6 +175,36 @@ describe("refresh_recovery_backup", () => {
     expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
       generation: 42,
     });
+  });
+
+  it("remembers which key pairs the saved backup holds", async () => {
+    const keys = (await generate_ratchet_keys())!;
+    const saved = {
+      ...vault(),
+      ratchet_identity_public: keys.identity_public,
+      ratchet_pq_identity_seed: keys.pq_identity_seed,
+    };
+
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 41 },
+    });
+
+    await expect(refresh_recovery_backup(saved, "pass")).resolves.toBe(true);
+
+    expect(read_recovery_backup_pairs("user-refresh")).toEqual({
+      generation: 42,
+      pairs: [
+        await identity_pair_mark(keys.identity_public, keys.pq_identity_public),
+      ],
+    });
+  });
+
+  it("remembers nothing new when the save is refused", async () => {
+    save_recovery_backup.mockResolvedValue({ error: "no", status: 500 });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
+
+    expect(read_recovery_backup_pairs("user-refresh")).toBeNull();
   });
 
   it("retries once with the newer server generation after an outdated reply", async () => {
