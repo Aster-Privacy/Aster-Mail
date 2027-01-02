@@ -13832,7 +13832,7 @@ export const pt_br = {
     session_identity_mismatch:
       "Este dispositivo estava conectado a outra conta, então o Aster desconectou você para manter as contas separadas. Entre novamente. Seus dados não foram alterados.",
     vault_rolled_back:
-      "Este dispositivo tem uma cópia mais recente das suas chaves de criptografia do que a enviada pelo servidor, então o Aster Mail não usou a cópia mais antiga. Entre novamente. Se isso continuar acontecendo, fale com o suporte.",
+      "O servidor enviou uma cópia das suas chaves de criptografia mais antiga do que a última usada neste dispositivo, então o Aster Mail não a usou. Fale com o suporte para receber ajuda.",
     key_material_unavailable:
       "Suas chaves privadas estão bloqueadas neste dispositivo. Digite sua senha para desbloqueá-las. Suas chaves no servidor não foram alteradas.",
     max_accounts:

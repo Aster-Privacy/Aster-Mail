@@ -31,6 +31,7 @@ import {
   get_vault_account_epoch,
   on_vault_cleared,
   on_vault_stored,
+  is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
 import { create_level2_storage } from "@/contexts/auth/level2_storage";
 import {
@@ -57,9 +58,12 @@ import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fing
 import { begin_gated_vault_write } from "@/services/crypto/gated_vault_write";
 import {
   accept_recovered_vault,
+  needs_higher_vault_generation,
   refuse_rolled_back_vault,
+  with_saved_vault_markers,
   server_reports_new_recovery,
 } from "@/services/crypto/vault_generation";
+import { raise_vault_generation } from "@/services/crypto/raise_vault_generation";
 import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   reset_locked_folder_rekey,
@@ -434,7 +438,19 @@ on_vault_stored((event) => {
 });
 
 export function ensure_level2_storage(owner_user_id?: string | null): void {
-  level2_storage.ensure(owner_user_id ?? get_last_vault_owner_id());
+  const owner_id = owner_user_id ?? get_last_vault_owner_id();
+
+  level2_storage.ensure(owner_id);
+  if (!owner_id || !needs_higher_vault_generation(owner_id)) return;
+  run_when_session_confirmed(
+    owner_id,
+    () => is_vault_owned_by(owner_id),
+    () => {
+      void raise_vault_generation(owner_id).catch((caught) =>
+        ignore_error("contexts/auth/vault_decryption:generation", caught),
+      );
+    },
+  );
 }
 
 async function start_vault_background_jobs(
@@ -552,7 +568,7 @@ export async function decrypt_vault_with_lock(
       owner_user_id,
       server_recovered_write_count,
     );
-    const vault = await decrypt_vault(
+    const opened = await decrypt_vault(
       encrypted_vault,
       vault_nonce,
       passphrase,
@@ -562,14 +578,17 @@ export async function decrypt_vault_with_lock(
     );
     const recovered = accept_recovered_vault(
       owner_user_id,
-      vault,
+      opened,
       server_recovered_write_count,
     );
 
     hold_vault_open_floor(owner_user_id, {
       recovered: recovered || new_recovery,
     });
-    if (!recovered) refuse_rolled_back_vault(owner_user_id, vault);
+    if (!recovered) refuse_rolled_back_vault(owner_user_id, opened);
+
+    const vault = with_saved_vault_markers(owner_user_id, opened);
+
     reset_rekey_flag();
     prepare_storage_key_gate();
     await store_vault_in_memory(vault, passphrase, owner_user_id);

@@ -13950,7 +13950,7 @@ export const pl = {
     session_identity_mismatch:
       "To urządzenie było zalogowane na inne konto, więc Aster Cię wylogował, aby konta pozostały oddzielone. Zaloguj się ponownie. Twoje dane pozostają bez zmian.",
     vault_rolled_back:
-      "To urządzenie ma nowszą kopię Twoich kluczy szyfrowania niż ta wysłana przez serwer, więc Aster Mail nie użył starszej kopii. Zaloguj się ponownie. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
+      "Serwer wysłał starszą kopię Twoich kluczy szyfrowania niż ta ostatnio używana na tym urządzeniu, więc Aster Mail jej nie użył. Skontaktuj się z pomocą techniczną, aby uzyskać pomoc.",
     key_material_unavailable:
       "Twoje prywatne klucze są zablokowane na tym urządzeniu. Aby je odblokować, wpisz hasło. Klucze na serwerze pozostają bez zmian.",
     storage_compromised:

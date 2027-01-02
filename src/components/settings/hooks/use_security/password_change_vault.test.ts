@@ -21,6 +21,7 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
+import * as openpgp from "openpgp";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 import { decrypt_vault, encrypt_vault } from "@/services/crypto/key_manager";
@@ -49,9 +50,14 @@ import {
 
 import { en } from "@/lib/i18n/translations/en";
 import {
+  forget_open_generation,
   pin_vault_generation,
   read_vault_generation_pin,
 } from "@/services/crypto/vault_generation";
+import {
+  vault_retires_format,
+  with_format_retired,
+} from "@/services/format_retirement/record";
 
 const PASSWORD = "current-password";
 
@@ -165,6 +171,55 @@ describe("load_password_change_vault", () => {
       reason: "out_of_date",
     });
   });
+
+  it.each([["server"], ["cached"]])(
+    "carries this account's markers into an older %s copy",
+    async (source) => {
+      const { privateKey } = await openpgp.generateKey({
+        type: "ecc",
+        curve: "ed25519Legacy",
+        userIDs: [{ name: "identity", email: "identity@example.test" }],
+        format: "armored",
+      });
+      const older: EncryptedVault = {
+        ...vault_with("same"),
+        identity_key: privateKey,
+        data_kek: "storage",
+        data_kek_random: true,
+        vault_generation: 2,
+      };
+
+      pin_vault_generation("user-A", {
+        ...older,
+        retired_storage_kek_ids: ["retired-id"],
+        format_retirements: with_format_retired(
+          older,
+          "inbound_plaintext",
+          1,
+          0,
+        ),
+        vault_generation: 6,
+      });
+      forget_open_generation("user-A");
+
+      if (source === "server") {
+        await serve(older);
+      } else {
+        await cache(older);
+        h.response = { error: "Resource not found", code: "NOT_FOUND" };
+      }
+
+      const loaded = await load_password_change_vault("user-A", PASSWORD);
+
+      expect(loaded.kind).toBe("ok");
+      if (loaded.kind !== "ok") return;
+      expect(loaded.vault.retired_storage_kek_ids).toEqual(["retired-id"]);
+      expect(vault_retires_format(loaded.vault, "inbound_plaintext")).toBe(
+        true,
+      );
+    },
+    60000,
+  );
 
   it("stops when the server vault is older than the pinned generation", async () => {
     pin_vault_generation("user-A", {

@@ -8888,7 +8888,7 @@ export const id: Translations = {
     session_identity_mismatch:
       "Perangkat ini masuk ke akun yang berbeda, sehingga Aster mengeluarkan Anda agar kedua akun tetap terpisah. Masuk lagi. Data Anda tidak berubah.",
     vault_rolled_back:
-      "Perangkat ini memiliki salinan kunci enkripsi yang lebih baru daripada salinan dari server, sehingga Aster Mail tidak menggunakan salinan yang lebih lama. Masuk lagi. Jika masalah berlanjut, hubungi dukungan.",
+      "Server mengirim salinan kunci enkripsi yang lebih lama daripada salinan yang terakhir digunakan di perangkat ini, sehingga Aster Mail tidak menggunakannya. Hubungi dukungan untuk mendapatkan bantuan.",
     key_material_unavailable:
       "Kunci privat Anda terkunci di perangkat ini. Masukkan kata sandi untuk membukanya. Kunci di server tidak berubah.",
     storage_compromised:

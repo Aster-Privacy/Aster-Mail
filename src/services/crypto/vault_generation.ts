@@ -28,6 +28,12 @@ import {
   KEPT_CONTACT_KEYS_PREFIX,
 } from "./kept_contact_key_marker";
 import { KEPT_CONTACT_OWNER_PREFIX } from "./kept_contact_key_owner";
+import {
+  type KeyRecordVault,
+  recorded_vault_markers,
+  vault_key_record,
+} from "./vault_key_record";
+import { type VaultMarkers, with_vault_markers } from "./vault_markers";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -39,7 +45,8 @@ type GenerationVault = Pick<
   | "identity_key"
   | "previous_keys"
   | "legacy_identity_keys"
->;
+> &
+  KeyRecordVault;
 
 const LINEAGE_DOMAIN = "aster-vault-lineage-v1:";
 const MAX_LINEAGE_ENTRIES = 64;
@@ -56,6 +63,7 @@ const HISTORY_KEY_PREFIXES = {
   ready: "astermail_vault_generation_ready_",
   recovery_seen: "astermail_vault_recovery_seen_",
   recovery_reported: "astermail_vault_recovery_reported_",
+  key_record: "astermail_vault_key_record_",
 };
 
 export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] = [
@@ -72,6 +80,7 @@ interface VaultFacts {
   retired: string[];
   generation: number;
   ready: boolean;
+  key_record?: string | null;
 }
 
 interface PendingRecovery {
@@ -85,6 +94,7 @@ const unproven_vaults = new Map<string, VaultFacts>();
 const pending_recoveries = new Map<string, PendingRecovery>();
 const history_blocked = new Set<string>();
 const last_vaults = new Map<string, VaultFacts>();
+const open_generations = new Map<string, number>();
 
 function pin_key(user_id: string): string {
   return `${HISTORY_KEY_PREFIXES.pin}${user_id}`;
@@ -112,6 +122,10 @@ function recovery_seen_key(user_id: string): string {
 
 function recovery_reported_key(user_id: string): string {
   return `${HISTORY_KEY_PREFIXES.recovery_reported}${user_id}`;
+}
+
+function key_record_key(user_id: string): string {
+  return `${HISTORY_KEY_PREFIXES.key_record}${user_id}`;
 }
 
 export function vault_generation(vault: GenerationVault): number {
@@ -201,6 +215,58 @@ function facts_of(vault: GenerationVault): VaultFacts {
     generation: vault_generation(vault),
     ready: vault.vault_generation_ready === true,
   };
+}
+
+function recorded_facts_of(
+  user_id: string,
+  vault: GenerationVault,
+): VaultFacts {
+  const facts = facts_of(vault);
+
+  if (facts.generation >= read_vault_generation_pin(user_id)) {
+    return { ...facts, key_record: vault_key_record(user_id, vault) };
+  }
+
+  const markers = saved_markers(user_id, vault);
+
+  return markers
+    ? {
+        ...facts,
+        key_record: vault_key_record(
+          user_id,
+          with_vault_markers(vault, markers),
+        ),
+      }
+    : facts;
+}
+
+function saved_markers(
+  user_id: string,
+  vault: GenerationVault,
+): VaultMarkers | null {
+  try {
+    return recorded_vault_markers(
+      user_id,
+      vault,
+      localStorage.getItem(key_record_key(user_id)),
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function with_saved_vault_markers<T extends GenerationVault>(
+  user_id: string | null | undefined,
+  vault: T,
+): T {
+  if (!user_id) return vault;
+  if (vault_generation(vault) >= read_vault_generation_pin(user_id)) {
+    return vault;
+  }
+
+  const markers = saved_markers(user_id, vault);
+
+  return markers ? with_vault_markers(vault, markers) : vault;
 }
 
 export function vault_ownership(
@@ -323,7 +389,29 @@ export function pin_vault_generation(
   user_id: string,
   vault: GenerationVault,
 ): void {
-  pin_facts(user_id, facts_of(vault));
+  const facts = recorded_facts_of(user_id, vault);
+
+  open_generations.set(user_id, facts.generation);
+  pin_facts(user_id, facts);
+}
+
+export function forget_open_generation(user_id: string): void {
+  open_generations.delete(user_id);
+}
+
+export function forget_open_generations(): void {
+  open_generations.clear();
+}
+
+function holds_every_seen_key(
+  user_id: string,
+  vault: GenerationVault,
+): boolean {
+  if (vault_generation(vault) < (open_generations.get(user_id) ?? 0)) {
+    return false;
+  }
+
+  return saved_markers(user_id, vault) !== null;
 }
 
 function pin_facts(user_id: string, facts: VaultFacts): void {
@@ -339,6 +427,9 @@ function pin_facts(user_id: string, facts: VaultFacts): void {
     [retired_key(user_id)]: JSON.stringify(retired),
     [ready_key(user_id)]: ready ? "1" : null,
     [current_key(user_id)]: facts.identity || null,
+    ...(facts.key_record === undefined
+      ? {}
+      : { [key_record_key(user_id)]: facts.key_record }),
   };
 
   if (is_new_lineage(user_id, facts)) {
@@ -398,10 +489,22 @@ export function is_rolled_back_vault(
 
   if (is_new_lineage(user_id, facts)) return false;
 
-  return !is_untracked_same_lineage(user_id, facts);
+  if (is_untracked_same_lineage(user_id, facts)) return false;
+
+  return !holds_every_seen_key(user_id, vault);
 }
 
 export const VAULT_ROLLED_BACK = "vault_rolled_back";
+
+export function needs_higher_vault_generation(
+  user_id: string | null | undefined,
+): boolean {
+  if (!user_id || !vault_history_writable(user_id)) return false;
+
+  const open = open_generations.get(user_id);
+
+  return open !== undefined && open < read_vault_generation_pin(user_id);
+}
 
 export class VaultRolledBackError extends Error {
   constructor() {
@@ -543,7 +646,7 @@ export function accept_recovered_vault(
       return false;
     }
     pending_recoveries.set(user_id, {
-      vault: facts,
+      vault: recorded_facts_of(user_id, vault),
       count: trusted_generation_floor(server_recovered_write_count),
       is_reset: true,
     });
@@ -558,7 +661,7 @@ export function accept_recovered_vault(
     }
 
     pending_recoveries.set(user_id, {
-      vault: facts,
+      vault: recorded_facts_of(user_id, vault),
       count: trusted_generation_floor(server_recovered_write_count),
     });
 
@@ -664,7 +767,7 @@ export function confirm_vault_owner(
   vault?: GenerationVault,
 ): void {
   const owned = vault
-    ? facts_of(vault)
+    ? recorded_facts_of(user_id, vault)
     : (unproven_vaults.get(user_id) ?? last_vaults.get(user_id));
 
   if (owned) confirm_facts(user_id, owned);
@@ -681,6 +784,7 @@ export function forget_vault_ownership(): void {
   pending_recoveries.clear();
   history_blocked.clear();
   last_vaults.clear();
+  open_generations.clear();
 }
 
 export function vault_owner_proven(user_id: string): boolean {
@@ -700,4 +804,5 @@ export function forget_vault_history(user_id: string): void {
   pending_recoveries.delete(user_id);
   history_blocked.delete(user_id);
   last_vaults.delete(user_id);
+  open_generations.delete(user_id);
 }

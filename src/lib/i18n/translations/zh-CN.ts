@@ -12145,7 +12145,7 @@ export const zh_CN = {
     session_identity_mismatch:
       "此设备曾登录另一个账户，为了让账户彼此独立，Aster 已将您退出登录。请重新登录。您的数据未发生变化。",
     vault_rolled_back:
-      "此设备上的加密密钥副本比服务器发送的更新，因此 Aster Mail 未使用较旧的副本。请重新登录。如果此问题持续出现，请联系支持团队。",
+      "服务器发送的加密密钥副本比此设备上次使用的副本更旧，因此 Aster Mail 未使用它。请联系支持团队获取帮助。",
     key_material_unavailable:
       "您的私钥在此设备上已锁定。请输入密码以解锁。服务器上的密钥未发生变化。",
     storage_compromised:

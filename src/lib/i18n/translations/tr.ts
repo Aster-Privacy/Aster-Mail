@@ -13531,7 +13531,7 @@ export const tr = {
     session_identity_mismatch:
       "Bu cihazda başka bir hesapla oturum açılmıştı, bu nedenle Aster hesapları ayrı tutmak için oturumunuzu kapattı. Yeniden oturum açın. Verileriniz değişmedi.",
     vault_rolled_back:
-      "Bu cihazda, sunucunun gönderdiğinden daha yeni bir şifreleme anahtarı kopyası var, bu yüzden Aster Mail eski kopyayı kullanmadı. Tekrar oturum açın. Bu sorun devam ederse destek ekibiyle iletişime geçin.",
+      "Sunucu, şifreleme anahtarlarınızın bu cihazda en son kullanılandan daha eski bir kopyasını gönderdi, bu yüzden Aster Mail bu kopyayı kullanmadı. Yardım için destek ekibiyle iletişime geçin.",
     key_material_unavailable:
       "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     storage_compromised:

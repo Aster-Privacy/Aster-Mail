@@ -13724,7 +13724,7 @@ export const nl = {
     session_identity_mismatch:
       "Op dit apparaat was een ander account aangemeld, dus heeft Aster je afgemeld om de accounts gescheiden te houden. Meld je opnieuw aan. Je gegevens zijn ongewijzigd.",
     vault_rolled_back:
-      "Dit apparaat heeft een nieuwere kopie van je versleutelingssleutels dan de kopie die de server stuurde, dus Aster Mail heeft de oudere kopie niet gebruikt. Log opnieuw in. Neem contact op met support als dit blijft gebeuren.",
+      "De server stuurde een oudere kopie van je versleutelingssleutels dan de kopie die het laatst op dit apparaat is gebruikt, dus Aster Mail heeft die niet gebruikt. Neem contact op met support voor hulp.",
     key_material_unavailable:
       "Je privésleutels zijn vergrendeld op dit apparaat. Voer je wachtwoord in om ze te ontgrendelen. Je sleutels op de server zijn ongewijzigd.",
     storage_compromised:

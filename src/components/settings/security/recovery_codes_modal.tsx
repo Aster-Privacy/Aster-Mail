@@ -70,7 +70,10 @@ import {
   needs_new_recovery_codes,
   requires_bound_recovery_backup,
 } from "@/services/crypto/recovery_code_refresh";
-import { is_rolled_back_vault } from "@/services/crypto/vault_generation";
+import {
+  is_rolled_back_vault,
+  with_saved_vault_markers,
+} from "@/services/crypto/vault_generation";
 import {
   TOTP_CODE_LENGTH,
   normalize_totp_input,
@@ -472,6 +475,8 @@ function ProfileRecoveryCodes({
           failed: t("errors.vault_rolled_back"),
         };
       }
+
+      latest.vault = with_saved_vault_markers(user?.id, latest.vault);
 
       if (
         is_required &&
