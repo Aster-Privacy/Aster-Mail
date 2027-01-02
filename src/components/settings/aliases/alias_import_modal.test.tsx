@@ -1156,4 +1156,33 @@ describe("bulk create captcha", () => {
     expect(calls[0][3]).toBe("captcha-1");
     expect(calls[1][3]).toBe("captcha-2");
   });
+
+  it("finishes an import of 729 named custom domain addresses", async () => {
+    const rows = Array.from(
+      { length: 729 },
+      (_, i) => `imported${i}@example.com,Name ${i},Note ${i},true`,
+    ).join("\n");
+
+    await render_modal({
+      available_domains: ["example.com"],
+      custom_domains: [{ name: "example.com", id: "domain-1" }],
+    });
+    await load_csv(`alias,display_name,note,enabled\n${rows}\n`);
+    await confirm_import();
+
+    const calls = vi.mocked(bulk_add_domain_addresses).mock.calls;
+
+    expect(calls.map((call) => call[2].length)).toEqual([
+      100, 100, 100, 100, 100, 100, 100, 29,
+    ]);
+    expect(new Set(calls.map((call) => call[3])).size).toBe(8);
+    expect(calls.every((call) => !!call[3])).toBe(true);
+    expect(calls[7][2][28]).toMatchObject({
+      local_part: "imported728",
+      display_name: "Name 728",
+      note: "Note 728",
+    });
+    expect(container.textContent).toContain("729");
+    expect(container.textContent).toContain("Imported");
+  });
 });

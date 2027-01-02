@@ -1509,6 +1509,8 @@ export const en: Translations = {
       "Current fingerprint for {{email}}: {{current}}.",
     key_trust_undated_detail:
       "The signing date of the new key for {{email}} can't be confirmed, but a key you saved earlier had one.",
+    key_trust_unsigned_detail:
+      "This new key couldn't be confirmed with the account key you saved for {{email}}. This happens when a contact resets their account or renews their account keys, but someone else might also have published the key. Before you trust it, contact {{email}} another way and compare the key. If you trust it, an earlier safety number check no longer counts.",
     key_trust_unconfirmed_confirm: "Trust key",
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",
@@ -12302,6 +12304,25 @@ export const en: Translations = {
     hub_account_link_failed:
       "To continue with this account, enter its password.",
     link_device_success: "Device linked",
+    link_proof_title: "Enter the code from your other device",
+    link_proof_description:
+      "After you approve this device, your other device shows a 16-character code. Enter it here to confirm that your account keys came from that device.",
+    link_proof_label: "Confirmation code",
+    link_proof_mismatch:
+      "That code doesn't match. Check it against your other device and try again. If it still doesn't match, select Get new code to start over.",
+    link_proof_none: "My other device didn't show a code",
+    link_proof_skip_title: "Continue without a code?",
+    link_proof_skip_description:
+      "Older versions of Aster Mail don't show a code. Without one, this app can't confirm that your account keys came from your other device. Don't continue if your other device showed an error or a code, said that your new device finishes signing in by itself, or runs the latest version of Aster Mail. Go back and select Get new code instead.",
+    link_proof_opened_hint:
+      "If your other device didn't show a code, select Get new code. Then type the new code on your other device yourself, without opening the browser from this app.",
+    link_proof_skip_confirm: "Continue without a code",
+    link_proof_approver_hint:
+      "If your new device asks for a code, enter this one. If it doesn't ask, you don't need the code. Keep this page open until the new device finishes signing in.",
+    link_proof_approver_failed:
+      "If your new device asks for a code, don't continue on it. Select Get new code on the new device, and then link it again.",
+    link_proof_automatic:
+      "Your new device finishes signing in by itself. If it asks for a code, select Get new code there and start over.",
     link_device_success_description:
       "Your device is now linked. You can close this tab.",
     link_device_invalid_code:

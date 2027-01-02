@@ -2395,6 +2395,8 @@ export const fr = {
       "Empreinte actuelle de {{email}} : {{current}}.",
     key_trust_undated_detail:
       "La date de signature de la nouvelle clé de {{email}} ne peut pas être confirmée, mais une clé que vous avez enregistrée auparavant en avait une.",
+    key_trust_unsigned_detail:
+      "Cette nouvelle clé n’a pas pu être confirmée avec la clé de compte que vous avez enregistrée pour {{email}}. Cela se produit lorsqu’un contact réinitialise son compte ou renouvelle ses clés de compte, mais une autre personne a aussi pu publier la clé. Avant de lui faire confiance, contactez {{email}} par un autre moyen et comparez la clé. Si vous lui faites confiance, une vérification antérieure du numéro de sécurité n’est plus valable.",
     key_trust_unconfirmed_confirm: "Faire confiance à la clé",
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",
@@ -13300,6 +13302,25 @@ export const fr = {
     hub_account_link_failed:
       "Pour continuer avec ce compte, saisissez son mot de passe.",
     link_device_success: "Appareil lié avec succès",
+    link_proof_title: "Saisissez le code de votre autre appareil",
+    link_proof_description:
+      "Après l'approbation de cet appareil, votre autre appareil affiche un code de 16 caractères. Saisissez-le ici pour confirmer que les clés de votre compte proviennent de cet autre appareil.",
+    link_proof_label: "Code de confirmation",
+    link_proof_mismatch:
+      "Ce code ne correspond pas. Comparez-le à celui de votre autre appareil et réessayez. S'il ne correspond toujours pas, sélectionnez Obtenir un nouveau code pour recommencer.",
+    link_proof_none: "Mon autre appareil n'a pas affiché de code",
+    link_proof_skip_title: "Continuer sans code ?",
+    link_proof_skip_description:
+      "Les anciennes versions d'Aster Mail n'affichent pas de code. Sans code, cette application ne peut pas confirmer que les clés de votre compte proviennent de votre autre appareil. Ne continuez pas si votre autre appareil a affiché une erreur ou un code, s'il a indiqué que votre nouvel appareil termine la connexion automatiquement ou s'il utilise la dernière version d'Aster Mail. Revenez plutôt en arrière et sélectionnez Obtenir un nouveau code.",
+    link_proof_opened_hint:
+      "Si votre autre appareil n'a pas affiché de code, sélectionnez Obtenir un nouveau code. Saisissez ensuite vous-même le nouveau code sur votre autre appareil, sans ouvrir le navigateur depuis cette application.",
+    link_proof_skip_confirm: "Continuer sans code",
+    link_proof_approver_hint:
+      "Si votre nouvel appareil demande un code, saisissez celui-ci. S'il n'en demande pas, vous n'avez pas besoin du code. Gardez cette page ouverte jusqu'à ce que le nouvel appareil ait terminé la connexion.",
+    link_proof_approver_failed:
+      "Si votre nouvel appareil demande un code, ne continuez pas sur celui-ci. Sélectionnez Obtenir un nouveau code sur le nouvel appareil, puis associez-le de nouveau.",
+    link_proof_automatic:
+      "Votre nouvel appareil termine la connexion automatiquement. S'il demande un code, sélectionnez Obtenir un nouveau code sur cet appareil et recommencez.",
     link_device_success_description:
       "Votre appareil est maintenant associé. Vous pouvez fermer cet onglet.",
     link_device_title: "Lier un appareil",

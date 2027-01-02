@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { randomBytes } from "@noble/hashes/utils.js";
+
+import { base64url_encode } from "@/lib/crypto/device_envelope";
+import { LINK_SECRET_BYTES } from "@/lib/crypto/device_link_proof";
+
 const STORAGE_KEY = "aster_device_link_codes";
 const MAX_CODES = 5;
 
@@ -28,6 +33,18 @@ export interface DeviceLinkCode {
   device_key: string;
   expires_at: number;
   action_pk?: string | null;
+  link_opened?: boolean;
+  proof_rejected?: boolean;
+}
+
+const link_secrets = new Map<string, string>();
+
+export function create_link_secret(code: string): void {
+  link_secrets.set(code, base64url_encode(randomBytes(LINK_SECRET_BYTES)));
+}
+
+export function link_secret_for(code: string): string | null {
+  return link_secrets.get(code) ?? null;
 }
 
 function is_link_code(value: unknown): value is DeviceLinkCode {
@@ -40,7 +57,11 @@ function is_link_code(value: unknown): value is DeviceLinkCode {
     typeof entry.expires_at === "number" &&
     (entry.action_pk === undefined ||
       entry.action_pk === null ||
-      typeof entry.action_pk === "string")
+      typeof entry.action_pk === "string") &&
+    (entry.link_opened === undefined ||
+      typeof entry.link_opened === "boolean") &&
+    (entry.proof_rejected === undefined ||
+      typeof entry.proof_rejected === "boolean")
   );
 }
 
@@ -96,11 +117,41 @@ export function remember_link_code(
   write_all(newest_first([entry, ...others]).slice(0, MAX_CODES));
 }
 
+export function mark_link_opened(code: string): void {
+  write_all(
+    read_all().map((entry) =>
+      entry.code === code ? { ...entry, link_opened: true } : entry,
+    ),
+  );
+}
+
+export function was_link_opened(code: string): boolean {
+  return read_all().some(
+    (entry) => entry.code === code && entry.link_opened === true,
+  );
+}
+
+export function mark_proof_rejected(code: string): void {
+  write_all(
+    read_all().map((entry) =>
+      entry.code === code ? { ...entry, proof_rejected: true } : entry,
+    ),
+  );
+}
+
+export function was_proof_rejected(code: string): boolean {
+  return read_all().some(
+    (entry) => entry.code === code && entry.proof_rejected === true,
+  );
+}
+
 export function forget_link_code(code: string): void {
+  link_secrets.delete(code);
   write_all(read_all().filter((entry) => entry.code !== code));
 }
 
 export function clear_link_codes(): void {
+  link_secrets.clear();
   write_all([]);
 }
 

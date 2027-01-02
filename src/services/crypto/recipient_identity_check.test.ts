@@ -565,7 +565,10 @@ describe("describe_recipient_identity_change", () => {
         binding: null,
         scoped: false,
         owner_public_key: "new",
+        signature: "missing",
+        unsigned: true,
       },
+      unsigned: true,
     });
   });
 

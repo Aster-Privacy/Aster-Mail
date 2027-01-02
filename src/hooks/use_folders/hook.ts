@@ -80,6 +80,7 @@ import {
   MAIL_EVENTS,
   type MailItemUpdatedEventDetail,
 } from "@/hooks/mail_events";
+import { keep_same_items } from "@/hooks/shared_definitions";
 import { use_auth_safe } from "@/contexts/auth_context";
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { recover_identity_texts_from_history } from "@/services/crypto/vault_key_recovery";
@@ -291,23 +292,31 @@ export function use_folders(): UseFoldersReturn {
               decrypted_results[index] === null,
           );
 
-          const visible_folders = [
+          const visible_folders = keep_same_items(cached_folders.data, [
             ...decrypted_folders,
             ...undecryptable_folders.map((folder: FolderDefinition) =>
               build_undecryptable_folder(folder, t("common.unable_to_decrypt")),
             ),
-          ];
+          ]);
+          const total = response.data.total;
 
           cached_folders.data = visible_folders;
           cached_folders.total = visible_folders.length;
           cached_folders.has_loaded = !none_readable;
 
-          set_state({
-            folders: visible_folders,
-            is_loading: false,
-            error: null,
-            total: response.data.total,
-          });
+          set_state((prev) =>
+            prev.folders === visible_folders &&
+            prev.total === total &&
+            !prev.is_loading &&
+            prev.error === null
+              ? prev
+              : {
+                  folders: visible_folders,
+                  is_loading: false,
+                  error: null,
+                  total,
+                },
+          );
           notify_folders_loaded();
 
           const has_protected = visible_folders.some(

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { ignore_error } from "@/lib/ignore_error";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 const ACCOUNT_PREFIX_PATTERN = /^\/u\/(\d{1,9})(?=\/|$)/;
@@ -45,6 +46,9 @@ const PUBLIC_ENTRY_PATHS = [
 const SIGNED_IN_ENTRY_PATHS = ["/join", "/family", "/link-device"];
 
 const FAMILY_INVITATION_PATH = "/join/family";
+
+const APP_DOCUMENT_PATHS = ["/", "/index.html"];
+const OTHER_ORIGIN_START = /^\/[/\\]/;
 
 let active_account_index: number | null = null;
 let url_named_account = true;
@@ -132,7 +136,31 @@ export function account_index_path(index: number, pathname: string): string {
   return `/u/${index}${strip_account_prefix(pathname)}`;
 }
 
+function move_document_path_into_hash(): void {
+  const { hash, pathname, search } = window.location;
+
+  if (hash.length > 1 || APP_DOCUMENT_PATHS.includes(pathname)) return;
+
+  const route = strip_account_prefix(pathname);
+
+  if (!route.startsWith("/") || OTHER_ORIGIN_START.test(route)) return;
+
+  try {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `/#${route}${search}`,
+    );
+  } catch (caught) {
+    ignore_error("lib/account_index_url:move_document_path_into_hash", caught);
+  }
+}
+
 export function resolve_account_basename(): string {
+  if (typeof window !== "undefined" && has_tauri_runtime()) {
+    move_document_path_into_hash();
+  }
+
   if (!account_index_routing_enabled()) {
     active_account_index = null;
     url_named_account = true;

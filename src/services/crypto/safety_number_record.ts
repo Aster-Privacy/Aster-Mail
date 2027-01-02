@@ -33,7 +33,10 @@ export interface StoredVerification {
   pin_fingerprint?: string;
   signed_pin_fingerprint?: string;
   accepted_pin_fingerprint?: string;
+  unsigned_pin_fingerprint?: string;
 }
+
+export type AccountSignature = "known" | "missing" | "missing_on_saved";
 
 export function same_verification(
   left: StoredVerification,
@@ -63,17 +66,43 @@ export async function read_verification(
 
 export async function note_accepted_pin_in_lock(
   slot: ContactSlot,
-  accepted_pin_fingerprint: string,
+  fingerprint: string | null,
+  owner_fingerprint: string | null,
+  signature: AccountSignature,
 ): Promise<void> {
   const record = await read_verification(slot);
 
   if (record === "unreadable" || !record) return;
-  if (record.signed_pin_fingerprint === accepted_pin_fingerprint) return;
 
-  const { signed_pin_fingerprint: _signed, ...kept } = record;
+  const settled = [
+    record.signed_pin_fingerprint,
+    record.accepted_pin_fingerprint,
+  ];
+
+  if (signature !== "missing" && fingerprint && settled.includes(fingerprint)) {
+    return;
+  }
+
+  const owner_changed =
+    owner_fingerprint !== null &&
+    owner_fingerprint !== record.contact_fingerprint;
+  const accepted = fingerprint ?? (owner_changed ? owner_fingerprint : null);
+
+  if (!accepted) return;
+
+  const {
+    signed_pin_fingerprint: _signed,
+    accepted_pin_fingerprint: _accepted,
+    unsigned_pin_fingerprint: _unsigned,
+    ...kept
+  } = record;
 
   await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
     ...kept,
-    accepted_pin_fingerprint,
+    ...(signature !== "known" ||
+    owner_changed ||
+    record.unsigned_pin_fingerprint
+      ? { unsigned_pin_fingerprint: accepted }
+      : { accepted_pin_fingerprint: accepted }),
   } satisfies StoredVerification);
 }

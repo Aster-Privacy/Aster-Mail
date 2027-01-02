@@ -2193,6 +2193,8 @@ export const zh_CN = {
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
     key_trust_undated_detail:
       "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
+    key_trust_unsigned_detail:
+      "无法使用你为 {{email}} 保存的账户密钥确认这个新密钥。联系人重置账户或更新账户密钥时会出现这种情况，但密钥也可能是由其他人发布的。信任它之前，请通过其他方式联系 {{email}} 并比较密钥。如果你信任它，之前的安全码验证将不再有效。",
     key_trust_unconfirmed_confirm: "信任密钥",
     post_quantum_downgrade_title: "要在缺少预期的后量子密钥的情况下发送吗？",
     post_quantum_downgrade_message:
@@ -11612,6 +11614,23 @@ export const zh_CN = {
     hub_account_password_required: "需要密码",
     hub_account_link_failed: "要继续使用此账户，请输入其密码。",
     link_device_success: "设备已关联",
+    link_proof_title: "输入另一台设备上的代码",
+    link_proof_description:
+      "你批准此设备后，另一台设备会显示一个 16 位代码。在此输入该代码，以确认你的账户密钥来自那台设备。",
+    link_proof_label: "确认码",
+    link_proof_mismatch: "代码不匹配。请与另一台设备上的代码核对后重试。如果仍不匹配，请选择“获取新验证码”重新开始。",
+    link_proof_none: "我的另一台设备没有显示代码",
+    link_proof_skip_title: "不使用代码继续？",
+    link_proof_skip_description:
+      "旧版 Aster Mail 不会显示代码。没有代码，此应用无法确认你的账户密钥来自另一台设备。如果另一台设备显示了错误或代码、提示新设备会自动完成登录，或者运行的是最新版 Aster Mail，请不要继续。请改为返回并选择“获取新验证码”。",
+    link_proof_opened_hint:
+      "如果另一台设备没有显示代码，请选择“获取新验证码”。然后在另一台设备上手动输入新代码，不要从此应用打开浏览器。",
+    link_proof_skip_confirm: "不使用代码继续",
+    link_proof_approver_hint:
+      "如果新设备要求输入代码，请输入此代码。如果新设备没有要求输入代码，则不需要此代码。在新设备完成登录之前，请保持此页面打开。",
+    link_proof_approver_failed:
+      "如果新设备要求输入代码，请不要在该设备上继续。请在新设备上选择“获取新验证码”，然后重新关联。",
+    link_proof_automatic: "新设备会自动完成登录。如果新设备要求输入代码，请在新设备上选择“获取新验证码”并重新开始。",
     link_device_success_description: "你的设备已关联。你可以关闭此标签页。",
     link_device_invalid_code: "关联码为 8 个字符。请检查关联码后重试。",
     link_device_expired_code:

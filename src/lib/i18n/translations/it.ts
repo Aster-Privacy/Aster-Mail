@@ -2383,6 +2383,8 @@ export const it = {
     key_trust_unconfirmed_detail: "Impronta attuale di {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Non è possibile confermare la data di firma della nuova chiave di {{email}}, ma una chiave che hai salvato in precedenza ne aveva una.",
+    key_trust_unsigned_detail:
+      "Non è stato possibile confermare questa nuova chiave con la chiave dell'account che hai salvato per {{email}}. Succede quando un contatto reimposta il proprio account o rinnova le chiavi dell'account, ma la chiave potrebbe anche essere stata pubblicata da qualcun altro. Prima di considerarla attendibile, contatta {{email}} in un altro modo e confronta la chiave. Se la consideri attendibile, una verifica precedente del numero di sicurezza non è più valida.",
     key_trust_unconfirmed_confirm: "Considera attendibile la chiave",
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",
@@ -13177,6 +13179,25 @@ export const it = {
     hub_account_link_failed:
       "Per continuare con questo account, inserisci la sua password.",
     link_device_success: "Dispositivo collegato",
+    link_proof_title: "Inserisci il codice dell'altro dispositivo",
+    link_proof_description:
+      "Dopo l'approvazione di questo dispositivo, l'altro dispositivo mostra un codice di 16 caratteri. Inseriscilo qui per confermare che le chiavi del tuo account provengono da quel dispositivo.",
+    link_proof_label: "Codice di conferma",
+    link_proof_mismatch:
+      "Il codice non corrisponde. Confrontalo con quello dell'altro dispositivo e riprova. Se continua a non corrispondere, seleziona Ottieni nuovo codice per ricominciare.",
+    link_proof_none: "L'altro dispositivo non ha mostrato un codice",
+    link_proof_skip_title: "Continuare senza codice?",
+    link_proof_skip_description:
+      "Le versioni precedenti di Aster Mail non mostrano un codice. Senza codice, questa app non può confermare che le chiavi del tuo account provengono dall'altro dispositivo. Non continuare se l'altro dispositivo ha mostrato un errore o un codice, ha indicato che il nuovo dispositivo completa l'accesso da solo o usa la versione più recente di Aster Mail. Torna invece indietro e seleziona Ottieni nuovo codice.",
+    link_proof_opened_hint:
+      "Se l'altro dispositivo non ha mostrato un codice, seleziona Ottieni nuovo codice. Poi digita tu il nuovo codice sull'altro dispositivo, senza aprire il browser da questa app.",
+    link_proof_skip_confirm: "Continua senza codice",
+    link_proof_approver_hint:
+      "Se il nuovo dispositivo chiede un codice, inserisci questo. Se non lo chiede, il codice non ti serve. Tieni aperta questa pagina finché il nuovo dispositivo non ha completato l'accesso.",
+    link_proof_approver_failed:
+      "Se il nuovo dispositivo chiede un codice, non continuare su quel dispositivo. Seleziona Ottieni nuovo codice sul nuovo dispositivo, quindi collegalo di nuovo.",
+    link_proof_automatic:
+      "Il nuovo dispositivo completa l'accesso da solo. Se chiede un codice, seleziona Ottieni nuovo codice su quel dispositivo e ricomincia.",
     link_device_success_description:
       "Il tuo dispositivo è ora collegato. Puoi chiudere questa scheda.",
     link_device_title: "Collega dispositivo",

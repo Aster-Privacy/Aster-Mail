@@ -2397,6 +2397,8 @@ export const pl = {
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
+    key_trust_unsigned_detail:
+      "Nie udało się potwierdzić tego nowego klucza za pomocą klucza konta zapisanego dla {{email}}. Dzieje się tak, gdy kontakt resetuje swoje konto lub odnawia klucze konta, ale klucz mógł też opublikować ktoś inny. Zanim mu zaufasz, skontaktuj się z {{email}} w inny sposób i porównaj klucz. Jeśli mu zaufasz, wcześniejsze sprawdzenie numeru bezpieczeństwa przestanie obowiązywać.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
     post_quantum_downgrade_title:
       "Wysłać bez oczekiwanych kluczy postkwantowych?",
@@ -13351,6 +13353,25 @@ export const pl = {
     hub_account_link_failed:
       "Aby kontynuować na tym koncie, wprowadź jego hasło.",
     link_device_success: "Urządzenie połączone",
+    link_proof_title: "Wpisz kod z drugiego urządzenia",
+    link_proof_description:
+      "Po zatwierdzeniu tego urządzenia na drugim urządzeniu pojawi się 16-znakowy kod. Wpisz go tutaj, aby potwierdzić, że klucze konta pochodzą z tamtego urządzenia.",
+    link_proof_label: "Kod potwierdzający",
+    link_proof_mismatch:
+      "Ten kod się nie zgadza. Porównaj go z kodem na drugim urządzeniu i spróbuj ponownie. Jeśli nadal się nie zgadza, wybierz Uzyskaj nowy kod, aby zacząć od nowa.",
+    link_proof_none: "Na drugim urządzeniu nie było kodu",
+    link_proof_skip_title: "Kontynuować bez kodu?",
+    link_proof_skip_description:
+      "Starsze wersje Aster Mail nie pokazują kodu. Bez niego ta aplikacja nie może potwierdzić, że klucze konta pochodzą z Twojego drugiego urządzenia. Nie kontynuuj, jeśli na drugim urządzeniu pojawił się błąd, kod lub informacja, że nowe urządzenie samo dokończy logowanie, albo jeśli działa na nim najnowsza wersja Aster Mail. Zamiast tego wróć i wybierz Uzyskaj nowy kod.",
+    link_proof_opened_hint:
+      "Jeśli na drugim urządzeniu nie było kodu, wybierz Uzyskaj nowy kod. Następnie samodzielnie wpisz nowy kod na drugim urządzeniu, bez otwierania przeglądarki z tej aplikacji.",
+    link_proof_skip_confirm: "Kontynuuj bez kodu",
+    link_proof_approver_hint:
+      "Jeśli nowe urządzenie poprosi o kod, wpisz ten. Jeśli nie poprosi, kod nie jest potrzebny. Nie zamykaj tej strony, dopóki nowe urządzenie nie zakończy logowania.",
+    link_proof_approver_failed:
+      "Jeśli nowe urządzenie poprosi o kod, nie kontynuuj na nim. Wybierz na nim Uzyskaj nowy kod, a następnie połącz je ponownie.",
+    link_proof_automatic:
+      "Nowe urządzenie samo dokończy logowanie. Jeśli poprosi o kod, wybierz na nim Uzyskaj nowy kod i zacznij od nowa.",
     link_device_success_description:
       "Twoje urządzenie jest teraz połączone. Możesz zamknąć tę kartę.",
     link_device_invalid_code:

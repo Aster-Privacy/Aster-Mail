@@ -60,20 +60,32 @@ export async function pinned_contact_fingerprint(
   return pin.conflict ? "unreadable" : pin.fingerprint;
 }
 
+function has_pin_mark(record: StoredVerification): boolean {
+  return Boolean(
+    record.signed_pin_fingerprint ||
+    record.accepted_pin_fingerprint ||
+    record.unsigned_pin_fingerprint,
+  );
+}
+
 async function remember_pin_check(
   slot: ContactSlot,
   record: StoredVerification,
-  signed_pin_fingerprint: string,
+  mark: Pick<
+    StoredVerification,
+    "signed_pin_fingerprint" | "accepted_pin_fingerprint"
+  >,
 ): Promise<void> {
   await with_contact_lock(slot, async () => {
     const latest = await read_verification(slot);
 
     if (latest === "unreadable" || !latest) return;
     if (!same_verification(latest, record)) return;
+    if (mark.accepted_pin_fingerprint && has_pin_mark(latest)) return;
 
     await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
       ...latest,
-      signed_pin_fingerprint,
+      ...mark,
     } satisfies StoredVerification);
   }).catch(() => undefined);
 }
@@ -95,7 +107,9 @@ export async function settle_pin_signature(
   );
 
   if (signature === "signed") {
-    await remember_pin_check(slot, record, pin_fingerprint);
+    await remember_pin_check(slot, record, {
+      signed_pin_fingerprint: pin_fingerprint,
+    });
   }
 
   return signature;
@@ -110,11 +124,22 @@ export async function unsigned_key_standing(
 
   if (pin === "unreadable") return "unreadable";
   if (!pin || pin.conflict || pin.fingerprint !== identity) return "stop";
-  if (record.signed_pin_fingerprint || record.accepted_pin_fingerprint) {
-    return "stop";
-  }
+  if (has_pin_mark(record)) return "stop";
 
   return compared_pin_fingerprint(record) === identity ? "unchecked" : "stop";
+}
+
+async function unsigned_send_standing(
+  email: string,
+  identity: string,
+): Promise<"unchecked" | "stop" | "unreadable"> {
+  const pin = await lookup_identity_pin_record(email);
+
+  if (pin === "unreadable") return "unreadable";
+
+  return pin && !pin.conflict && pin.fingerprint === identity
+    ? "unchecked"
+    : "stop";
 }
 
 export type VerifiedSendStanding =
@@ -164,7 +189,25 @@ async function saved_verification_standing(
 
   if (record.accepted_pin_fingerprint === identity) return "open";
 
-  if (owner !== record.contact_fingerprint) return "open";
+  const accepted_unsigned = record.unsigned_pin_fingerprint === identity;
+
+  if (owner !== record.contact_fingerprint) {
+    const settled = owner
+      ? record.signed_pin_fingerprint === identity
+      : !accepted_unsigned;
+
+    if (settled) return "open";
+
+    const standing = await unsigned_send_standing(email, identity);
+
+    if (standing !== "unchecked" || has_pin_mark(record)) return standing;
+
+    await remember_pin_check(slot, record, {
+      accepted_pin_fingerprint: identity,
+    });
+
+    return "open";
+  }
 
   const signature = await settle_pin_signature(
     email,
@@ -175,6 +218,9 @@ async function saved_verification_standing(
   );
 
   if (signature === "signed") return "open";
+  if (accepted_unsigned && ["missing", "unsigned"].includes(signature)) {
+    return unsigned_send_standing(email, identity);
+  }
   if (signature === "missing") {
     return unsigned_key_standing(email, record, identity);
   }

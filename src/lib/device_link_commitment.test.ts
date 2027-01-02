@@ -28,10 +28,18 @@ import {
   link_device_url,
   normalize_fingerprint,
   read_link_commitment,
+  read_link_secret,
 } from "./device_link_commitment";
 
 const FINGERPRINT = "9B16 AF79 0A6A E2F2 55D3";
 const KEY = "aster_link_device_commitment";
+const LINK_SECRET = "A".repeat(43);
+const OTHER_LINK_SECRET = `${"B".repeat(42)}A`;
+
+function open_link(fragment: string, is_document_load = false): void {
+  window.history.replaceState(null, "", `/link-device${fragment}`);
+  capture_link_commitment(is_document_load);
+}
 
 describe("device link commitment", () => {
   beforeEach(() => {
@@ -168,6 +176,53 @@ describe("device link commitment", () => {
     capture_link_commitment(true);
 
     expect(read_link_commitment()).toBe(FINGERPRINT);
+  });
+
+  it("adds the link secret to the fragment and never to the sign-in return path", () => {
+    expect(
+      link_device_url("https://x.test/link-device", FINGERPRINT, LINK_SECRET),
+    ).toBe(`https://x.test/link-device#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`);
+    expect(
+      link_device_url("https://x.test/link-device", FINGERPRINT, "short"),
+    ).toBe("https://x.test/link-device#v=9B16AF790A6AE2F255D3");
+
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`, true);
+
+    expect(window.location.href).not.toContain(LINK_SECRET);
+    expect(read_link_commitment()).toBe(FINGERPRINT);
+    expect(read_link_secret(FINGERPRINT)).toEqual(new Uint8Array(32));
+    expect(link_commitment_fragment()).toBe("#v=9B16AF790A6AE2F255D3");
+  });
+
+  it("keeps the link secret across sign-in for the same device only", () => {
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`, true);
+    open_link("#v=9B16AF790A6AE2F255D3", true);
+    expect(read_link_secret(FINGERPRINT)).toEqual(new Uint8Array(32));
+    expect(read_link_secret("0000 1111 2222 3333 4444")).toBeNull();
+    expect(read_link_secret(null)).toBeNull();
+
+    open_link("#v=00001111222233334444", true);
+    open_link("#v=9B16AF790A6AE2F255D3", true);
+    expect(read_link_secret(FINGERPRINT)).toBeNull();
+  });
+
+  it("replaces, clears and expires the link secret with the link", () => {
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`);
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${OTHER_LINK_SECRET}`);
+    expect(read_link_secret(FINGERPRINT)?.[0]).toBe(4);
+
+    clear_link_commitment();
+    expect(read_link_secret(FINGERPRINT)).toBeNull();
+
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`);
+    open_link("", true);
+    expect(read_link_secret(FINGERPRINT)).toBeNull();
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    open_link(`#v=9B16AF790A6AE2F255D3&s=${LINK_SECRET}`);
+    vi.setSystemTime(new Date("2026-01-01T00:31:00Z"));
+    expect(read_link_secret(FINGERPRINT)).toBeNull();
   });
 
   it("drops a stored code that is stale or malformed", () => {

@@ -2337,6 +2337,8 @@ export const tr = {
       "{{email}} için geçerli parmak izi: {{current}}.",
     key_trust_undated_detail:
       "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak daha önce kaydettiğiniz bir anahtarın imza tarihi vardı.",
+    key_trust_unsigned_detail:
+      "Bu yeni anahtar, {{email}} için kaydettiğiniz hesap anahtarıyla doğrulanamadı. Bu, bir kişi hesabını sıfırladığında veya hesap anahtarlarını yenilediğinde olur, ancak anahtarı başka biri de yayımlamış olabilir. Anahtara güvenmeden önce {{email}} ile başka bir yoldan iletişime geçin ve anahtarı karşılaştırın. Anahtara güvenirseniz önceki güvenlik numarası kontrolü artık geçerli olmaz.",
     key_trust_unconfirmed_confirm: "Anahtara güven",
     post_quantum_downgrade_title:
       "Beklenen post-kuantum anahtarları olmadan gönderilsin mi?",
@@ -12938,6 +12940,25 @@ export const tr = {
     hub_account_password_required: "Şifre gerekli",
     hub_account_link_failed: "Bu hesapla devam etmek için parolasını girin.",
     link_device_success: "Cihaz bağlandı",
+    link_proof_title: "Diğer cihazınızdaki kodu girin",
+    link_proof_description:
+      "Bu cihazı onayladıktan sonra diğer cihazınızda 16 karakterlik bir kod gösterilir. Hesap anahtarlarınızın o cihazdan geldiğini doğrulamak için kodu buraya girin.",
+    link_proof_label: "Onay kodu",
+    link_proof_mismatch:
+      "Kod eşleşmiyor. Diğer cihazınızdaki kodla karşılaştırıp yeniden deneyin. Yine eşleşmezse baştan başlamak için Yeni kod al seçeneğini belirleyin.",
+    link_proof_none: "Diğer cihazımda kod gösterilmedi",
+    link_proof_skip_title: "Kod olmadan devam edilsin mi?",
+    link_proof_skip_description:
+      "Aster Mail'in eski sürümleri kod göstermez. Kod olmadan bu uygulama, hesap anahtarlarınızın diğer cihazınızdan geldiğini doğrulayamaz. Diğer cihazınız bir hata veya kod gösterdiyse, yeni cihazınızın oturum açmayı kendiliğinden tamamlayacağını belirttiyse ya da Aster Mail'in en son sürümünü kullanıyorsa devam etmeyin. Bunun yerine geri dönüp Yeni kod al seçeneğini belirleyin.",
+    link_proof_opened_hint:
+      "Diğer cihazınızda kod gösterilmediyse Yeni kod al seçeneğini belirleyin. Ardından tarayıcıyı bu uygulamadan açmadan yeni kodu diğer cihazınıza kendiniz yazın.",
+    link_proof_skip_confirm: "Kod olmadan devam et",
+    link_proof_approver_hint:
+      "Yeni cihazınız kod isterse bu kodu girin. Kod istemezse bu koda ihtiyacınız yoktur. Yeni cihazda oturum açma tamamlanana kadar bu sayfayı açık tutun.",
+    link_proof_approver_failed:
+      "Yeni cihazınız kod isterse o cihazda devam etmeyin. Yeni cihazda Yeni kod al seçeneğini belirleyin ve cihazı yeniden bağlayın.",
+    link_proof_automatic:
+      "Yeni cihazınız oturum açmayı kendiliğinden tamamlar. Kod isterse o cihazda Yeni kod al seçeneğini belirleyip baştan başlayın.",
     link_device_success_description:
       "Cihazınız artık bağlandı. Bu sekmeyi kapatabilirsiniz.",
     link_device_invalid_code:

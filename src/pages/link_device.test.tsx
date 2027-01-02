@@ -158,7 +158,9 @@ vi.mock("@/contexts/auth/session_passphrase", () => ({
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
 vi.mock("@/components/settings/billing/plan_upgrade_selection", () => ({
-  PlanUpgradeSelection: () => null,
+  PlanUpgradeSelection: ({ subheading }: { subheading: string }) => (
+    <p>{subheading}</p>
+  ),
 }));
 
 vi.mock("@/components/ui/profile_avatar", () => ({
@@ -281,6 +283,10 @@ function store_commitment(fingerprint: string, stored_at = Date.now()): void {
     COMMITMENT_KEY,
     JSON.stringify({ fingerprint, stored_at }),
   );
+}
+
+function approver_failed_hint(): Element | null {
+  return container.querySelector('[data-testid="link_proof_approver_failed"]');
 }
 
 describe("link device approval", () => {
@@ -928,6 +934,138 @@ describe("link device approval", () => {
     expect(sealed).toEqual(["alias-keys:vault"]);
     expect(h.confirm).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("auth.link_device_success");
+  });
+
+  it("shows a code that matches the sealed proof when the code was typed", async () => {
+    await render_page();
+    await enter_code();
+
+    expect(container.querySelector('[data-testid="link_proof_code"]')).toBe(
+      null,
+    );
+
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    const proof = h.seal.mock.calls[0]?.[3];
+    const shown = container.querySelector(
+      '[data-testid="link_proof_code"]',
+    )?.textContent;
+
+    expect(shown).toMatch(/^([A-HJ-NP-Z2-9]{4}-){3}[A-HJ-NP-Z2-9]{4}$/);
+    expect(proof).toEqual({
+      link_code: "ABCD2345",
+      source: { kind: "code", code: shown },
+    });
+    expect(JSON.stringify(h.confirm.mock.calls)).not.toContain(shown);
+    expect(container.textContent).toContain("auth.link_proof_approver_hint");
+    expect(container.textContent).not.toContain(
+      "auth.link_device_success_description",
+    );
+  });
+
+  it("uses the link secret without showing a code when the device opened the page", async () => {
+    const link_secret = "A".repeat(43);
+
+    window.history.replaceState(
+      null,
+      "",
+      `/link-device#v=9B16AF790A6AE2F255D3&s=${link_secret}`,
+    );
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(h.seal.mock.calls[0]?.[3]).toEqual({
+      link_code: "ABCD2345",
+      source: { kind: "secret", secret: new Uint8Array(32) },
+    });
+    expect(JSON.stringify(h.confirm.mock.calls)).not.toContain(link_secret);
+    expect(container.querySelector('[data-testid="link_proof_code"]')).toBe(
+      null,
+    );
+    expect(
+      container.querySelector('[data-testid="link_proof_automatic"]')
+        ?.textContent,
+    ).toBe("auth.link_proof_automatic");
+    expect(sessionStorage.getItem("aster_link_device_secret")).toBeNull();
+  });
+
+  it.each(["extension", "bridge", "mobile", "", undefined])(
+    "shows the code whatever device type is reported: %s",
+    async (device_type) => {
+      h.verify.mockResolvedValue({ data: { ...valid_keys(), device_type } });
+      await render_page();
+      await enter_code();
+      await enter_fingerprint(FINGERPRINT);
+      await approve();
+
+      const shown = container.querySelector(
+        '[data-testid="link_proof_code"]',
+      )?.textContent;
+
+      expect(shown).toMatch(/^([A-HJ-NP-Z2-9]{4}-){3}[A-HJ-NP-Z2-9]{4}$/);
+      expect(h.seal.mock.calls[0]?.[3]).toEqual({
+        link_code: "ABCD2345",
+        source: { kind: "code", code: shown },
+      });
+      expect(container.textContent).toContain("auth.link_proof_approver_hint");
+    },
+  );
+
+  it.each([undefined, [], [1]])(
+    "never links without a code when the offered versions are %j",
+    async (envelope_versions) => {
+      h.verify.mockResolvedValue({
+        data: { ...valid_keys(), envelope_versions },
+      });
+      await render_page();
+      await enter_code();
+
+      expect(container.textContent).toContain(
+        "auth.link_device_update_required",
+      );
+      expect(approver_failed_hint()).not.toBeNull();
+      expect(h.seal).not.toHaveBeenCalled();
+      expect(h.confirm).not.toHaveBeenCalled();
+    },
+  );
+
+  it("says to get a new code when the approval fails", async () => {
+    h.confirm.mockResolvedValueOnce({ error: "unavailable" });
+    await render_page();
+    await enter_code();
+
+    expect(approver_failed_hint()).toBeNull();
+
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(approver_failed_hint()?.textContent).toBe(
+      "auth.link_proof_approver_failed",
+    );
+  });
+
+  it("says to get a new code when the approval returns to the linking code", async () => {
+    h.confirm.mockResolvedValueOnce({ error: "expired", code: "NOT_FOUND" });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(button("auth.link_device_verify_button")).toBeDefined();
+    expect(approver_failed_hint()).not.toBeNull();
+  });
+
+  it("says to get a new code when the approval needs an upgrade", async () => {
+    h.confirm.mockResolvedValueOnce({ error: "plan_upgrade_required" });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(container.textContent).toContain("auth.link_proof_approver_failed");
   });
 
   it.each([
