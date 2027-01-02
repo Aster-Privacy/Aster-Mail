@@ -412,54 +412,36 @@ export async function re_encrypt_contact_sync_sources(
 
   if (resp.data.items.length === 0) return true;
 
-  const decrypted: Array<{ source_type: string; config_pt: ArrayBuffer }> = [];
-
   let ok = true;
 
   for (const source of resp.data.items) {
     try {
-      const ct = base64_to_array(source.encrypted_config);
-      const iv = base64_to_array(source.config_nonce);
-      const config_pt = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
+      const moved = await move_field(
+        source.encrypted_config,
+        source.config_nonce,
         old_aes,
-        ct,
-      );
-
-      decrypted.push({ source_type: source.source_type, config_pt });
-    } catch {
-      ok = false;
-      continue;
-    }
-  }
-
-  if (decrypted.length === 0) return ok;
-
-  for (const source of resp.data.items) {
-    await api_client
-      .delete(`/contacts/v1/sync/sources/${source.id}`)
-      .catch(() => {
-        ok = false;
-      });
-  }
-
-  for (const item of decrypted) {
-    try {
-      const new_iv = crypto.getRandomValues(new Uint8Array(12));
-      const new_ct = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: new_iv },
         new_aes,
-        item.config_pt,
       );
 
-      await api_client.post("/contacts/v1/sync/sources", {
-        source_type: item.source_type,
-        encrypted_config: array_to_base64(new Uint8Array(new_ct)),
-        config_nonce: array_to_base64(new_iv),
-      });
+      if (moved.state === "current") continue;
+
+      if (moved.state === "unreadable") {
+        ok = false;
+        continue;
+      }
+
+      const saved = await api_client.put(
+        `/contacts/v1/sync/sources/${source.id}`,
+        {
+          source_type: source.source_type,
+          encrypted_config: moved.encrypted,
+          config_nonce: moved.nonce,
+        },
+      );
+
+      if (saved.error) ok = false;
     } catch {
       ok = false;
-      continue;
     }
   }
 
