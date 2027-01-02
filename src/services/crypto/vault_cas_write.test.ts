@@ -1526,6 +1526,60 @@ describe("vault writes from two writers", () => {
     },
   );
 
+  it.each(["next to", "instead of"])(
+    "saves without a copy that differs on this device when a long history holds it %s the stored one",
+    async (place) => {
+      const held = large_sets("held", 95);
+      const device_prekey = "another-prekey-on-this-device";
+      const copy = { ...held[0], ratchet_signed_prekey: device_prekey };
+      const base = {
+        ...base_vault(),
+        ratchet_previous_keys: held,
+      } as unknown as EncryptedVault;
+      const device_sets =
+        place === "next to" ? [copy, ...held] : [copy, ...held.slice(1)];
+
+      await put_server_vault(base);
+
+      const written = await write_vault_merged({
+        next: {
+          ...base,
+          recovery_codes: ["c9"],
+          ratchet_previous_keys: device_sets,
+        } as unknown as EncryptedVault,
+        base,
+        passphrase: PASSWORD,
+      });
+      const prekeys = (vault: EncryptedVault | null) =>
+        (vault?.ratchet_previous_keys ?? [])
+          .map((set) => set.ratchet_signed_prekey)
+          .sort();
+
+      expect(written.status).toBe("written");
+
+      const saved = await read_server_vault();
+
+      expect(saved.recovery_codes).toEqual(["c9"]);
+      expect(prekeys(saved)).toEqual(prekeys(base));
+      expect(written.status === "written" && prekeys(written.vault)).toEqual(
+        prekeys(base),
+      );
+      expect(prekeys(get_vault_from_memory())).toContain(device_prekey);
+
+      const on_device = get_vault_from_memory()!;
+      const later = await write_vault_merged({
+        next: { ...on_device, recovery_codes: ["c10"] },
+        base: on_device,
+        passphrase: PASSWORD,
+      });
+
+      expect(later.status).toBe("written");
+      expect(prekeys(await read_server_vault())).toEqual(prekeys(base));
+      expect(prekeys(get_vault_from_memory())).toContain(device_prekey);
+    },
+    LONG_TEST.timeout,
+  );
+
   it(
     "sends a write once when it would drop a published key",
     LONG_TEST,

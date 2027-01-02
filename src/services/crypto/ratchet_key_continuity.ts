@@ -118,7 +118,7 @@ function has_prekey(set: RatchetKeySet): boolean {
   return Boolean(set.ratchet_signed_prekey && set.ratchet_signed_prekey_public);
 }
 
-function secrets_are_held(
+export function secrets_are_held(
   set: RatchetKeySet,
   holders: RatchetKeySet[],
 ): boolean {

@@ -78,20 +78,63 @@ export function private_keys_are_held(
   return private_key_ids(entry).every((id) => held.has(id));
 }
 
-function private_key_works(private_jwk?: string, public_key?: string): boolean {
-  if (!private_jwk || !public_key) return false;
-
+function public_point(private_jwk: string): Uint8Array | null {
   let scalar: Uint8Array | null = null;
 
   try {
     scalar = base64url_decode(private_scalar(private_jwk));
 
-    return array_to_base64(p256.getPublicKey(scalar, false)) === public_key;
+    return p256.getPublicKey(scalar, false);
   } catch {
-    return false;
+    return null;
   } finally {
     scalar?.fill(0);
   }
+}
+
+function coordinates_match(private_jwk: string, point: Uint8Array): boolean {
+  try {
+    const jwk = JSON.parse(private_jwk) as { x?: string; y?: string };
+
+    return [jwk.x, jwk.y].every(
+      (text, at) =>
+        text === undefined ||
+        array_to_base64(base64url_decode(text)) ===
+          array_to_base64(point.slice(1 + at * 32, 33 + at * 32)),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function private_key_works(private_jwk?: string, public_key?: string): boolean {
+  if (!private_jwk || !public_key) return false;
+
+  const point = public_point(private_jwk);
+
+  return (
+    point !== null &&
+    array_to_base64(point) === public_key &&
+    coordinates_match(private_jwk, point)
+  );
+}
+
+export function with_derived_publics<T extends PrivateKeyHolder>(holder: T): T {
+  const derived: PrivateKeyHolder = {};
+
+  for (const field of PRIVATE_FIELDS) {
+    const public_field = `${field.replace(/_key$/, "")}_public` as
+      "ratchet_identity_public" | "ratchet_signed_prekey_public";
+    const private_jwk = holder[field];
+
+    if (!private_jwk || holder[public_field]) continue;
+
+    const point = public_point(private_jwk);
+
+    if (point) derived[public_field] = array_to_base64(point);
+  }
+
+  return Object.keys(derived).length > 0 ? { ...holder, ...derived } : holder;
 }
 
 function working_key_count(holder: PrivateKeyHolder): number {
@@ -105,6 +148,17 @@ function working_key_count(holder: PrivateKeyHolder): number {
       holder.ratchet_signed_prekey_public,
     ),
   ].filter(Boolean).length;
+}
+
+export function works_better(
+  copy: PrivateKeyHolder,
+  held: PrivateKeyHolder,
+): boolean {
+  const is_same_text = PRIVATE_FIELDS.every(
+    (field) => !copy[field] || !held[field] || copy[field] === held[field],
+  );
+
+  return !is_same_text && working_key_count(copy) > working_key_count(held);
 }
 
 export function order_private_copies<T extends PrivateKeyHolder>(

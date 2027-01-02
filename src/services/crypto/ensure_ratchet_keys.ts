@@ -158,6 +158,7 @@ export async function push_vault_to_server(
   vault?: EncryptedVault | null,
   base?: EncryptedVault | null,
   required_rotation: boolean = false,
+  key_repair: boolean = required_rotation,
 ): Promise<EncryptedVault | null> {
   const current_account = await get_current_account();
 
@@ -179,6 +180,7 @@ export async function push_vault_to_server(
     vault_format,
     preserve_pq_prekeys: true,
     required_rotation,
+    key_repair,
   });
 
   if (result.status === "written") return result.vault;
@@ -1197,6 +1199,7 @@ async function run_locked_with_vault(
       next_vault,
       { ...vault, ratchet_previous_keys: undefined },
       must_rotate,
+      true,
     );
 
     if (!pushed) return false;

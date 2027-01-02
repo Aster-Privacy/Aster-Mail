@@ -210,7 +210,8 @@ describe("rotate_shared_ratchet_identity", () => {
 
   it.each([
     [95, true],
-    [135, false],
+    [132, true],
+    [145, false],
   ])(
     "with a set only on this device and %i stored sets, rotating gives %s",
     async (count, fits) => {

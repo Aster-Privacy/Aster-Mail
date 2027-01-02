@@ -22,6 +22,7 @@ import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import { describe, expect, it } from "vitest";
 
+import { dedupe_ratchet_keys } from "./key_manager_core";
 import {
   add_while_it_fits,
   carry_fitting_ratchet_keys,
@@ -121,6 +122,55 @@ describe("add_while_it_fits", () => {
 
 const private_jwk = (d: string) =>
   JSON.stringify({ kty: "EC", crv: "P-256", d });
+
+const real_scalar = `${"A".repeat(42)}E`;
+const real_x = "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY";
+const real_y = "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU";
+const real_public = btoa(
+  `\x04${[real_x, real_y]
+    .map((text) => atob(text.replace(/-/g, "+").replace(/_/g, "/")))
+    .join("")}`,
+);
+const real_jwk = (x = real_x) =>
+  JSON.stringify({ kty: "EC", crv: "P-256", d: real_scalar, x, y: real_y });
+
+describe("keys with their private number", () => {
+  it.each(["ratchet_identity", "ratchet_signed_prekey"])(
+    "restores a set whose %s has no public key",
+    (name) => {
+      const private_field =
+        name === "ratchet_identity" ? "ratchet_identity_key" : name;
+      const unnamed = {
+        ...key_set("archived"),
+        [private_field]: real_jwk(),
+        [`${name}_public`]: "",
+      };
+      const named = { ...unnamed, [`${name}_public`]: real_public };
+      const vault = vault_with("current", []);
+      const restored = restore_key_history(vault, [[unnamed]]);
+
+      expect(restored).toEqual({ kept: [named], missing: [] });
+      expect(
+        restore_key_history(
+          { ...vault, ratchet_previous_keys: restored.kept },
+          [[unnamed]],
+        ),
+      ).toEqual(restored);
+    },
+  );
+
+  it("keeps the text whose coordinates belong to the private number", () => {
+    const working = {
+      ...key_set("shared"),
+      ratchet_identity_key: real_jwk(),
+      ratchet_identity_public: real_public,
+    };
+    const damaged = { ...working, ratchet_identity_key: real_jwk(real_y) };
+
+    expect(dedupe_ratchet_keys([damaged], [working])).toEqual([working]);
+    expect(dedupe_ratchet_keys([working], [damaged])).toEqual([working]);
+  });
+});
 
 describe("restore_key_history", () => {
   const good_set = (): RatchetKeySet => ({
