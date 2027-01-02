@@ -14404,7 +14404,8 @@ export const ar = {
     sign_in_waiting_description:
       "افتح Aster Mail على جهاز مسجّل الدخول بالفعل ووافق على هذا الطلب.",
     sign_in_number_label: "رقمك",
-    sign_in_match_number: "عندما يطلب جهازك الآخر، أدخل هذا الرقم للموافقة.",
+    sign_in_match_number:
+      "افتح Aster Mail على هاتفك أو على جهاز آخر معتمد، ثم أدخل هذا الرقم.",
     sign_in_starting: "جارٍ بدء الطلب…",
     sign_in_completing:
       "تمت الموافقة على تسجيل دخولك، ويقوم Aster الآن بتسجيل دخولك…",
@@ -14702,7 +14703,6 @@ export const ar = {
     held_urgent_body: "إذا لم تبدأ هذا بنفسك، فألغه الآن وأمّن حسابك.",
     held_progress_label: "فترة الانتظار",
     setup_hold_scopes_title: "التغييرات المراد تعليقها",
-    sign_in_waiting_chip: "في انتظار الموافقة",
     panic_will_sign_out: "يسجّل الخروج من كل جلسة أحدث أو غير موافق عليها",
     panic_will_remove_devices: "يزيل أجهزة الموافقة المضافة بعد هذا الجهاز",
     panic_will_cancel_changes: "يلغي كل تغيير مؤجل",
@@ -14809,8 +14809,6 @@ export const ar = {
     error_veto_invalid:
       "لم يعد بإمكانك إيقاف عملية الإنقاذ هذه لأنها انتهت أو أُوقفت بالفعل.",
     error_offline: "أنت غير متصل بالإنترنت. تحقّق من اتصالك وحاول مرة أخرى.",
-    sign_in_where_to_approve:
-      "يظهر الطلب في Aster Mail على أجهزتك المعتمدة، مثل هاتفك. افتح Aster Mail هناك لاعتماده.",
     sign_in_paused_until:
       "كانت هناك محاولات كثيرة جدًا، لذا هذا الطلب متوقف مؤقتًا حتى {{time}}.",
     sign_in_again: "سجّل الدخول مرة أخرى",

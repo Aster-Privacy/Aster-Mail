@@ -13242,7 +13242,8 @@ export const zh_TW = {
     sign_in_waiting_description:
       "在已登入的裝置上開啟 Aster Mail 並批准此請求。",
     sign_in_number_label: "您的數字",
-    sign_in_match_number: "當您的其他裝置提示時，輸入此數字以批准。",
+    sign_in_match_number:
+      "在手機或其他已核准的裝置上開啟 Aster Mail，然後輸入此數字。",
     sign_in_starting: "正在發起請求…",
     sign_in_completing: "您的登入已獲批准，Aster 正在為您登入…",
     sign_in_paused: "嘗試次數過多，此請求已暫停，稍後將繼續。",
@@ -13522,7 +13523,6 @@ export const zh_TW = {
     held_urgent_body: "如果不是你發起的，請立即取消並保護你的帳戶。",
     held_progress_label: "等待期",
     setup_hold_scopes_title: "要暫緩的更改",
-    sign_in_waiting_chip: "等待批准",
     panic_will_sign_out: "登出所有較新或未批准的工作階段",
     panic_will_remove_devices: "移除在此裝置之後新增的批准裝置",
     panic_will_cancel_changes: "取消所有暫緩的更改",
@@ -13617,8 +13617,6 @@ export const zh_TW = {
       "Aster Guard 無法識別此裝置。請在 Aster Guard 設定中重新新增。",
     error_veto_invalid: "此救援已完成或已被停止，因此您無法再停止它。",
     error_offline: "您已離線。請檢查網路連線並重試。",
-    sign_in_where_to_approve:
-      "請求會顯示在您已批准裝置（例如手機）上的 Aster Mail 中。請在那裡開啟 Aster Mail 進行批准。",
     sign_in_paused_until: "嘗試次數過多，此請求已暫停至 {{time}}。",
     sign_in_again: "重新登入",
     sign_in_on_hold_title: "登入已暫停",

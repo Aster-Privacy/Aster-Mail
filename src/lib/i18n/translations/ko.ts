@@ -14267,7 +14267,8 @@ export const ko = {
     sign_in_waiting_description:
       "이미 로그인된 기기에서 Aster Mail을 열고 이 요청을 승인하세요.",
     sign_in_number_label: "내 번호",
-    sign_in_match_number: "다른 기기에서 요청하면 이 번호를 입력해 승인하세요.",
+    sign_in_match_number:
+      "휴대전화나 승인된 다른 기기에서 Aster Mail을 연 다음 이 번호를 입력하세요.",
     sign_in_starting: "요청을 시작하는 중…",
     sign_in_completing: "로그인이 승인되어 Aster가 로그인을 진행하고 있습니다…",
     sign_in_paused:
@@ -14571,7 +14572,6 @@ export const ko = {
     held_urgent_body: "직접 시작하지 않았다면 지금 취소하고 계정을 보호하세요.",
     held_progress_label: "대기 기간",
     setup_hold_scopes_title: "보류할 변경 사항",
-    sign_in_waiting_chip: "승인 대기 중",
     panic_will_sign_out: "최근 또는 미승인 세션을 모두 로그아웃",
     panic_will_remove_devices: "이 기기 이후 추가된 승인 기기 제거",
     panic_will_cancel_changes: "보류 중인 변경을 모두 취소",
@@ -14680,8 +14680,6 @@ export const ko = {
     error_veto_invalid:
       "이 복구는 이미 완료되었거나 중지되어 더 이상 중지할 수 없습니다.",
     error_offline: "오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.",
-    sign_in_where_to_approve:
-      "요청은 휴대폰과 같은 승인된 기기의 Aster Mail에 표시됩니다. 그 기기에서 Aster Mail을 열어 승인하세요.",
     sign_in_paused_until:
       "시도 횟수가 너무 많아 이 요청은 {{time}}까지 일시 중지됩니다.",
     sign_in_again: "다시 로그인",

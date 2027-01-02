@@ -9768,7 +9768,7 @@ export const id: Translations = {
       "Buka Aster Mail di perangkat yang sudah masuk, lalu setujui permintaan ini.",
     sign_in_number_label: "Nomor Anda",
     sign_in_match_number:
-      "Saat diminta oleh perangkat lain, masukkan nomor ini untuk menyetujui.",
+      "Buka Aster Mail di ponsel Anda atau perangkat lain yang disetujui, lalu masukkan angka ini.",
     sign_in_starting: "Memulai permintaan…",
     sign_in_completing:
       "Proses masuk Anda disetujui. Aster sedang memasukkan Anda…",
@@ -10080,7 +10080,6 @@ export const id: Translations = {
       "Jika Anda tidak memulai perubahan ini, batalkan sekarang dan amankan akun Anda.",
     held_progress_label: "Masa tunggu",
     setup_hold_scopes_title: "Perubahan yang akan ditahan",
-    sign_in_waiting_chip: "Menunggu persetujuan",
     panic_will_sign_out:
       "Mengeluarkan semua sesi yang lebih baru atau belum disetujui",
     panic_will_remove_devices:
@@ -10194,8 +10193,6 @@ export const id: Translations = {
     error_veto_invalid:
       "Anda tidak dapat lagi menghentikan pemulihan darurat ini karena prosesnya sudah selesai atau dihentikan.",
     error_offline: "Anda sedang luring. Periksa koneksi, lalu coba lagi.",
-    sign_in_where_to_approve:
-      "Permintaan ini muncul di Aster Mail pada perangkat yang Anda setujui, seperti ponsel. Buka Aster Mail di perangkat tersebut untuk menyetujuinya.",
     sign_in_paused_until:
       "Terlalu banyak percobaan, sehingga permintaan ini dijeda hingga {{time}}.",
     sign_in_again: "Masuk lagi",
