@@ -171,13 +171,22 @@ export function verify_lane_key_record(
   identity_public: string,
   now_seconds: number,
 ): LaneKeyPublic | null {
+  const key = signed_lane_key(record, identity_public);
+
+  return key &&
+    key.not_after > now_seconds &&
+    key.not_after <= now_seconds + LANE_KEY_MAX_AHEAD_SECONDS
+    ? key
+    : null;
+}
+
+export function signed_lane_key(
+  record: string,
+  identity_public: string,
+): LaneKeyPublic | null {
   const parsed = parse_lane_key_record(record);
 
   if (!parsed || parsed.key.identity_public !== identity_public) return null;
-  if (parsed.key.not_after <= now_seconds) return null;
-  if (parsed.key.not_after > now_seconds + LANE_KEY_MAX_AHEAD_SECONDS) {
-    return null;
-  }
 
   try {
     const valid = p256.verify(
