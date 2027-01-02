@@ -47,6 +47,7 @@ import {
   reset_published_signing_key_cache,
 } from "@/services/crypto/published_signing_key";
 import { reset_ratchet_sync_memory } from "@/services/crypto/ratchet_sync";
+import { forget_held_own_list } from "@/services/crypto/own_address_held";
 import { clear_own_address_lists } from "@/services/own_address_lists";
 import { clear_unconfirmed_dismissals } from "@/services/unconfirmed_notice_dismissals";
 import { clear_recipient_classification_cache } from "@/services/recipient_classification";
@@ -82,6 +83,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_pending_toast_actions(),
   () => clear_ratchet_verification_status(),
   () => clear_own_address_lists(),
+  () => forget_held_own_list(),
   () => clear_unconfirmed_dismissals(),
   () => clear_held_openings(),
   () => clear_signed_handshake_drops(),

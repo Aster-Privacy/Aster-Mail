@@ -71,6 +71,10 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
   ),
 }));
 
+vi.mock("@/services/crypto/own_address_held", () => ({
+  forget_held_own_list: record("forget_held_own_list"),
+}));
+
 vi.mock("@/services/crypto/session_opening_record", () => ({
   clear_held_openings: hoisted.clear_held_openings,
 }));
@@ -271,6 +275,7 @@ describe("clearing account state held in memory", () => {
       "reset_pending_thread_replies",
       "clear_cancel_password_cache",
       "clear_ratchet_verification_status",
+      "forget_held_own_list",
       "clear_signed_handshake_drops",
       "clear_unsaved_handshake_markers",
       "clear_sender_identity_authentication_cache",
