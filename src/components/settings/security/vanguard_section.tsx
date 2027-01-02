@@ -58,6 +58,10 @@ import {
   get_vanguard_status,
 } from "@/services/api/vanguard";
 import { enable_lockdown, disable_lockdown } from "@/services/api/lockdown";
+import {
+  SECURITY_KEY_REQUIRED_CODE,
+  with_security_key,
+} from "@/services/api/webauthn";
 import { peek_totp_required } from "@/services/api/step_up_cache";
 import { fetch_step_up_requirements } from "@/services/api/step_up";
 import { ignore_error } from "@/lib/ignore_error";
@@ -167,10 +171,20 @@ function LockdownSection({ account_id }: { account_id: string }) {
         requirements.salt,
         requirements.kdf_version,
       );
-      const res = await disable_lockdown({
-        password_hash,
-        totp_code: requirements.totp_required ? totp_code : undefined,
-      });
+      const res = await with_security_key((hardware_key_assertion) =>
+        disable_lockdown({
+          password_hash,
+          totp_code: requirements.totp_required ? totp_code : undefined,
+          hardware_key_assertion,
+        }),
+      );
+
+      if (res.error && res.server_code === SECURITY_KEY_REQUIRED_CODE) {
+        set_creds_error(res.error);
+        set_disabling(false);
+
+        return;
+      }
 
       if (res.error) {
         set_creds_error(
@@ -225,13 +239,16 @@ function LockdownSection({ account_id }: { account_id: string }) {
       />
 
       <Modal
+        close_on_overlay={!disabling}
         is_open={show_disable_modal}
         on_close={() => {
+          if (disabling) return;
           set_show_disable_modal(false);
           set_password("");
           set_totp_code("");
           set_creds_error(null);
         }}
+        show_close_button={!disabling}
         size="sm"
       >
         <ModalHeader>
@@ -323,9 +340,7 @@ export function VanguardSection() {
   const [enabled, set_enabled] = useState(() =>
     account_id ? is_vanguard_enabled(account_id) : false,
   );
-  const [server_eligible, set_server_eligible] = useState<boolean | null>(
-    null,
-  );
+  const [server_eligible, set_server_eligible] = useState<boolean | null>(null);
   const is_nova_plus = server_eligible ?? (plan_allows_vanguard || enabled);
   const [show_disable_confirm, set_show_disable_confirm] = useState(false);
   const [is_disabling, set_is_disabling] = useState(false);

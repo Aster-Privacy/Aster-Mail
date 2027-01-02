@@ -21,7 +21,6 @@
 import type { ReauthProof } from "./step_up";
 
 import { api_client, ApiResponse } from "./client";
-import { default_guard_device_name } from "@/services/guard/guard_device_label";
 import { clear_csrf_cache } from "./csrf";
 import { TotpVerifyResponse } from "./totp";
 import {
@@ -36,8 +35,10 @@ import {
   security_key_error_message,
 } from "./webauthn_errors";
 
+import { default_guard_device_name } from "@/services/guard/guard_device_label";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { is_desktop } from "@/native/invoke_bridge";
+import { user_facing_error } from "@/utils/user_facing_error";
 import {
   open_passkey_name,
   passkey_name_for_server,
@@ -505,6 +506,13 @@ export async function initiate_step_up_assertion(): Promise<
   );
 }
 
+export const SECURITY_KEY_REQUIRED_CODE = "SECURITY_KEY_REQUIRED";
+
+const KEY_REJECTED_CODES = new Set([
+  "INVALID_CREDENTIALS",
+  "INVALID_TWO_FACTOR_CODE",
+]);
+
 export async function perform_step_up_webauthn_assertion(): Promise<StepUpHardwareKeyAssertion> {
   const options_res = await initiate_step_up_assertion();
 
@@ -534,6 +542,52 @@ export async function step_up_key_assertion_if_enrolled(
   }
 
   return perform_step_up_webauthn_assertion();
+}
+
+export async function with_security_key<T>(
+  send: (
+    hardware_key_assertion?: StepUpHardwareKeyAssertion,
+  ) => Promise<ApiResponse<T>>,
+): Promise<ApiResponse<T>> {
+  const owner_id = api_client.get_expected_user_id();
+  const first = await send();
+
+  if (first.server_code !== SECURITY_KEY_REQUIRED_CODE) return first;
+
+  const key_failed: ApiResponse<T> = {
+    ...first,
+    error: get_active_translations().guard.step_up_key_failed,
+  };
+
+  if (account_changed_since(owner_id)) return key_failed;
+  if (is_desktop()) {
+    return {
+      ...first,
+      error: get_active_translations().common.step_up_key_needs_browser,
+    };
+  }
+
+  let hardware_key_assertion: StepUpHardwareKeyAssertion;
+
+  try {
+    hardware_key_assertion = await perform_step_up_webauthn_assertion();
+  } catch (caught) {
+    return {
+      ...first,
+      error: user_facing_error(
+        caught,
+        get_active_translations().guard.step_up_key_failed,
+      ),
+    };
+  }
+
+  if (account_changed_since(owner_id)) return key_failed;
+
+  const second = await send(hardware_key_assertion);
+
+  return second.server_code && KEY_REJECTED_CODES.has(second.server_code)
+    ? key_failed
+    : second;
 }
 
 export async function perform_webauthn_assertion_with_options(
