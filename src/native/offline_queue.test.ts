@@ -215,6 +215,7 @@ vi.mock("@/services/crypto/encrypted_drafts", () => ({
 }));
 
 import {
+  clear_queue,
   enqueue_action,
   forget_sent_file_seeds,
   get_failed_actions,
@@ -222,6 +223,7 @@ import {
   initialize_offline_queue,
   is_permanent_failure,
   process_offline_queue,
+  remove_from_queue,
   resume_held_sends,
   retry_failed_actions,
 } from "./offline_queue";
@@ -3039,5 +3041,169 @@ describe("offline queue when storage or the device key fails", () => {
     ]);
 
     expect(ids_in(SCOPED_KEY_A).sort()).toEqual(["a", "b"]);
+  });
+
+  function open_as_the_app_does(is_session_over: boolean): void {
+    hoisted.on_step.value = (kind, text) => {
+      if (kind !== "open") return;
+
+      const { v } = JSON.parse(text!);
+
+      if (
+        (v === 3 && is_session_over) ||
+        (v === 2 && hoisted.seal_version.value === 3)
+      ) {
+        throw new Error("stopped");
+      }
+    };
+  }
+
+  function reload_with_key(): void {
+    open_as_the_app_does(true);
+    hoisted.seal_version.value = 2;
+  }
+
+  async function queued_ids(): Promise<string[]> {
+    return (await get_queue()).map((action) => action.id).sort();
+  }
+
+  async function failed_ids(): Promise<string[]> {
+    return (await get_failed_actions()).map((action) => action.id).sort();
+  }
+
+  function kept_in(key: string): string[] {
+    return JSON.parse(localStorage.getItem(key)!).kept ?? [];
+  }
+
+  describe.each([
+    ["plain", true, (actions: unknown[]) => JSON.stringify(actions)],
+    [
+      "legacy",
+      true,
+      (actions: unknown[]) =>
+        JSON.stringify({ ...JSON.parse(seal(actions)), v: 1 }),
+    ],
+    ["lasting", false, seal],
+  ])("a %s list while the device key is missing", (_name, opens, store) => {
+    const if_opens = (...ids: string[]) => (opens ? ids : []);
+
+    beforeEach(() => {
+      hoisted.connected.value = false;
+      hoisted.seal_version.value = 3;
+      open_as_the_app_does(false);
+    });
+
+    it("returns each waiting message once after a reload", async () => {
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        store([message("a"), message("b"), message("c")]),
+      );
+      await enqueue_action("send_email", message("d").payload, "d");
+      await remove_from_queue("a");
+      for (const id of ["e", "f", "g", "h"]) {
+        await enqueue_action("send_email", message(id).payload, id);
+      }
+
+      expect(await queued_ids()).toEqual([
+        ...if_opens("b", "c"),
+        ...["d", "e", "f", "g", "h"],
+      ]);
+      expect(kept_in(SCOPED_KEY_A)).toHaveLength(1);
+
+      reload_with_key();
+
+      expect(await queued_ids()).toEqual(["b", "c"]);
+      hoisted.connected.value = true;
+      await process_offline_queue();
+      await process_offline_queue();
+      expect(sent_ids().sort()).toEqual(["b", "c"]);
+    });
+
+    it("sends each message once over reloads without the key", async () => {
+      localStorage.setItem(SCOPED_KEY_A, store([message("a"), message("b")]));
+      await remove_from_queue("a");
+      open_as_the_app_does(true);
+
+      expect(await queued_ids()).toEqual(if_opens("b"));
+      open_as_the_app_does(false);
+      hoisted.connected.value = true;
+      await process_offline_queue();
+      reload_with_key();
+      await process_offline_queue();
+
+      expect(sent_ids()).toEqual(["b"]);
+      expect(await queued_ids()).toEqual([]);
+    });
+
+    it("keeps a failed list and a retried message", async () => {
+      localStorage.setItem(FAILED_KEY_A, store([message("f")]));
+      await retry_failed_actions();
+
+      expect(await queued_ids()).toEqual(if_opens("f"));
+      reload_with_key();
+      expect(await queued_ids()).toEqual(if_opens("f"));
+      expect(await failed_ids()).toEqual(opens ? [] : ["f"]);
+    });
+
+    it("keeps earlier failed messages when one is added", async () => {
+      hoisted.connected.value = true;
+      localStorage.setItem(FAILED_KEY_A, store([message("f")]));
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify({
+          ...JSON.parse(seal([{ ...message("a"), is_failed: true }])),
+          v: 3,
+        }),
+      );
+      await process_offline_queue();
+
+      expect(await failed_ids()).toEqual(["a", ...if_opens("f")]);
+      reload_with_key();
+      expect(await failed_ids()).toEqual(["f"]);
+    });
+
+    it("stays empty after a reload once it was cleared", async () => {
+      localStorage.setItem(SCOPED_KEY_A, store([message("a")]));
+      await clear_queue();
+      reload_with_key();
+
+      expect(await queued_ids()).toEqual([]);
+    });
+  });
+
+  it("drops the kept list once all its messages are handled", async () => {
+    hoisted.connected.value = false;
+    hoisted.seal_version.value = 3;
+    localStorage.setItem(SCOPED_KEY_A, JSON.stringify([message("a")]));
+    await remove_from_queue("a");
+    await enqueue_action("send_email", message("b").payload, "b");
+    await remove_from_queue("b");
+    await enqueue_action("send_email", message("c").payload, "c");
+
+    expect(JSON.parse(localStorage.getItem(SCOPED_KEY_A)!)).not.toHaveProperty(
+      "kept",
+    );
+    expect(JSON.parse(localStorage.getItem(SCOPED_KEY_A)!)).not.toHaveProperty(
+      "gone",
+    );
+  });
+
+  it("never lists a retried message as failed again", async () => {
+    localStorage.setItem(
+      FAILED_KEY_A,
+      JSON.stringify({
+        ...JSON.parse(seal([message("f")])),
+        kept: [JSON.stringify({ ...JSON.parse(seal([message("f")])), v: 3 })],
+      }),
+    );
+    open_as_the_app_does(true);
+    await retry_failed_actions();
+    await vi.waitFor(() => expect(sent_ids()).toEqual(["f"]));
+    hoisted.on_step.value = null;
+
+    expect(await failed_ids()).toEqual([]);
+    await retry_failed_actions();
+    await process_offline_queue();
+    expect(sent_ids()).toEqual(["f"]);
   });
 });

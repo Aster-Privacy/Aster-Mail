@@ -244,6 +244,14 @@ function is_session_sealed(value: string): boolean {
   return parse_sealed(value)?.v === SESSION_SEAL_VERSION;
 }
 
+function own_text(stored: string): string {
+  const sealed = parse_sealed(stored);
+
+  return sealed
+    ? JSON.stringify({ v: sealed.v, n: sealed.n, c: sealed.c })
+    : stored;
+}
+
 function texts_of(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((text) => typeof text === "string")
@@ -274,6 +282,7 @@ async function write_list(
   key: string,
   list: StoredList,
   is_lasting = false,
+  source_key = key,
 ): Promise<void> {
   const { device_encrypt } = await load_device_cipher();
   const sealed = await device_encrypt(JSON.stringify(list.entries));
@@ -281,13 +290,25 @@ async function write_list(
   if (is_lasting && is_session_sealed(sealed)) {
     throw new Error("No lasting device key is available.");
   }
+  if (is_session_sealed(sealed)) {
+    for (const replaced of new Set([key, source_key])) {
+      const stored = await read_stored(replaced);
+
+      if (stored === null || is_session_sealed(stored)) continue;
+      list.kept = [...new Set([...list.kept, own_text(stored)])];
+    }
+  }
 
   const waiting = new Set(list.entries.map((action) => action.id));
   const gone = [...new Set(list.gone)].filter((id) => !waiting.has(id));
   const kept = await Promise.all(
-    bounded_kept(list.kept).map((value) =>
-      is_sealed(value) ? value : device_encrypt(value),
-    ),
+    bounded_kept(list.kept).map(async (value) => {
+      if (is_sealed(value)) return value;
+
+      const resealed = await device_encrypt(value);
+
+      return is_session_sealed(resealed) ? value : resealed;
+    }),
   );
 
   await write_stored(
@@ -327,11 +348,7 @@ async function read_list(key: string): Promise<StoredList> {
   };
 
   if (entries === null) {
-    list.kept.push(
-      sealed
-        ? JSON.stringify({ v: sealed.v, n: sealed.n, c: sealed.c })
-        : stored,
-    );
+    list.kept.push(own_text(stored));
   }
 
   return list.kept.length > 0 ? restore_kept(key, list) : list;
@@ -341,6 +358,7 @@ async function restore_kept(
   key: string,
   list: StoredList,
 ): Promise<StoredList> {
+  const gone = new Set(list.gone);
   const known = new Set([
     ...list.gone,
     ...list.entries.map((action) => action.id),
@@ -356,7 +374,9 @@ async function restore_kept(
       kept.push(value);
       continue;
     }
-    is_lasting ||= !is_session_sealed(value);
+    is_lasting ||=
+      !is_session_sealed(value) &&
+      opened.some((action) => !gone.has(action.id));
     for (const action of opened) {
       if (known.has(action.id)) continue;
       known.add(action.id);
@@ -383,7 +403,7 @@ async function restore_kept(
     ignore_error("native/offline_queue:restore_kept", caught);
   }
 
-  return list;
+  return { ...list, entries: next.entries };
 }
 
 async function reseal_plaintext(key: string, plaintext: string): Promise<void> {
@@ -697,7 +717,11 @@ async function resolve_failed_key(owner?: string | null): Promise<string> {
 async function read_failed_unlocked(
   owner?: string | null,
 ): Promise<StoredList> {
-  return read_list(await resolve_failed_key(owner));
+  const list = await read_list(await resolve_failed_key(owner));
+
+  if (list.kept.length === 0) list.gone = [];
+
+  return list;
 }
 
 async function write_failed_unlocked(
@@ -1665,15 +1689,15 @@ export async function get_pending_count(): Promise<number> {
 }
 
 export async function clear_queue(): Promise<void> {
-  await run_exclusive(() =>
-    write_queue_unlocked({ entries: [], kept: [], gone: [] }),
-  );
+  await run_exclusive(async () => remove_raw(await resolve_queue_key()));
 }
 
 export async function retry_failed_actions(): Promise<void> {
   await run_exclusive(async () => {
     const list = await read_queue_unlocked();
     const failed = await read_failed_unlocked();
+    const failed_key = await resolve_failed_key();
+    const failed_text = own_text((await read_stored(failed_key)) ?? "");
     const queued_ids = new Set(list.entries.map((action) => action.id));
     const revived = failed.entries.filter(
       (action) => !queued_ids.has(action.id),
@@ -1687,8 +1711,17 @@ export async function retry_failed_actions(): Promise<void> {
       last_error_code: undefined,
     }));
 
-    await write_queue_unlocked({ ...list, entries });
-    await write_failed_unlocked({ ...failed, entries: [] });
+    await write_list(
+      await resolve_queue_key(),
+      { ...list, entries },
+      false,
+      failed.kept.includes(failed_text) ? undefined : failed_key,
+    );
+    await write_failed_unlocked({
+      ...failed,
+      entries: [],
+      gone: [...failed.gone, ...failed.entries.map((action) => action.id)],
+    });
   });
   process_offline_queue();
 }
