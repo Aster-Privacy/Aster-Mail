@@ -28,6 +28,8 @@ const h = vi.hoisted(() => ({
   account_id: "acct-1",
   domains: [] as string[] | null,
   domain_reads: 0,
+  list_reads: 0,
+  failed_domain_reads: 0,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -47,6 +49,7 @@ vi.mock("./memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(3),
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
+  wait_for_account_key_load: async () => {},
 }));
 
 vi.mock("./encrypted_storage", async () => ({
@@ -64,6 +67,7 @@ vi.mock("./encrypted_storage", async () => ({
 
 vi.mock("./own_address_lookup", () => ({
   held_own_address_forms: async () => {
+    h.list_reads += 1;
     if (h.failed_reads > 0) {
       h.failed_reads -= 1;
       throw new Error("own address list unavailable");
@@ -77,9 +81,21 @@ vi.mock("./own_address_lookup", () => ({
   },
 }));
 
+vi.mock("@/services/api/keys", () => ({
+  is_internal_email: (email: string) => email.endsWith("@astermail.org"),
+  get_recipient_public_key: async () => ({
+    data: { username: "dana", public_key: "", internal: false },
+  }),
+}));
+
 vi.mock("@/services/api/domains", () => ({
   list_domains: async () => {
     h.domain_reads += 1;
+    if (h.failed_domain_reads > 0) {
+      h.failed_domain_reads -= 1;
+
+      return { error: "unavailable" };
+    }
 
     return h.domains
       ? { data: { domains: h.domains.map((domain_name) => ({ domain_name })) } }
@@ -92,13 +108,21 @@ import {
   accept_external_route,
   is_external_route_blocked,
 } from "./hosted_contact_route";
-import { held_own_forms } from "./own_address_held";
+import { forget_held_own_list, held_own_forms } from "./own_address_held";
 import { reset_remembered_own_addresses } from "./own_address_memory";
 import {
   OWN_ADDRESSES_PREFIX,
   reset_storage_name_state,
   scoped_storage_name,
 } from "./storage_key_names";
+
+import {
+  classify_recipients,
+  clear_recipient_classification_cache,
+  get_cached_recipient_classification,
+  held_recipients,
+} from "@/services/recipient_classification";
+import { RecipientClassificationUnavailableError } from "@/services/send_queue_types";
 
 const MINE = "me@own-domain.example";
 const OUTSIDE = "dana@customer.example";
@@ -118,6 +142,10 @@ beforeEach(() => {
   h.account_id = "acct-1";
   h.domains = ["own-domain.example"];
   h.domain_reads = 0;
+  h.failed_domain_reads = 0;
+  h.list_reads = 0;
+  forget_held_own_list();
+  clear_recipient_classification_cache();
   reset_storage_name_state();
   reset_contact_entry_state();
   reset_remembered_own_addresses();
@@ -144,11 +172,68 @@ describe("a list of own addresses that can't be read", () => {
     );
   });
 
-  it("asks when the domains can't be read either", async () => {
+  it("stops without a question when no domain list ever loaded", async () => {
     h.failed_reads = Infinity;
     h.domains = null;
 
+    await expect(is_external_route_blocked(MINE)).rejects.toThrow();
+    await expect(
+      classify_recipients([OUTSIDE], { require_resolved: true }),
+    ).rejects.toBeInstanceOf(RecipientClassificationUnavailableError);
+    expect(held_recipients([OUTSIDE])).toEqual([]);
+    expect(get_cached_recipient_classification(OUTSIDE)).toBeUndefined();
+  });
+
+  it("uses the last domain list when a later read fails", async () => {
+    h.failed_reads = Infinity;
+    expect(await is_external_route_blocked(OUTSIDE)).toBe(false);
+    h.domains = null;
+
+    expect(await is_external_route_blocked(OUTSIDE)).toBe(false);
     expect(await is_external_route_blocked(MINE)).toBe(true);
+  });
+
+  it("drops the last domain list when it is cleared", async () => {
+    h.failed_reads = Infinity;
+    expect(await is_external_route_blocked(OUTSIDE)).toBe(false);
+    h.domains = null;
+    forget_held_own_list();
+
+    await expect(is_external_route_blocked(OUTSIDE)).rejects.toThrow();
+  });
+
+  it("waits for the list once and then pauses the retries", async () => {
+    h.failed_reads = Infinity;
+    await is_external_route_blocked(OUTSIDE);
+    expect(h.list_reads).toBe(3);
+
+    await is_external_route_blocked(OUTSIDE);
+    expect(h.list_reads).toBe(4);
+
+    const later = Date.now() + 16_000;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => later);
+
+    await is_external_route_blocked(OUTSIDE);
+    clock.mockRestore();
+    expect(h.list_reads).toBe(7);
+  });
+
+  it("uses the list as soon as it loads during the pause", async () => {
+    h.failed_reads = Infinity;
+    expect(await is_external_route_blocked(OUTSIDE)).toBe(false);
+    h.failed_reads = 0;
+    h.held = [MINE];
+    h.domains = [];
+
+    expect(await is_external_route_blocked(MINE)).toBe(true);
+  });
+
+  it("sends to an outside contact after one failed domain read", async () => {
+    h.failed_reads = Infinity;
+    h.failed_domain_reads = 1;
+
+    expect(await is_external_route_blocked(OUTSIDE)).toBe(false);
+    expect(h.domain_reads).toBe(2);
   });
 
   it("uses the addresses it could read to recognize an own domain", async () => {
