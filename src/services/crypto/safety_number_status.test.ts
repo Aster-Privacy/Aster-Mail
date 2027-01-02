@@ -86,6 +86,7 @@ vi.mock("./ratchet_identity_pin", () => ({
     armored.toLowerCase().padEnd(40, "0"),
   ),
   lookup_identity_pin_record: vi.fn(async () => state.identity_pin),
+  read_sender_history: vi.fn(async () => ({ state: "absent" })),
   lookup_owner_key_pin: vi.fn(async (email: string) => pins.get(email) ?? null),
   check_owner_key_pin: vi.fn(async (email: string, armored: string) => {
     const fingerprint = armored.toLowerCase().padEnd(40, "0");

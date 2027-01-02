@@ -120,6 +120,8 @@ import {
 import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
 import { resolve_recipient_bundle } from "@/services/crypto/address_identity_directory";
 import { sign_address_entry } from "@/services/crypto/address_identity_entry";
+import { note_owner_key_evidence } from "@/services/crypto/owner_key_evidence";
+import { file_key_review } from "@/services/account_key_standing";
 import { compute_hash } from "@/services/crypto/key_manager_core";
 import { base64_to_array } from "@/services/crypto/base64";
 import {
@@ -466,6 +468,23 @@ function record_names(): string[] {
     name.startsWith("safety_number_verified_"),
   );
 }
+
+describe("a key compared with the contact", () => {
+  it("is reviewed for files once more for each other key a message names", async () => {
+    const identity = await publish_address_entry(first_owner, first_keys);
+
+    expect(await send("one")).not.toBeNull();
+    await verify_contact();
+    for (const named of ["ab", "cd"]) {
+      await note_owner_key_evidence(CONTACT, identity, named.repeat(20));
+      expect(await file_key_review(CONTACT)).toBe("unconfirmed");
+      advance_clock();
+      await verify_contact();
+      expect(await file_key_review(CONTACT)).toBe("none");
+      advance_clock();
+    }
+  });
+});
 
 describe("saved verification that cannot be read", () => {
   beforeEach(async () => {

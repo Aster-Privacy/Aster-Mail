@@ -143,23 +143,28 @@ export async function note_owner_key_evidence(
   }
 }
 
+async function newest_named_owner(
+  slot: ContactSlot,
+  identities: string[],
+): Promise<string | null> {
+  const evidence = await read_evidence(slot).catch(() => null);
+  const [newest] = identities
+    .flatMap((identity) => evidence?.[identity] ?? [])
+    .sort((left, right) => right.seen_at - left.seen_at);
+
+  return newest?.owner ?? null;
+}
+
 async function proof_for(
   slot: ContactSlot,
   identities: string[],
   owner_fingerprint: string,
 ): Promise<"matched" | "conflict" | "unproven"> {
-  const evidence = await read_evidence(slot).catch(() => null);
+  const named = await newest_named_owner(slot, identities);
 
-  if (!evidence) return "unproven";
+  if (!named) return "unproven";
 
-  const owner = owner_fingerprint.toLowerCase();
-  const [newest] = identities
-    .flatMap((identity) => evidence[identity] ?? [])
-    .sort((left, right) => right.seen_at - left.seen_at);
-
-  if (!newest) return "unproven";
-
-  return newest.owner === owner ? "matched" : "conflict";
+  return named === owner_fingerprint.toLowerCase() ? "matched" : "conflict";
 }
 
 export async function is_owner_key_proven(
@@ -178,17 +183,24 @@ export async function is_owner_key_proven(
 
 async function known_identities(
   slot: ContactSlot,
-  history: ContactRead<string[]>,
+  history: ContactRead<string[]> | null,
 ): Promise<string[]> {
   const identity = await load_identity_pin(slot).catch(() => null);
 
   if (identity?.state === "found") return [identity.value.fingerprint];
 
   return Promise.all(
-    ((is_settled(history) && settled_value(history)) || []).map(
+    ((history && is_settled(history) && settled_value(history)) || []).map(
       identity_fingerprint,
     ),
   );
+}
+
+export async function named_owner_key(
+  slot: ContactSlot,
+  history: ContactRead<string[]> | null,
+): Promise<string | null> {
+  return newest_named_owner(slot, await known_identities(slot, history));
 }
 
 export async function owner_key_standing(

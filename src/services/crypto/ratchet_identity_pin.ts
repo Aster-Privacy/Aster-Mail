@@ -93,6 +93,7 @@ import {
   known_owner_pin_status,
   is_late_owner_pin,
   is_owner_pin_only_from_mail,
+  settle_named_owner_in_lock,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
   is_opening_origin,
@@ -1340,11 +1341,11 @@ export async function trust_recipient_keys(
       );
     }
 
-    if (confirmed_by_user && kem_identity_key) {
-      await confirm_first_contact_in_lock(slot, kem_identity_key);
-    }
-
     if (confirmed_by_user) {
+      if (kem_identity_key) {
+        await confirm_first_contact_in_lock(slot, kem_identity_key);
+      }
+      await settle_named_owner_in_lock(slot, history);
       await note_accepted_pin_in_lock(
         slot,
         fingerprint,

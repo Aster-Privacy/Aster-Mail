@@ -21,6 +21,7 @@
 import {
   is_owner_evidence_readable,
   has_owner_evidence,
+  named_owner_key,
   owner_key_standing,
 } from "./crypto/owner_key_evidence";
 import {
@@ -59,9 +60,7 @@ export async function file_key_review(
   const pin_id = recipient.trim().toLowerCase();
   const owner = await lookup_owner_key_pin(pin_id);
 
-  if (owner === "unreadable" || (!owner?.held && !owner?.unreviewed)) {
-    return "none";
-  }
+  if (owner === "unreadable" || owner === null) return "none";
 
   const slot = await open_pin_contact(pin_id);
 
@@ -72,13 +71,14 @@ export async function file_key_review(
     );
   }
 
-  const standing = await owner_key_standing(
-    slot,
-    await read_sender_history(slot),
-    owner.fingerprint,
-  );
+  const history = await read_sender_history(slot);
+  const standing = await owner_key_standing(slot, history, owner.fingerprint);
 
-  if (standing === "conflict") return "unconfirmed";
+  if (standing === "conflict") {
+    return owner.settled_owner === (await named_owner_key(slot, history))
+      ? "none"
+      : "unconfirmed";
+  }
 
   if (standing !== "unproven" || !owner.unreviewed) return "none";
 

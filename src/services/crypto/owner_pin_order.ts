@@ -29,7 +29,7 @@ import {
   type ContactSlot,
 } from "./contact_entries";
 import { base64_to_array, compute_hash } from "./key_manager_core";
-import { is_owner_key_proven } from "./owner_key_evidence";
+import { is_owner_key_proven, named_owner_key } from "./owner_key_evidence";
 import {
   is_settled,
   load_identity_pin,
@@ -62,6 +62,7 @@ export interface OwnerPinRecord {
   unreviewed?: true;
   earlier?: true;
   account_only?: true;
+  settled_owner?: string;
   retired?: string[];
 }
 
@@ -248,6 +249,24 @@ export async function vouch_owner_pin_in_lock(
   await write_owner_pin_order(slot, owner.value, false);
 }
 
+export async function settle_named_owner_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]> | null,
+): Promise<void> {
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+
+  const named = await named_owner_key(slot, history);
+
+  if (!named || named === owner.value.settled_owner) return;
+
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+    ...owner.value,
+    settled_owner: named,
+  } satisfies StoredOwnerKeyPin);
+}
+
 async function join_first_contact_in_lock(
   slot: ContactSlot,
   owner: StoredOwnerKeyPin,
@@ -272,6 +291,7 @@ export async function owner_pin_record(
     conflict,
     ...(owner.retired ? { retired: owner.retired } : {}),
     ...(owner.account_only ? { account_only: true as const } : {}),
+    ...(owner.settled_owner ? { settled_owner: owner.settled_owner } : {}),
     ...((owner.unreviewed || (await is_owner_pin_never_sent_to(slot, owner))) &&
     !(await is_user_confirmed_owner_pin(slot))
       ? {

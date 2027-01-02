@@ -103,6 +103,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   identity_pin_presence: vi.fn(async () => "absent"),
 }));
 
+vi.mock("@/services/account_key_standing", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  file_key_review: vi.fn(async () => "none"),
+}));
+
 vi.mock("@/services/crypto/sender_history_refusal", () => ({
   is_account_key_only_from_mail: vi.fn(async () => false),
   note_account_key_used: vi.fn(async () => undefined),

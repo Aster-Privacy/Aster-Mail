@@ -1367,12 +1367,31 @@ describe("files for a contact", () => {
       .map((sealed) => JSON.parse(sealed.text));
   }
 
+  async function name_fingerprint(fingerprint: string): Promise<void> {
+    await note_owner_key_evidence(CONTACT, keys.identity_public, fingerprint);
+  }
+
   async function name_key(key: OwnerKey): Promise<void> {
-    await note_owner_key_evidence(
-      CONTACT,
-      keys.identity_public,
-      await owner_key_fingerprint(key.publicKey),
-    );
+    await name_fingerprint(await owner_key_fingerprint(key.publicKey));
+  }
+
+  async function expect_review_for_each_named_key(
+    asked_before = 0,
+  ): Promise<void> {
+    for (const [index, named] of ["ab", "cd"].entries()) {
+      await name_fingerprint(named.repeat(20));
+      await expect(seal_file()).rejects.toThrow(
+        en.errors.recipient_key_unconfirmed,
+      );
+      expect(await find_unconfirmed_recipients([CONTACT], SENDER)).toEqual([
+        CONTACT,
+      ]);
+      expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+      await seal_file();
+      await send_text();
+      await seal_file();
+      expect(prompt).toHaveBeenCalledTimes(asked_before + index + 1);
+    }
   }
 
   async function save_identity(): Promise<void> {
@@ -1519,6 +1538,15 @@ describe("files for a contact", () => {
       await seal_file();
       expect(copies_for(owner.publicKey)).toEqual([full_copy]);
       expect(prompt).not.toHaveBeenCalled();
+    });
+
+    it("ask for each other key a message names after an earlier send", async () => {
+      await receive_ratchet_mail();
+      await save_identity();
+      await save_earlier_key();
+      await serve(3);
+      await seal_file();
+      await expect_review_for_each_named_key();
     });
 
     it("ask nothing after the safety number was compared", async () => {
@@ -1783,6 +1811,24 @@ describe("files for a contact", () => {
     await seal_file();
     await seal_file();
     expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it("ask for each other key a message names after a text saved the key", async () => {
+    await serve(3);
+    await send_text();
+    await seal_file();
+    await expect_review_for_each_named_key();
+    await name_key(owner);
+    await seal_file();
+    expect(prompt).toHaveBeenCalledTimes(2);
+  });
+
+  it("ask for each other key a message names after Trust key", async () => {
+    await receive_ratchet_mail();
+    await serve(3);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+    await seal_file();
+    await expect_review_for_each_named_key(1);
   });
 
   it("aren't sealed to a held key while message proofs can't be read", async () => {

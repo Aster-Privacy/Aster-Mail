@@ -41,6 +41,7 @@ export interface StoredOwnerKeyPin {
   used?: true;
   account_only?: true;
   confirmed?: boolean;
+  settled_owner?: string;
   retired?: string[];
 }
 
