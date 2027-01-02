@@ -57,7 +57,10 @@ import {
   append_legacy_key_raw_bytes,
   prepend_keks_keeping_all,
 } from "./legacy_keks";
-import { pin_vault_generation } from "./vault_generation";
+import {
+  forget_open_generations,
+  pin_vault_generation,
+} from "./vault_generation";
 import {
   clear_session_secret,
   drop_active_session_password,
@@ -929,6 +932,7 @@ export function clear_vault_from_memory(
   }
   vault_in_memory = null;
   vault_owner_id = null;
+  forget_open_generations();
   note_vault_owner(null);
   clear_password_storage_keys();
   clear_crypto_key_cache();

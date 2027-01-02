@@ -27,9 +27,7 @@ const store_spy = vi.hoisted(() => vi.fn(async () => undefined));
 const decrypt_spy = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/crypto/key_manager", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/crypto/key_manager")
-  >()),
+  ...(await import_original<typeof import("@/services/crypto/key_manager")>()),
   decrypt_vault: decrypt_spy,
 }));
 
@@ -80,6 +78,10 @@ vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
 import { decrypt_vault_with_lock } from "./vault_decryption";
 
 import {
+  forget_open_generation,
+  is_rolled_back_vault,
+  needs_higher_vault_generation,
+  next_vault_generation,
   pin_vault_generation,
   read_vault_generation_pin,
 } from "@/services/crypto/vault_generation";
@@ -122,12 +124,20 @@ function vault_with(
     previous_keys: [],
     ratchet_identity_key: "ratchet-identity",
     ratchet_identity_public: "ratchet-identity-public",
+    ratchet_signed_prekey: "ratchet-prekey",
+    ratchet_signed_prekey_public: "ratchet-prekey-public",
+    ratchet_pq_identity_seed: "ratchet-pq-seed",
+    ratchet_pq_identity_public: "ratchet-pq-public",
+    data_kek: "storage-key",
+    data_kek_random: true,
+    legacy_keks: [{ k: "older-storage-key", added_at: "2026-01-01" }],
     vault_generation,
     vault_generation_ready: true,
   } as unknown as EncryptedVault;
 }
 
 async function open_reset_vault(vault: EncryptedVault) {
+  forget_open_generation(USER_ID);
   decrypt_spy.mockResolvedValue(vault);
 
   return decrypt_vault_with_lock(
@@ -198,28 +208,148 @@ describe("vault written by a reset on another device", () => {
     LONG_TEST,
   );
 
-  it(
-    "stays closed when a key this device saw is missing",
-    async () => {
+  it.each<[string, Partial<EncryptedVault>]>([
+    ["identity", { ratchet_identity_key: "newer" }],
+    ["signed prekey", { ratchet_signed_prekey: "newer" }],
+    ["pq identity", { ratchet_pq_identity_public: "newer" }],
+    ["storage key", { data_kek: "newer" }],
+    [
+      "older storage key",
+      { legacy_keks: [{ k: "another-key", added_at: "2026-02-01" }] },
+    ],
+    [
+      "earlier key set",
+      {
+        ratchet_previous_keys: [
+          {
+            ratchet_identity_key: "earlier",
+            ratchet_identity_public: "earlier-public",
+            ratchet_signed_prekey: "earlier-prekey",
+            ratchet_signed_prekey_public: "earlier-prekey-public",
+          },
+        ],
+      },
+    ],
+  ])(
+    "stays closed when the %s this device saw is missing",
+    async (_, newer) => {
       const identity = await new_identity();
       const before = await locked_with(identity, "old-passphrase");
       const after = await locked_with(identity, "new-passphrase");
 
       pin_vault_generation(USER_ID, {
         ...vault_with(before, SAVED_NUMBER),
-        ratchet_identity_key: "ratchet-identity-newer",
-        ratchet_identity_public: "ratchet-identity-newer-public",
-      } as unknown as EncryptedVault);
+        ...newer,
+      } as EncryptedVault);
 
-      const reset = {
-        ...vault_with(after, BACKUP_NUMBER),
-        legacy_identity_keys: [before],
-      } as EncryptedVault;
-
-      await expect(open_reset_vault(reset)).rejects.toThrow(
-        "vault_rolled_back",
-      );
+      await expect(
+        open_reset_vault({
+          ...vault_with(after, BACKUP_NUMBER),
+          legacy_identity_keys: [before],
+        } as EncryptedVault),
+      ).rejects.toThrow("vault_rolled_back");
       expect(store_spy).not.toHaveBeenCalled();
+      expect(read_vault_generation_pin(USER_ID)).toBe(SAVED_NUMBER);
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "stays closed when the earlier identity is missing",
+    async () => {
+      const identity = await new_identity();
+      const before = await locked_with(identity, "old-passphrase");
+      const earlier = await locked_with(await new_identity(), "old-passphrase");
+
+      pin_vault_generation(USER_ID, {
+        ...vault_with(before, SAVED_NUMBER),
+        previous_keys: [earlier],
+      } as EncryptedVault);
+
+      await expect(
+        open_reset_vault({
+          ...vault_with(
+            await locked_with(identity, "new-passphrase"),
+            BACKUP_NUMBER,
+          ),
+          legacy_identity_keys: [before],
+        } as EncryptedVault),
+      ).rejects.toThrow("vault_rolled_back");
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "stays closed when this device kept no list of keys",
+    async () => {
+      const identity = await new_identity();
+      const before = await locked_with(identity, "old-passphrase");
+
+      pin_vault_generation(USER_ID, vault_with(before, SAVED_NUMBER));
+      localStorage.removeItem(`astermail_vault_key_record_${USER_ID}`);
+
+      await expect(
+        open_reset_vault(vault_with(before, BACKUP_NUMBER)),
+      ).rejects.toThrow("vault_rolled_back");
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "keeps the saved number and asks for a higher one",
+    async () => {
+      const identity = await locked_with(
+        await new_identity(),
+        "new-passphrase",
+      );
+
+      pin_vault_generation(USER_ID, vault_with(identity, SAVED_NUMBER));
+      forget_open_generation(USER_ID);
+
+      const older = vault_with(identity, BACKUP_NUMBER);
+
+      expect(is_rolled_back_vault(USER_ID, older)).toBe(false);
+      pin_vault_generation(USER_ID, older);
+
+      expect(read_vault_generation_pin(USER_ID)).toBe(SAVED_NUMBER);
+      expect(needs_higher_vault_generation(USER_ID)).toBe(true);
+      expect(next_vault_generation(USER_ID, older)).toBe(SAVED_NUMBER + 1);
+      expect(is_rolled_back_vault(USER_ID, older)).toBe(false);
+
+      pin_vault_generation(USER_ID, vault_with(identity, SAVED_NUMBER + 1));
+      expect(needs_higher_vault_generation(USER_ID)).toBe(false);
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "refuses a lower number while a newer vault is open",
+    async () => {
+      const identity = await locked_with(await new_identity(), "passphrase");
+
+      pin_vault_generation(USER_ID, vault_with(identity, SAVED_NUMBER));
+
+      expect(
+        is_rolled_back_vault(USER_ID, vault_with(identity, BACKUP_NUMBER)),
+      ).toBe(true);
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "keeps no readable key in the saved list",
+    async () => {
+      const identity = await locked_with(await new_identity(), "passphrase");
+
+      pin_vault_generation(USER_ID, vault_with(identity, SAVED_NUMBER));
+
+      const saved =
+        localStorage.getItem(`astermail_vault_key_record_${USER_ID}`) ?? "";
+
+      expect(saved.length).toBeGreaterThan(0);
+      for (const text of ["storage-key", "ratchet", "pgp", "PGP"]) {
+        expect(saved).not.toContain(text);
+      }
     },
     LONG_TEST,
   );

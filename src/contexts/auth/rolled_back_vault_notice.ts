@@ -22,6 +22,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
 import {
   accept_recovered_vault,
+  forget_open_generation,
   read_vault_generation_pin,
   rebaseline_recovery_seen,
   refuse_rolled_back_vault,
@@ -36,6 +37,7 @@ export function refuse_rolled_back_vault_with_notice(
   notify: () => void,
   server_recovered_write_count?: unknown,
 ): void {
+  if (user_id) forget_open_generation(user_id);
   if (
     !user_id ||
     vault_generation(vault) >= read_vault_generation_pin(user_id)
