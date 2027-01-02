@@ -122,6 +122,7 @@ import {
 } from "../memory_key_store";
 import { load_storage_write_key_bytes } from "../storage_write_key";
 import {
+  is_first_storage_step_pending,
   set_storage_key_runner,
   storage_key_waiter_count,
 } from "../storage_key_gate";
@@ -404,6 +405,14 @@ describe("storage key gate", () => {
     } finally {
       timeout_spy.mockRestore();
     }
+  });
+
+  it("marks the first step as pending from unlock until the step ends", LONG_TEST, async () => {
+    prepare_storage_key_gate();
+    expect(is_first_storage_step_pending()).toBe(true);
+
+    await run_vault_step(PASSWORD);
+    expect(is_first_storage_step_pending()).toBe(false);
   });
 
   it("does not hold saves when no unlock registered the step", LONG_TEST, async () => {

@@ -36,7 +36,10 @@ import {
   type IdentityEscrowKey,
   identity_escrow_row_id,
 } from "./identity_escrow";
-import { wait_for_storage_key } from "./storage_key_gate";
+import {
+  request_first_storage_step,
+  wait_for_storage_key,
+} from "./storage_key_gate";
 import {
   get_storage_write_key_bytes,
   is_message_copy_key_ready,
@@ -635,7 +638,7 @@ export async function save_escrow_copy(
     );
   };
 
-  if (!escrow_key || !is_message_copy_key_ready()) {
+  const hold_copy = async (): Promise<SavedCopy> => {
     if (!copies.current()) return NOT_SAVED;
     await hold_escrow_copy(
       dedupe_key,
@@ -648,34 +651,37 @@ export async function save_escrow_copy(
       (caught) =>
         ignore_error("services/crypto/message_escrow:identity_copy", caught),
     );
+    request_first_storage_step();
     void send_waiting_escrow_copies();
 
     return NOT_SAVED;
-  }
+  };
+
+  if (!escrow_key) return hold_copy();
 
   const payload = await encode_copy();
   const verifying_key = await get_verifying_escrow_key();
 
+  if (!verifying_key || !is_message_copy_key_ready()) return hold_copy();
   if (!copies.current()) return NOT_SAVED;
-  const bound_copy = verifying_key
-    ? await post_escrow_entry(
-        verifying_key,
-        bound_escrow_key(dedupe_key),
-        payload,
-        escrow_aad_v3(dedupe_key),
-      )
-    : null;
+  const bound_copy = await post_escrow_entry(
+    verifying_key,
+    bound_escrow_key(dedupe_key),
+    payload,
+    escrow_aad_v3(dedupe_key),
+  );
 
-  if (bound_copy?.stored) await copies.remember(dedupe_key);
+  if (bound_copy.stored) await copies.remember(dedupe_key);
   if (!copies.current()) return NOT_SAVED;
 
   if (
     stored_unbound_policy() === "refuse_unbound" ||
     (await unbound_escrow_writes_retired())
   ) {
-    return bound_copy ?? NOT_SAVED;
+    return bound_copy;
   }
 
+  if (!is_message_copy_key_ready()) return hold_copy();
   if (!copies.current()) return NOT_SAVED;
   const unbound_copy = await post_escrow_entry(
     escrow_key,
@@ -685,8 +691,8 @@ export async function save_escrow_copy(
   );
 
   return {
-    stored: unbound_copy.stored && bound_copy?.stored !== false,
-    durable: unbound_copy.durable && bound_copy?.durable !== false,
+    stored: unbound_copy.stored && bound_copy.stored,
+    durable: unbound_copy.durable && bound_copy.durable,
   };
 }
 

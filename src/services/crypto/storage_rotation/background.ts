@@ -73,6 +73,7 @@ import {
 import {
   is_storage_key_held,
   mark_storage_key_verified,
+  set_first_storage_step_pending,
   set_storage_key_runner,
   wake_storage_key_waiters,
 } from "../storage_key_gate";
@@ -140,7 +141,11 @@ function kick_vault_step(): void {
 
   const passphrase = vault_passphrase();
 
-  if (!passphrase) return;
+  if (!passphrase) {
+    set_first_storage_step_pending(false);
+
+    return;
+  }
 
   void run_vault_step(passphrase);
 }
@@ -213,11 +218,11 @@ export function run_vault_step(
     })
     .then((outcome) => {
       step_in_flight = null;
+      set_first_storage_step_pending(false);
 
       if (outcome.status !== "skipped") {
         mark_storage_key_verified(outcome.vault.data_kek ?? null);
         set_rotation_pending(false);
-        void send_waiting_escrow_copies();
       } else if (STEP_RELEASES_GATE.has(outcome.reason)) {
         mark_storage_key_verified(get_vault_from_memory()?.data_kek ?? null);
         set_rotation_pending(!memory_key_is_random());
@@ -233,6 +238,7 @@ export function run_vault_step(
         unwatch_online();
       }
       wake_storage_key_waiters();
+      void send_waiting_escrow_copies();
 
       return outcome;
     });
@@ -261,12 +267,14 @@ export function stop_storage_key_retries(): void {
   step_attempt = 0;
   pending_attempt = 0;
   rotation_pending = false;
+  set_first_storage_step_pending(false);
 }
 
 export function prepare_storage_key_gate(): void {
   rotation_pending = false;
   pending_attempt = 0;
   set_storage_key_runner(kick_vault_step);
+  set_first_storage_step_pending(true);
 }
 
 function reseal_api_for(user_id: string, account_epoch: number): ResealApi {

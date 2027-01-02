@@ -38,7 +38,10 @@ import {
   STORAGE_KDF_VERSION_STRETCHED,
 } from "./memory_key_store";
 
-import { wait_for_storage_key } from "./storage_key_gate";
+import {
+  is_first_storage_step_pending,
+  wait_for_storage_key,
+} from "./storage_key_gate";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -200,7 +203,10 @@ export function is_verifying_storage_key(
 }
 
 export function is_message_copy_key_ready(): boolean {
-  return is_verifying_storage_key(get_vault_from_memory());
+  return (
+    !is_first_storage_step_pending() &&
+    is_verifying_storage_key(get_vault_from_memory())
+  );
 }
 
 export async function load_verifying_storage_key_bytes(): Promise<Uint8Array | null> {

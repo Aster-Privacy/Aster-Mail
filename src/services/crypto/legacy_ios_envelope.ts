@@ -122,13 +122,6 @@ async function derive_login_hash_raw(
     zero_uint8_array(raw);
 
     return null;
-  } catch (caught) {
-    ignore_error(
-      "services/crypto/legacy_ios_envelope:derive_login_hash_raw",
-      caught,
-    );
-
-    return null;
   } finally {
     zero_uint8_array(salt);
   }
@@ -160,7 +153,16 @@ export async function derive_server_known_raws(
     const raws: Uint8Array[] = [];
 
     for (const salt of salts) {
-      const raw = await derive_login_hash_raw(passphrase, salt);
+      const raw = await derive_login_hash_raw(passphrase, salt).catch(
+        (caught) => {
+          ignore_error(
+            "services/crypto/legacy_ios_envelope:derive_server_known_raws",
+            caught,
+          );
+
+          return null;
+        },
+      );
 
       if (raw) raws.push(raw);
     }

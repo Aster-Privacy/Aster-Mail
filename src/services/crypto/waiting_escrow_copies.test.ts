@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
   hold_fails: false,
   during_hold: null as (() => void) | null,
   removed: [] as string[],
+  during_encode: null as (() => void) | null,
+  during_capabilities: null as (() => void) | null,
 }));
 
 vi.mock("./encrypted_storage", async () => {
@@ -70,12 +72,22 @@ vi.mock("./memory_key_store", () => ({
 }));
 
 vi.mock("@/services/api/account_key", () => ({
-  get_account_key_capabilities: async () => ({ bound_escrow_writes: false }),
+  get_account_key_capabilities: async () => {
+    h.during_capabilities?.();
+    h.during_capabilities = null;
+
+    return { bound_escrow_writes: false };
+  },
 }));
 
 vi.mock("./ratchet_plaintext_cache", () => ({
   RETENTION_MS: 90 * 24 * 60 * 60 * 1000,
-  get_cached_ratchet_sender_key: async () => null,
+  get_cached_ratchet_sender_key: async () => {
+    h.during_encode?.();
+    h.during_encode = null;
+
+    return null;
+  },
   get_cached_ratchet_plaintext: async (
     key: string,
     _binding?: unknown,
@@ -123,6 +135,7 @@ import {
   upload_to_escrow,
 } from "./message_escrow";
 import { server_known_kek_id } from "./server_known_keys";
+import { set_first_storage_step_pending } from "./storage_key_gate";
 import { ESCROW_WAITING_PREFIX } from "./storage_key_names";
 import { send_waiting_escrow_copies } from "./waiting_escrow_copies";
 
@@ -214,6 +227,9 @@ beforeEach(() => {
   h.hold_fails = false;
   h.during_hold = null;
   h.removed = [];
+  h.during_encode = null;
+  h.during_capabilities = null;
+  set_first_storage_step_pending(false);
 });
 
 describe("a saved copy before the storage key is replaced", () => {
@@ -322,6 +338,49 @@ describe("a saved copy under the new key", () => {
     await save("m1");
     expect(h.posted).toEqual(["v3:m1", "m1"]);
   });
+
+  it("waits until the first storage key step after sign-in ends", async () => {
+    replace_key();
+    h.vault.ratchet_identity_key = await identity_jwk();
+    set_first_storage_step_pending(true);
+
+    expect(await save("m1")).toBe(false);
+    expect(h.posted).toEqual(["v4:m1"]);
+    expect(waiting()).toEqual(["m1"]);
+
+    set_first_storage_step_pending(false);
+    await send_waiting_escrow_copies();
+
+    expect(h.posted).toEqual(["v4:m1", "v3:m1", "m1"]);
+    expect(h.removed).toEqual(["v4:m1"]);
+    expect(waiting()).toEqual([]);
+  });
+
+  it.each([
+    ["before the first copy is sent", "during_encode", ["v4:m1", "v4:m1"]],
+    [
+      "between the two copies",
+      "during_capabilities",
+      ["v4:m1", "v3:m1", "v4:m1"],
+    ],
+  ] as const)(
+    "stays waiting when the key turns out to need replacing %s",
+    async (_case, moment, posted) => {
+      replace_key();
+      h.vault.ratchet_identity_key = await identity_jwk();
+      set_first_storage_step_pending(true);
+      await save("m1");
+      set_first_storage_step_pending(false);
+      h[moment] = () => {
+        h.vault.server_known_kek_ids = [server_known_kek_id(RANDOM_KEY)];
+      };
+      await send_waiting_escrow_copies();
+
+      expect(h.posted).toEqual(posted);
+      expect(h.removed).toEqual([]);
+      expect(waiting()).toEqual(["m1"]);
+    },
+  );
 });
 
 describe("a saved copy when the storage key step can't finish", () => {
@@ -334,7 +393,7 @@ describe("a saved copy when the storage key step can't finish", () => {
   it.each([
     ["isn't marked as random", {}],
     [
-      "is listed as known to the server",
+      "is listed for replacement",
       { data_kek_random: true, server_known_kek_ids: known },
     ],
     ["is missing", { data_kek: undefined, data_kek_random: true }],
