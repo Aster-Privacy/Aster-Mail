@@ -102,7 +102,7 @@ function read(name: string): string {
 
 function guarded_stores(source: string, owner: string): number {
   const pattern = new RegExp(
-    String.raw`refuse_rolled_back_vault(?:_with_notice)?\(\s*${owner},\s*vault(?:,[^;]*)?\);\r?\n\s*await store_vault_in_memory\(`,
+    String.raw`refuse_rolled_back_vault(?:_with_notice)?\(\s*${owner},\s*vault(?:,[^;]*)?\);\r?\n\s*(?:(?:const )?key_step = prepare_sign_in_key_step\(user\.id, passphrase\);\s*(?:try \{\s*)?)?await store_vault_in_memory\(`,
     "g",
   );
 
