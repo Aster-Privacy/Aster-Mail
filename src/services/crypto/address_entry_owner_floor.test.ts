@@ -59,6 +59,10 @@ vi.mock("./ratchet_identity_pin", () => ({
   lookup_identity_pin_record: vi.fn(async () => h.pin),
 }));
 
+vi.mock("./saved_pin_lookup", () => ({
+  is_return_review_open: async () => false,
+}));
+
 vi.mock("./ratchet_prekey_bundle", () => ({
   fetch_ratchet_identity: vi.fn(async () => null),
   fetch_prekey_bundle: vi.fn(

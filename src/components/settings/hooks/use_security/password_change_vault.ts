@@ -172,7 +172,7 @@ export async function load_password_change_vault(
     }
 
     if (recovered || new_recovery) {
-      hold_vault_open_floor(user_id, { recovered: true });
+      hold_vault_open_floor(user_id, { recovered: true, vault });
     }
 
     const vault_sha256 = response.data?.vault_sha256?.trim() || null;

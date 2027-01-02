@@ -1454,6 +1454,27 @@ async function clear_account_key_storage(
     }
   }
 
+  if (erase_contact_keys) {
+    try {
+      const { earlier_accounts_to_erase, erase_account_contact_history } =
+        await import("@/services/crypto/account_contact_history");
+      const { delete_account_storage } = await import(
+        "@/services/crypto/storage_key_names"
+      );
+      const { accounts } = await get_accounts_data_async();
+
+      for (const earlier_id of earlier_accounts_to_erase(
+        account_id,
+        accounts.map((account) => account.id),
+      )) {
+        await delete_account_storage(earlier_id, { erase_contact_keys });
+        erase_account_contact_history(earlier_id);
+      }
+    } catch (caught) {
+      ignore_error("services/account_manager:erase_earlier_accounts", caught);
+    }
+  }
+
   try {
     const { delete_account_storage } = await import(
       "@/services/crypto/storage_key_names"

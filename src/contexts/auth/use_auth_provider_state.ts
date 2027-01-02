@@ -1454,7 +1454,7 @@ export function use_auth_provider_state() {
 
       if (owner_id && account_write_refused(owner_id)) return;
 
-      hold_vault_open_floor(owner_id);
+      hold_vault_open_floor(owner_id, { vault });
       refuse_rolled_back_vault(owner_id, vault);
       await store_vault_in_memory(vault, passphrase, owner_id);
       ensure_level2_storage(state.user?.id ?? state.current_account_id);

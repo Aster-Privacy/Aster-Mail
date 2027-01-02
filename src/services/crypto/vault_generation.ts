@@ -23,6 +23,8 @@ import type { EncryptedVault } from "./key_manager_core";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
+import { EARLIER_IDS_PREFIX, read_earlier_ids } from "./earlier_account_ids";
+import { RETURN_ADDRESS_PREFIX } from "./return_address_note";
 import {
   has_kept_contact_keys,
   KEPT_CONTACT_KEYS_PREFIX,
@@ -74,6 +76,8 @@ export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] = [
   ...Object.values(HISTORY_KEY_PREFIXES),
   KEPT_CONTACT_KEYS_PREFIX,
   KEPT_CONTACT_OWNER_PREFIX,
+  EARLIER_IDS_PREFIX,
+  RETURN_ADDRESS_PREFIX,
 ];
 
 export type VaultOwnership = "lineage" | "fresh" | "unproven";
@@ -392,7 +396,7 @@ function is_untracked_same_lineage(
   }
 }
 
-function write_store(entries: Record<string, string | null>): void {
+function write_store(entries: Record<string, string | null>): boolean {
   try {
     for (const [key, value] of Object.entries(entries)) {
       if (value === null) {
@@ -401,8 +405,14 @@ function write_store(entries: Record<string, string | null>): void {
         localStorage.setItem(key, value);
       }
     }
+
+    return Object.entries(entries).every(
+      ([key, value]) => localStorage.getItem(key) === value,
+    );
   } catch (caught) {
     ignore_error("services/crypto/vault_generation:pin", caught);
+
+    return false;
   }
 }
 
@@ -502,10 +512,86 @@ function is_pending_reset(user_id: string, facts: VaultFacts): boolean {
   );
 }
 
+function ids_with_current_identity(identity: string): string[] {
+  const prefix = HISTORY_KEY_PREFIXES.current;
+  const ids: string[] = [];
+
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index) ?? "";
+
+      if (key.startsWith(prefix) && localStorage.getItem(key) === identity) {
+        ids.push(key.slice(prefix.length));
+      }
+    }
+  } catch {
+    return ids;
+  }
+
+  return ids;
+}
+
+export function unlinked_earlier_ids(
+  user_id: string,
+  vault: GenerationVault,
+): string[] {
+  if (!vault.identity_key) return [];
+
+  const linked = read_earlier_ids(user_id);
+
+  return ids_with_current_identity(
+    identity_fingerprint(vault.identity_key),
+  ).filter((id) => id !== user_id && !linked.includes(id));
+}
+
+export function join_vault_history(
+  user_id: string,
+  earlier_id: string,
+  vault: GenerationVault,
+): boolean {
+  if (is_older_than_seen(earlier_id, vault)) return false;
+
+  const retired = [
+    ...new Set([...read_retired(user_id), ...read_retired(earlier_id)]),
+  ];
+  const earlier_generation = read_vault_generation_pin(earlier_id);
+  const own_generation = read_vault_generation_pin(user_id);
+  const generation = Math.max(own_generation, earlier_generation);
+  const marked = with_saved_vault_markers(
+    user_id,
+    with_saved_vault_markers(earlier_id, vault),
+  );
+
+  return write_store({
+    ...(vault_generation(vault) >= own_generation
+      ? { [key_record_key(user_id)]: vault_key_record(user_id, marked) }
+      : {}),
+    [lineage_key(user_id)]: JSON.stringify(
+      union(
+        read_lineage(earlier_id),
+        read_lineage(user_id),
+        vault_fingerprints(vault),
+      ).filter((id) => !retired.includes(id)),
+    ),
+    [retired_key(user_id)]: JSON.stringify(retired),
+    ...(read_generation_ready(earlier_id) ? { [ready_key(user_id)]: "1" } : {}),
+    [pin_key(user_id)]: generation > 0 ? String(generation) : null,
+  });
+}
+
 export function is_rolled_back_vault(
   user_id: string,
   vault: GenerationVault,
 ): boolean {
+  return (
+    is_older_than_seen(user_id, vault) ||
+    unlinked_earlier_ids(user_id, vault).some((id) =>
+      is_older_than_seen(id, vault),
+    )
+  );
+}
+
+function is_older_than_seen(user_id: string, vault: GenerationVault): boolean {
   const facts = facts_of(vault);
 
   if (is_retired_identity(user_id, facts)) return true;

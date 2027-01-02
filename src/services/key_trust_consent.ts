@@ -49,6 +49,7 @@ import {
   replace_owner_key_pin,
   restore_missing_key_check,
 } from "./crypto/ratchet_identity_pin";
+import { is_return_review_open } from "./crypto/saved_pin_lookup";
 import {
   RecipientKeysChangedError,
   describe_recipient_identity_change,
@@ -136,16 +137,22 @@ async function local_pin_change(
 
   const email = key_info.email.toLowerCase();
   const pinned = await lookup_saved_key(email);
-
-  if (pinned === null) return null;
-
   const current = await owner_key_fingerprint(key_info.public_key);
+  const returned =
+    pinned !== "unreadable" && (await is_return_review_open(email, current));
+
+  if (pinned === null && !returned) return null;
+
   const observed = {
     email,
     new_fingerprint: current.toUpperCase(),
     source: key_info.source ?? "",
     observed_at: new Date().toISOString(),
   };
+
+  if (pinned === null) {
+    return { ...observed, prior_fingerprint: "", unconfirmed: true };
+  }
 
   if (pinned === "unreadable") {
     return { ...observed, prior_fingerprint: "", unreadable: true };
@@ -164,7 +171,7 @@ async function local_pin_change(
   }
 
   if (!pinned.conflict && pinned.fingerprint === current) {
-    return (await saved_key_is_late(email))
+    return returned || (await saved_key_is_late(email))
       ? { ...observed, prior_fingerprint: "", unconfirmed: true }
       : null;
   }

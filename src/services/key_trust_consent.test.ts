@@ -41,6 +41,12 @@ const h = vi.hoisted(() => ({
   hosted: new Set<string>(),
   omitted: new Set<string>(),
   unrequested: [] as string[],
+  returned: false,
+}));
+
+vi.mock("@/services/crypto/returned_contact_review", () => ({
+  needs_return_review: async () => h.returned,
+  return_address_of: async () => null,
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -215,6 +221,7 @@ describe("external key trust consent", () => {
     h.hosted.clear();
     h.omitted.clear();
     h.unrequested = [];
+    h.returned = false;
     reset_storage_name_state();
     reset_contact_entry_state();
     vi.mocked(discover_external_keys_batch).mockClear();
@@ -233,6 +240,32 @@ describe("external key trust consent", () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(prompted).toBe(false);
+  });
+
+  it("asks once about a contact of a returned account", async () => {
+    const seen: KeyFingerprintChange[] = [];
+    let answer = false;
+
+    h.returned = true;
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return answer;
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(false);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(false);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]).toMatchObject({
+      email: settled,
+      prior_fingerprint: "",
+      unconfirmed: true,
+    });
+
+    answer = true;
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    expect(seen).toHaveLength(3);
   });
 
   it("never looks up a key for an internal recipient", async () => {

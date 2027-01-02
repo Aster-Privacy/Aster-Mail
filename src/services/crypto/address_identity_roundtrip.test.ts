@@ -225,6 +225,9 @@ import {
 } from "@/services/crypto/ratchet_identity_pin";
 import { compute_hash } from "@/services/crypto/key_manager_core";
 import { base64_to_array } from "@/services/crypto/base64";
+import { write_contact_entry } from "@/services/crypto/contact_entries";
+import { open_pin_contact } from "@/services/crypto/saved_pin_lookup";
+import { OWNER_KEY_PIN_PREFIX } from "@/services/crypto/storage_key_names";
 
 const PRIMARY_EMAIL = "pat@astermail.org";
 const SHOP_EMAIL = "shop@astermail.org";
@@ -871,6 +874,43 @@ describe("per-address key directory entries", () => {
     expect(later?.trust).toBe("replaced");
     expect(later?.owner_public_key).toBeUndefined();
   });
+
+  it.each([
+    ["0", "signed"],
+    ["1", "signed"],
+    ["0", "unsigned"],
+    ["1", "unsigned"],
+  ])(
+    "keeps a saved entry key for review while the contact waits: mode %s, %s entry",
+    async (mode, kind) => {
+      vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", mode);
+
+      try {
+        h.served_owner = genuine_owner;
+        serve_owner_signed_entry(reader_vault, genuine_owner);
+        await send(sender_vault, PRIMARY_EMAIL, HELP_EMAIL, "before", true);
+        expect((await resolve_help())?.trust).toBe("entry");
+        await as_party(sender_store, async () => {
+          const slot = (await open_pin_contact(HELP_EMAIL))!;
+
+          await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+            fingerprint: await owner_key_fingerprint(genuine_owner),
+            pinned_at: Date.now(),
+            noted: true,
+            held_back: true,
+            unreviewed: true,
+            returned: true,
+          });
+        });
+        if (kind === "unsigned") h.entry_signers.clear();
+        clear_address_identity_directory_state();
+
+        expect((await resolve_help())?.trust).toBe("replaced");
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
 
   it("treats a new entry signed by the same owner key as a rotation", async () => {
     h.served_owner = genuine_owner;

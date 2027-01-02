@@ -38,6 +38,7 @@ import {
   type StoredIdentityPin,
   type StoredOwnerKeyPin,
 } from "./ratchet_pin_records";
+import { needs_return_review } from "./returned_contact_review";
 import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
@@ -134,6 +135,21 @@ export async function note_owner_pin_used_in_lock(
   await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, used);
 }
 
+export async function awaits_return_review(
+  slot: ContactSlot,
+  fingerprint: string,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state === "absent") return needs_return_review(slot, fingerprint);
+
+  return (
+    owner.state === "found" &&
+    owner.value.returned === true &&
+    !(await is_user_confirmed_owner_pin(slot))
+  );
+}
+
 export async function is_held_back_owner_pin(
   slot: ContactSlot,
 ): Promise<boolean> {
@@ -141,6 +157,7 @@ export async function is_held_back_owner_pin(
 
   if (owner?.state !== "found" || !owner.value.held_back) return false;
   if (await is_user_confirmed_owner_pin(slot)) return false;
+  if (owner.value.returned) return true;
 
   return !(await is_owner_key_proven(slot, owner.value.fingerprint));
 }

@@ -36,6 +36,11 @@ import {
   wait_for_account_key_load,
 } from "./memory_key_store";
 import { settle_pending_contact_cleanup } from "./pending_contact_cleanup";
+import { note_return_address } from "./return_address_note";
+import {
+  return_address_form,
+  return_address_of,
+} from "./returned_contact_review";
 import {
   contact_key_state,
   delete_account_storage,
@@ -152,6 +157,11 @@ async function settle_ownership(
   }
 }
 
+export function note_signed_in_address(uid: string, email: string): void {
+  if (get_vault_owner_id() !== uid || !vault_owner_proven(uid)) return;
+  note_return_address(uid, return_address_form(email));
+}
+
 async function check_kept_contact_keys(): Promise<void> {
   const uid = get_vault_owner_id();
   const session = vault_session;
@@ -164,6 +174,12 @@ async function check_kept_contact_keys(): Promise<void> {
     if (session !== vault_session) return;
     await settle_ownership(uid, state);
     if (session !== vault_session) return;
+    if (vault_owner_proven(uid)) {
+      const own_address = await return_address_of(uid).catch(() => null);
+
+      if (session !== vault_session) return;
+      if (own_address) note_return_address(uid, own_address);
+    }
     if (state !== "unreadable") {
       set_waiting(false);
     } else if (!is_dismissed) {

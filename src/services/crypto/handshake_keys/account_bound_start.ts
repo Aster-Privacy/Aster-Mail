@@ -65,6 +65,16 @@ export function note_account_bound_start(user_id: string): number {
   );
 }
 
+export function join_account_bound_start(
+  user_id: string,
+  earlier_id: string,
+): void {
+  const earlier = stored_start(earlier_id);
+
+  if (earlier === null) return;
+  keep_start(user_id, Math.min(stored_start(user_id) ?? earlier, earlier));
+}
+
 export function is_account_bound_starting(user_id: string): boolean {
   const elapsed = Date.now() - note_account_bound_start(user_id);
 

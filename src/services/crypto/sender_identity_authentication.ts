@@ -52,6 +52,7 @@ import { is_settled, settled_value } from "./ratchet_pin_records";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import { owner_pin_admits, owner_pin_keeps } from "./owner_pin_gate";
+import { awaits_return_review } from "./owner_pin_order";
 import {
   address_entry_keys,
   clear_address_key_lookups,
@@ -470,7 +471,9 @@ export async function accept_endorsed_sender_rotation(
 
     if (!verification.valid) return false;
 
+    const offered = await compute_hash(base64_to_array(sender_identity_key));
     const accepted = await with_contact_lock(slot, async () => {
+      if (await awaits_return_review(slot, offered)) return null;
       if (
         !(await is_endorsed_by_known_key(
           peer,

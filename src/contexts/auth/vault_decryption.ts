@@ -584,6 +584,7 @@ export async function decrypt_vault_with_lock(
 
     hold_vault_open_floor(owner_user_id, {
       recovered: recovered || new_recovery,
+      vault: opened,
     });
     if (!recovered) refuse_rolled_back_vault(owner_user_id, opened);
 
