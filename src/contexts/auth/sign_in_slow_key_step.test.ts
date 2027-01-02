@@ -74,9 +74,8 @@ vi.mock("./purge_local_data", () => ({ purge_all_local_data: nothing_later }));
 vi.mock("./auth_helpers", () => ({
   AUTH_VERIFY_TIMEOUT_MS: 1000,
   clear_account_scoped_caches: async () => {
-    const { clear_all_ratchet_states } = await import(
-      "@/services/crypto/ratchet_state_store"
-    );
+    const { clear_all_ratchet_states } =
+      await import("@/services/crypto/ratchet_state_store");
 
     await clear_all_ratchet_states();
   },
@@ -347,15 +346,19 @@ const ANSWERS: [string, () => Promise<unknown>][] = [
 ];
 
 describe("sign-in while the storage key step", () => {
-  it("is still trying keeps new saves waiting", { timeout: 60000 }, async () => {
-    h.vault_answer = ANSWERS[0][1];
-    const page = await open_page();
+  it(
+    "is still trying keeps new saves waiting",
+    { timeout: 60000 },
+    async () => {
+      h.vault_answer = ANSWERS[0][1];
+      const page = await open_page();
 
-    await sign_in(page, "login", FIRST);
-    await vi.waitFor(() => expect(h.vault_reads).toBeGreaterThan(0), 20000);
+      await sign_in(page, "login", FIRST);
+      await vi.waitFor(() => expect(h.vault_reads).toBeGreaterThan(0), 20000);
 
-    expect(is_storage_key_held(get_vault_from_memory())).toBe(true);
-  });
+      expect(is_storage_key_held(get_vault_from_memory())).toBe(true);
+    },
+  );
 
   it.each(ANSWERS)(
     "%s still signs in and adds a second account",

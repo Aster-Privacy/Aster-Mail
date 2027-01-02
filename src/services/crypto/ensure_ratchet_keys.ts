@@ -259,7 +259,7 @@ async function report_capability(): Promise<void> {
 
     if (Date.now() - archives_pruned_at >= ARCHIVE_PRUNE_INTERVAL_MS) {
       archives_pruned_at = Date.now();
-      await prune_ratchet_archives().catch(() => undefined);
+      void prune_ratchet_archives().catch(() => undefined);
     }
 
     const result = await report_envelope_capability_if_due(user_id);

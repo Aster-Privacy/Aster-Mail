@@ -18,8 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { start_startup_list_prefetch } from "@/services/startup_list_prefetch";
-import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 import type { AuthState } from "./auth_types";
 
@@ -51,7 +49,12 @@ import {
   type SiblingSessionLogin,
 } from "./sibling_session_handoff";
 import { fetch_handoff_recovery_count } from "./handoff_recovery_count";
+
 import { purge_all_local_data } from "./purge_local_data";
+import { start_startup_list_prefetch } from "@/services/startup_list_prefetch";
+import { forget_imported_attachment_probe } from "@/services/imported_probe_memory";
+
+
 import {
   AUTH_VERIFY_TIMEOUT_MS,
   clear_account_scoped_caches,
@@ -60,7 +63,9 @@ import {
 } from "./auth_helpers";
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import { build_restore_sign_in_path } from "./restore_sign_in_path";
+
 import { link_commitment_fragment } from "@/lib/device_link_commitment";
+
 import { finish_sign_out, watch_unfinished_sign_out } from "./finish_sign_out";
 import { finish_pending_sign_out } from "./pending_sign_out";
 import { restore_from_server_vault } from "./stale_local_vault_restore";
@@ -141,10 +146,12 @@ import {
   clear_shared_mailbox_session,
   is_shared_session_trusted,
 } from "@/services/shared_mailbox_session";
+
 import {
   needs_shared_mailbox_sign_in,
   sign_in_to_shared_mailbox,
 } from "./shared_mailbox_startup";
+
 import {
   get_account_limit,
   link_account_device,
@@ -1549,7 +1556,9 @@ export function use_auth_account_state() {
         }
 
         const already_on_device = await get_all_accounts()
-          .then((existing) => existing.some((account) => account.id === user.id))
+          .then((existing) =>
+            existing.some((account) => account.id === user.id),
+          )
           .catch(() => false);
 
         const result = await storage_add_account(user);
@@ -1572,7 +1581,9 @@ export function use_auth_account_state() {
           const limit_result = await get_account_limit().catch(() => null);
           const device_max = limit_result?.data?.max_accounts;
 
-          await storage_remove_account(user.id, { keep_vault_open_floor: true });
+          await storage_remove_account(user.id, {
+            keep_vault_open_floor: true,
+          });
           clear_vault_from_memory();
           set_is_adding_account(false);
 
@@ -1601,10 +1612,17 @@ export function use_auth_account_state() {
           key_step.start();
           begin_lockdown_check(user.id);
           flush_pending_login_enrollment(user.id).catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
           );
-          check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          check_and_run_recovery_reencryption(vault, passphrase).catch(
+            (caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_account_state:accounts",
+                caught,
+              ),
           );
           ensure_ratchet_keys()
             .catch(() => false)
@@ -1616,11 +1634,17 @@ export function use_auth_account_state() {
               ),
             );
           ensure_pgp_key_published().catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
           );
           ensure_default_labels(vault, t).catch(console.error);
           prime_server_recovery_email(vault).catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
           );
           connection_store
             .sync_from_server()
@@ -1631,10 +1655,16 @@ export function use_auth_account_state() {
               ),
             );
           load_preferred_sender_from_server().catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
           );
           load_display_address_from_server().catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
           );
           sync_client.connect().catch((e) => {
             safe_log_error(e);

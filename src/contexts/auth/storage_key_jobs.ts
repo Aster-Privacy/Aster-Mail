@@ -18,9 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { emit_aliases_changed, emit_contacts_changed } from "@/hooks/mail_events";
+import {
+  emit_aliases_changed,
+  emit_contacts_changed,
+} from "@/hooks/mail_events";
 import { ignore_error } from "@/lib/ignore_error";
-import { auto_rekey_if_needed, reset_rekey_flag } from "@/services/crypto/auto_rekey";
+import {
+  auto_rekey_if_needed,
+  reset_rekey_flag,
+} from "@/services/crypto/auto_rekey";
 import { has_vault_in_memory_for } from "@/services/crypto/memory_key_store";
 import {
   hold_vault_step,
