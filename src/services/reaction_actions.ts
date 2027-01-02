@@ -33,7 +33,7 @@ import {
   reaction_restriction_keys,
   resolve_reaction_recipient,
 } from "./reaction_restrictions";
-import { classify_recipients } from "./recipient_classification";
+import { settle_recipient_routes } from "./key_trust_consent";
 import { is_internal_email } from "./api/keys";
 import { get_cached_preferences } from "./api/preferences";
 import {
@@ -281,7 +281,9 @@ export async function send_reaction(
   const sender_email = alias_identity?.email ?? primary_email;
 
   try {
-    await classify_recipients([recipient], { require_resolved: true });
+    if (!(await settle_recipient_routes([recipient]))) {
+      return { success: false, cancelled: true };
+    }
 
     const recipient_is_internal = is_encrypted_reaction_recipient(recipient);
     const sent_to_hosted =

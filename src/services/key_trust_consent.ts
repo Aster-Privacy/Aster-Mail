@@ -116,6 +116,10 @@ export function set_key_trust_prompt_handler(
   prompt_handler = handler;
 }
 
+export function can_ask_key_trust(): boolean {
+  return prompt_handler !== null;
+}
+
 interface KeyTrustReview {
   changes: KeyFingerprintChange[];
   server_changes: KeyFingerprintChange[];

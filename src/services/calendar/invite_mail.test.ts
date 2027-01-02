@@ -56,14 +56,19 @@ vi.mock("@/services/unconfirmed_recipient_keys", () => ({
 
 vi.mock("@/services/key_trust_consent", () => ({
   confirm_unconfirmed_keys: (...args: unknown[]) => confirm_keys(...args),
+  settle_recipient_routes: async (recipients: string[]) => {
+    await classify(recipients, { require_resolved: true });
+
+    return true;
+  },
+}));
+
+vi.mock("@/services/recipient_classification", () => ({
+  held_recipients: () => [],
 }));
 
 vi.mock("@/services/post_quantum_consent", () => ({
   ensure_post_quantum_consent: (...args: unknown[]) => ensure_consent(...args),
-}));
-
-vi.mock("@/services/recipient_classification", () => ({
-  classify_recipients: (...args: unknown[]) => classify(...args),
 }));
 
 vi.mock("@/services/reply_send_gate", () => ({

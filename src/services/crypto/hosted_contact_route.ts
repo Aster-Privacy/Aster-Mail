@@ -25,6 +25,7 @@ import {
   write_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
+import { is_held_own_address } from "./own_address_held";
 import { read_sender_history } from "./ratchet_identity_pin";
 import {
   is_settled,
@@ -76,7 +77,9 @@ export async function is_external_route_blocked(
   const hosted = await open_hosted(address);
 
   return (
-    (await has_end_to_end_record(hosted)) && !(await has_accepted_route(hosted))
+    ((await has_end_to_end_record(hosted)) ||
+      (await is_held_own_address(address))) &&
+    !(await has_accepted_route(hosted))
   );
 }
 
