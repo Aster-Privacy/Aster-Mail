@@ -73,6 +73,7 @@ import { MobileAttachmentLoadState } from "@/pages/mobile/mobile_attachment_load
 import { use_thread_message_attachment_state } from "@/pages/mobile/use_thread_message_attachments";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { stored_attachment_encryption } from "@/components/email/attachment_list/encryption_state";
+import { use_changed_file_warning } from "@/hooks/use_changed_file_warning";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import { download_decrypted_attachment } from "@/services/crypto/attachment_crypto";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -561,6 +562,8 @@ function MobileThreadMessageContent({
 
   const translation_enabled = preferences.translate_incoming !== "off";
 
+  const { confirm_changed_file, changed_file_dialog } =
+    use_changed_file_warning();
   const [found_unverified_ids, set_found_unverified_ids] = useState<
     ReadonlySet<string>
   >(() => new Set());
@@ -992,9 +995,11 @@ function MobileThreadMessageContent({
                     att.id,
                     message.id,
                     message.envelope_source,
+                    confirm_changed_file,
                   );
 
-                  if (downloaded?.is_unverified && !is_unverified_row(att)) {
+                  if (!downloaded) return;
+                  if (downloaded.is_unverified && !is_unverified_row(att)) {
                     set_found_unverified_ids((ids) => new Set(ids).add(att.id));
                     show_toast(t("common.file_unverified_desc"), "info");
                   }
@@ -1015,6 +1020,7 @@ function MobileThreadMessageContent({
         </div>
       )}
 
+      {changed_file_dialog}
       {reaction_chips}
 
       <div className="flex items-center gap-2 px-4 pb-4">

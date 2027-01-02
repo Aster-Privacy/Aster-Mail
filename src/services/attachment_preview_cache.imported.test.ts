@@ -59,6 +59,10 @@ const {
   prefetch_attachment_previews,
 } = await import("./attachment_preview_cache");
 
+const { clear_sent_file_lists, record_sent_file_list } = await import(
+  "./crypto/sent_file_list"
+);
+
 const preview_of = (id: string): string | undefined =>
   get_cached_preview_url(
     attachment_preview_slot({ id: `att-${id}`, mail_item_id: id, seq_num: 0 }),
@@ -70,6 +74,7 @@ const nonce = (fill: number): string =>
 describe("early previews", () => {
   beforeEach(() => {
     clear_attachment_preview_cache();
+    clear_sent_file_lists();
     open_data.mockClear();
     vi.stubGlobal("URL", {
       createObjectURL: () => "blob:preview",
@@ -90,5 +95,19 @@ describe("early previews", () => {
 
     expect(open_data).not.toHaveBeenCalled();
     expect(preview_of("mail-b")).toBeUndefined();
+  });
+
+  it.each([
+    ["the file that was sent", "", "blob:preview"],
+    ["a file that is not the one sent", "sent_key", undefined],
+  ])("handles %s on a sent message", async (_name, key, preview) => {
+    rows.data_nonce = nonce(1);
+    record_sent_file_list("mail-c", {
+      sent_encryption: { outside: 0, outside_pgp: 0, internal_readable: 0 },
+      attachment_manifest: [{ seq: 0, key }],
+    });
+    await prefetch_attachment_previews("mail-c");
+
+    expect(preview_of("mail-c")).toBe(preview);
   });
 });

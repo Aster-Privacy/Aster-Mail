@@ -65,6 +65,7 @@ import {
 } from "@/components/email/banners/sender_identity_notice";
 import { ExternalLinkButton } from "@/components/common/external_link_button";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
+import { is_sent_file_row } from "@/services/crypto/sent_file_rows";
 import {
   decrypt_attachment_data,
   decrypt_attachment_meta,
@@ -214,6 +215,8 @@ async function read_itip_from_attachments(
       ) {
         continue;
       }
+
+      if (!(await is_sent_file_row(email_id, record, meta))) continue;
 
       const data = await decrypt_attachment_data(
         record.encrypted_data,

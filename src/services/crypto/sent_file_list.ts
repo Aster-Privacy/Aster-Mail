@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { effective_content_type } from "@/lib/image_content_type";
 import { has_sealed_attachment_manifest } from "@/services/crypto/inbound_attachment_keys";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
@@ -187,6 +188,13 @@ export function is_off_sent_file_list(
   );
 }
 
+function read_type(file: { filename?: string; content_type?: string }): string {
+  return effective_content_type(
+    file.content_type || DEFAULT_CONTENT_TYPE,
+    file.filename ?? null,
+  );
+}
+
 export function sent_file_hash_for(
   mail_item_id: string,
   seq: number,
@@ -195,12 +203,7 @@ export function sent_file_hash_for(
   const listed = listed_keys.get(mail_item_id)?.get(seq);
 
   if (!listed?.sha256 || listed.filename !== file.filename) return null;
-  if (
-    (listed.content_type || DEFAULT_CONTENT_TYPE) !==
-    (file.content_type || DEFAULT_CONTENT_TYPE)
-  ) {
-    return null;
-  }
+  if (read_type(listed) !== read_type(file)) return null;
 
   return listed.sha256;
 }

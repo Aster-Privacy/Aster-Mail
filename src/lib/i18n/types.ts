@@ -2634,6 +2634,8 @@ export interface CommonTranslations {
   message_end_to_end_encrypted: string;
   files_end_to_end_encrypted: string;
   files_protected_in_transit: string;
+  changed_file_title: string;
+  changed_file_desc: string;
   file_unverified_desc: string;
   files_outside_encrypted_label: string;
   files_outside_encrypted: string;

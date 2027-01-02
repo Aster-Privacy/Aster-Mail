@@ -1611,6 +1611,9 @@ export const ar = {
     message_end_to_end_encrypted: "هذه الرسالة مشفرة من طرف إلى طرف.",
     files_end_to_end_encrypted: "هذه الملفات مشفرة من طرف إلى طرف.",
     files_protected_in_transit: "هذه الملفات كانت محمية ومشفرة أثناء النقل.",
+    changed_file_title: "هذا الملف غير مطابق",
+    changed_file_desc:
+      "هذا الملف لا يطابق الملف المرسل مع هذه الرسالة، وربما تم استبداله. إذا لم تتعرف عليه، فلا تفتحه.",
     file_unverified_desc:
       "لا يمكن لـ Aster التأكد من أن هذا الملف لم يتغير منذ استيراده.",
     files_outside_encrypted_label: "ليست ضمن الرسالة المشفرة",

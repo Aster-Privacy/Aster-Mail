@@ -37,6 +37,8 @@ import {
   AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
 
+const accept = async () => true;
+
 describe("attachment download errors", () => {
   const file = {
     id: "att-1",
@@ -62,14 +64,14 @@ describe("attachment download errors", () => {
     });
 
     await expect(
-      download_attachment_by_id("att-1", "item-1"),
+      download_attachment_by_id("att-1", "item-1", undefined, accept),
     ).rejects.toBeInstanceOf(AttachmentTemporarilyUnavailableError);
   });
 
   it("reports a busy server as temporary instead of a missing key", async () => {
     get_attachment.mockResolvedValueOnce({ status: 503 });
 
-    const failure = await download_attachment_by_id("att-1", "item-1").catch(
+    const failure = await download_attachment_by_id("att-1", "item-1", undefined, accept).catch(
       (error: unknown) => error,
     );
 
