@@ -35,11 +35,9 @@ import {
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
 import { with_remembered_post_quantum } from "./crypto/post_quantum_floor_status";
-import {
-  flag_recipient_untrusted,
-  type IdentityPinPresence,
-} from "./crypto/ratchet_identity_pin";
+import { type IdentityPinPresence } from "./crypto/ratchet_identity_pin";
 import { clear_ratchet_lookup_misses } from "./crypto/ratchet_prekey_bundle";
+import { record_peer_identity_event } from "./crypto/ratchet_verification_status";
 import { type SenderHistoryRefusal } from "./crypto/sender_history_refusal";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
@@ -425,7 +423,7 @@ export async function check_post_quantum_status(
 
           if (status === "supported") continue;
           if (status !== "untrusted" && lacks_bundle()) {
-            await flag_recipient_untrusted(recipient.trim().toLowerCase());
+            record_peer_identity_event(recipient, "untrusted");
             status = "untrusted";
           }
         }
@@ -774,8 +772,7 @@ export async function encrypt_for_recipients(
         if (
           !result &&
           history_before.get(recipient.toLowerCase()) === "drift" &&
-          identity_before.get(recipient.toLowerCase()) === "absent" &&
-          !pinned_before.get(recipient.toLowerCase())
+          (await known_sender_refusal(recipient)) === "drift"
         ) {
           clear_ratchet_lookup_misses();
           result = await encrypt_once();

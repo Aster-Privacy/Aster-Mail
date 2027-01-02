@@ -18,12 +18,16 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { BundleVerification } from "./ratchet_own_bundle";
+
 import { is_verdict_flagged } from "./crypto_enforcement_policy";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
+  flag_recipient_untrusted,
   is_recipient_bundle_accepted,
   owner_key_fingerprint,
+  read_recipient_pins,
   type RecipientBundleBinding,
   type RecipientPinSnapshot,
 } from "./ratchet_identity_pin";
@@ -86,4 +90,33 @@ export async function saved_keys_fail_signature(
     verdict === "tampered" &&
     !(await is_recipient_bundle_accepted(pin_id, binding))
   );
+}
+
+export async function flag_untrusted_bundle(
+  pin_id: string,
+  binding: RecipientBundleBinding,
+  scoped: boolean,
+  verification: BundleVerification,
+): Promise<void> {
+  const only_signature_fails =
+    verification.verdict === "tampered" &&
+    verification.owner_pin !== "changed" &&
+    !verification.flagged_untrusted;
+
+  if (
+    only_signature_fails &&
+    (await saved_keys_fail_signature(
+      pin_id,
+      await read_recipient_pins(pin_id),
+      {
+        binding,
+        scoped,
+        owner_public_key: verification.owner_public_key,
+      },
+    ))
+  ) {
+    return;
+  }
+
+  await flag_recipient_untrusted(pin_id);
 }

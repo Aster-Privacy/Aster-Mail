@@ -136,10 +136,14 @@ import {
 import {
   set_key_trust_prompt_handler,
   confirm_internal_key_trust,
+  confirm_unconfirmed_keys,
 } from "./key_trust_consent";
 import { check_scheduled_send } from "./scheduled_send_gate";
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
-import { fetch_internal_public_keys } from "./send_queue_recipients";
+import {
+  assert_owner_key_trusted,
+  fetch_internal_public_keys,
+} from "./send_queue_recipients";
 
 import { en } from "@/lib/i18n/translations/en";
 import {
@@ -164,10 +168,17 @@ import {
   get_recipient_identity_status,
 } from "@/services/crypto/recipient_identity_check";
 import {
+  authenticate_sender_identity,
+  clear_sender_identity_authentication_cache,
+  has_received_sender_identity,
+} from "@/services/crypto/sender_identity_authentication";
+import { check_sender_key_trust } from "@/services/crypto/sender_verification";
+import {
   OWNER_KEY_PIN_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
   SENDER_HISTORY_PREFIX,
   reset_storage_name_state,
+  scoped_storage_name,
 } from "@/services/crypto/storage_key_names";
 
 const SENDER = "sender@astermail.org";
@@ -215,8 +226,38 @@ async function store_entry(prefix: string, value: unknown): Promise<void> {
   await with_contact_lock(slot, () => write_contact_entry(prefix, slot, value));
 }
 
-function receive_ratchet_mail(): Promise<void> {
-  return store_entry(SENDER_HISTORY_PREFIX, [keys.identity_public]);
+async function receive_ratchet_mail(): Promise<void> {
+  const served = { bundle: h.bundle, owner: h.owner };
+
+  await publish("signed", true);
+  clear_ratchet_lookup_misses();
+  clear_sender_identity_authentication_cache();
+  expect(
+    await authenticate_sender_identity(
+      CONTACT,
+      keys.identity_public,
+      Date.now(),
+    ),
+  ).toBe("verified");
+  expect(
+    await has_received_sender_identity(CONTACT, keys.identity_public),
+  ).toBe(true);
+  Object.assign(h, served);
+  clear_ratchet_lookup_misses();
+}
+
+async function open_pgp_mail(): Promise<void> {
+  expect(await check_sender_key_trust(CONTACT, [owner.publicKey])).toBe(
+    "trusted",
+  );
+}
+
+function forget_sessions(): void {
+  for (const name of [...h.store.keys()]) {
+    if (!name.includes("_pin_") && !name.includes("history")) {
+      h.store.delete(name);
+    }
+  }
 }
 
 function send_with_grant(): Promise<unknown> {
@@ -277,6 +318,7 @@ beforeEach(() => {
   reset_contact_entry_state();
   clear_ratchet_lookup_misses();
   clear_ratchet_verification_status();
+  clear_sender_identity_authentication_cache();
   set_post_quantum_prompt_handler(async () => true);
   set_key_trust_prompt_handler(async () => true);
 });
@@ -408,15 +450,11 @@ describe("a contact already reached with the account key", () => {
       () => confirm_internal_key_trust([CONTACT], [], SENDER),
     ],
     [
-      "with a key saved from received mail",
-      () =>
-        check_owner_key_pin(
-          CONTACT,
-          owner.publicKey,
-          keys.identity_public,
-          true,
-          "mail",
-        ),
+      "in reply to mail signed with it",
+      async () => {
+        await open_pgp_mail();
+        await send_with_grant();
+      },
     ],
   ];
 
@@ -521,6 +559,46 @@ describe("a contact known only from received mail", () => {
     expect(h.sealed_for).toEqual([]);
   });
 
+  it.each([
+    ["a send", () => send_with_grant()],
+    [
+      "the compose check",
+      async () => {
+        const consent = await ensure_post_quantum_consent([CONTACT], SENDER);
+
+        if (!consent.proceed) throw new Error("held");
+      },
+    ],
+  ])("recovers when the bundle returns after %s", async (_name, attempt) => {
+    set_key_trust_prompt_handler(async () => false);
+    await expect(attempt()).rejects.toThrow();
+
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    clear_ratchet_lookup_misses();
+    await publish("signed", true);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).not.toHaveBeenCalled();
+    expect(h.sealed_for).toEqual([]);
+  });
+
+  it("names a saved account key that can't be read", async () => {
+    await check_owner_key_pin(CONTACT, owner.publicKey);
+    h.broken = OWNER_KEY_PIN_PREFIX;
+
+    await expect(send_with_grant()).rejects.toThrow(
+      en.errors.recipient_key_unreadable,
+    );
+    await expect(
+      fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
+    ).rejects.toThrow(en.errors.recipient_key_unreadable);
+    expect(h.sealed_for).toEqual([]);
+  });
+
   it("isn't flagged when the lookup fails", async () => {
     h.lookup_code = "SERVER_ERROR";
 
@@ -552,6 +630,163 @@ describe("a contact known only from received mail", () => {
   });
 });
 
+describe("a contact whose account key was saved from received mail", () => {
+  const orders: [string, () => Promise<void>][] = [
+    [
+      "before",
+      async () => {
+        await open_pgp_mail();
+        await receive_ratchet_mail();
+      },
+    ],
+    [
+      "after",
+      async () => {
+        await receive_ratchet_mail();
+        await open_pgp_mail();
+      },
+    ],
+  ];
+
+  beforeEach(() => {
+    h.owner = owner.publicKey;
+  });
+
+  it.each(orders)(
+    "waits for the user when it was saved %s encrypted mail",
+    async (_name, receive) => {
+      const prompt = vi.fn(async () => true);
+
+      await receive();
+      await expect(send_with_grant()).rejects.toThrow(
+        en.errors.recipient_key_untrusted,
+      );
+      await expect(
+        fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
+      ).rejects.toThrow(en.errors.recipient_key_untrusted);
+      expect(h.sealed_for).toEqual([]);
+      expect(await get_recipient_identity_status(CONTACT)).toBe("untrusted");
+
+      set_key_trust_prompt_handler(prompt);
+      await expect(compose_and_send()).resolves.toMatchObject({
+        is_encrypted: true,
+      });
+      await expect(compose_and_send()).resolves.toMatchObject({
+        is_encrypted: true,
+      });
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(prompt).toHaveBeenCalledWith([
+        expect.objectContaining({
+          account_only: true,
+          unconfirmed: true,
+          prior_fingerprint: "",
+          new_fingerprint: await owner_key_fingerprint(owner.publicKey),
+        }),
+      ]);
+      expect(h.sealed_for).toEqual([[owner.publicKey], [owner.publicKey]]);
+      expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    },
+  );
+
+  async function expect_question(): Promise<void> {
+    await expect(send_with_grant()).rejects.toThrow(
+      en.errors.recipient_key_untrusted,
+    );
+    expect(h.sealed_for).toEqual([]);
+  }
+
+  async function earlier_copy_without_origin(): Promise<void> {
+    const slot = (await open_pin_contact(CONTACT))!;
+
+    h.store.set(
+      await scoped_storage_name(OWNER_KEY_PIN_PREFIX, slot.uid, CONTACT),
+      {
+        fingerprint: await owner_key_fingerprint(owner.publicKey),
+        pinned_at: Date.now(),
+        saved_late: false,
+      },
+    );
+  }
+
+  it("still waits when another copy of the record has no origin", async () => {
+    await receive_ratchet_mail();
+    await open_pgp_mail();
+    await earlier_copy_without_origin();
+    await expect_question();
+    await open_pgp_mail();
+    await expect_question();
+  });
+
+  it("sees nothing new when saved before the origin was kept", async () => {
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    await earlier_copy_without_origin();
+    await open_pgp_mail();
+    await receive_ratchet_mail();
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).not.toHaveBeenCalled();
+    expect(h.sealed_for).toEqual([[owner.publicKey]]);
+  });
+
+  it("still waits after a key check that skipped the saved history", async () => {
+    await receive_ratchet_mail();
+    await open_pgp_mail();
+    await assert_owner_key_trusted(CONTACT, owner.publicKey);
+    await expect_question();
+  });
+
+  it("refuses a different account key as a changed key", async () => {
+    await receive_ratchet_mail();
+    await open_pgp_mail();
+
+    const other = await openpgp.generateKey({
+      type: "ecc",
+      curve: "curve25519Legacy",
+      userIDs: [{ email: CONTACT }],
+      passphrase: PASSPHRASE,
+      format: "armored",
+    });
+
+    expect(await check_sender_key_trust(CONTACT, [other.publicKey])).toBe(
+      "changed",
+    );
+    h.owner = other.publicKey;
+    await expect_question();
+
+    const change = await describe_recipient_identity_change(CONTACT);
+
+    expect(change.prior_fingerprint).toBe(
+      await owner_key_fingerprint(owner.publicKey),
+    );
+  });
+
+  it("sees nothing new without encrypted mail", async () => {
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    await open_pgp_mail();
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).not.toHaveBeenCalled();
+    expect(h.sealed_for).toEqual([[owner.publicKey]]);
+  });
+
+  it("is settled by a send to its published bundle", async () => {
+    await receive_ratchet_mail();
+    await open_pgp_mail();
+    await publish("signed", true);
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(h.sealed_for).toEqual([]);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+  });
+});
+
 describe("saved keys published with a signature that fails", () => {
   beforeEach(async () => {
     await publish("signed", true);
@@ -573,6 +808,42 @@ describe("saved keys published with a signature that fails", () => {
     );
     expect(prompt).not.toHaveBeenCalled();
     expect(await get_recipient_identity_status(CONTACT)).toBe("unverifiable");
+    expect(h.sealed_for).toEqual([]);
+  });
+
+  it("aren't offered in the key confirmation", async () => {
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    expect(await confirm_unconfirmed_keys([CONTACT])).toBe("declined");
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a send", () => send_with_grant()],
+    [
+      "the compose check",
+      async () => {
+        const consent = await ensure_post_quantum_consent([CONTACT], SENDER);
+
+        if (!consent.proceed) throw new Error("held");
+      },
+    ],
+  ])("work again after %s was held", async (_name, attempt) => {
+    forget_sessions();
+    await expect(attempt()).rejects.toThrow();
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unverifiable");
+
+    await publish("signed", true);
+
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).not.toHaveBeenCalled();
     expect(h.sealed_for).toEqual([]);
   });
 

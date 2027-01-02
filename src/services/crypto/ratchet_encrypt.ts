@@ -33,6 +33,7 @@ import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { is_bundle_untrusted, settle_own_bundle } from "./ratchet_own_bundle";
 import { send_would_refuse_pin } from "./ratchet_send_pin_check";
+import { flag_untrusted_bundle } from "./published_bundle_signature";
 import { is_signed_ratchet_keys_required } from "./crypto_enforcement_policy";
 import { record_bundle_verification } from "./ratchet_verification_status";
 import {
@@ -682,7 +683,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
       const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
 
       if (is_bundle_untrusted(bundle_verification)) {
-        await flag_recipient_untrusted(bundle_peer);
+        await flag_untrusted_bundle(
+          bundle_peer,
+          bundle,
+          resolved_bundle.scoped,
+          bundle_verification,
+        );
         throw new RecipientKeyUntrustedError(recipient_email);
       }
 
@@ -1092,7 +1098,9 @@ export async function recipient_post_quantum_status(
   );
 
   if (is_bundle_untrusted(verification)) {
-    if (flag_untrusted) await flag_recipient_untrusted(peer);
+    if (flag_untrusted) {
+      await flag_untrusted_bundle(peer, bundle, resolved.scoped, verification);
+    }
 
     return "untrusted";
   }

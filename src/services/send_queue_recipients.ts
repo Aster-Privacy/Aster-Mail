@@ -39,10 +39,15 @@ import {
 } from "./crypto/ratchet_identity_pin";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
 import {
+  is_account_key_only_from_mail,
+  note_account_key_used,
   unpinned_sender_refusal,
   type SenderHistoryRefusal,
 } from "./crypto/sender_history_refusal";
-import { get_peer_identity_event } from "./crypto/ratchet_verification_status";
+import {
+  get_peer_identity_event,
+  record_peer_identity_event,
+} from "./crypto/ratchet_verification_status";
 
 import {
   is_ghost_email,
@@ -117,18 +122,39 @@ async function refuse_known_sender(
     throw create_error("encryption_failed", errors.recipient_key_unreadable);
   }
 
-  await flag_recipient_untrusted(recipient.trim().toLowerCase());
+  record_peer_identity_event(recipient, "untrusted");
 
   throw create_error("encryption_failed", errors.recipient_key_untrusted);
+}
+
+async function account_key_refusal(
+  recipient: string,
+  owner_pinned: boolean,
+  history: SenderHistoryRefusal,
+): Promise<SenderHistoryRefusal> {
+  if (history === null) return null;
+
+  const pin_id = recipient.trim().toLowerCase();
+
+  if (owner_pinned) {
+    return (await is_account_key_only_from_mail(pin_id)) ? history : null;
+  }
+
+  return (await lookup_owner_key_pin(pin_id)) === "unreadable"
+    ? "unreadable"
+    : history;
 }
 
 export async function known_sender_refusal(
   recipient: string,
 ): Promise<SenderHistoryRefusal> {
-  if (await owner_key_pinned_before_send(recipient)) return null;
   if ((await identity_pin_before_send(recipient)) !== "absent") return null;
 
-  return sender_history_before_send(recipient);
+  return account_key_refusal(
+    recipient,
+    await owner_key_pinned_before_send(recipient),
+    await sender_history_before_send(recipient),
+  );
 }
 
 export async function assert_pgp_fallback_allowed(
@@ -139,20 +165,22 @@ export async function assert_pgp_fallback_allowed(
 ): Promise<void> {
   const owner_pinned =
     owner_pinned_before_send ?? (await owner_key_pinned_before_send(recipient));
-
-  if (owner_pinned) return;
-
   const presence =
     identity_before_send ?? (await identity_pin_before_send(recipient));
 
   if (presence === "absent") {
-    return refuse_known_sender(
-      recipient,
+    const history =
       history_before_send === undefined
         ? await sender_history_before_send(recipient)
-        : history_before_send,
+        : history_before_send;
+
+    return refuse_known_sender(
+      recipient,
+      await account_key_refusal(recipient, owner_pinned, history),
     );
   }
+
+  if (owner_pinned) return;
 
   const errors = get_active_translations().errors;
   const message =
@@ -201,6 +229,8 @@ export async function assert_owner_key_trusted(
   const owner_changed = status === "changed";
 
   if (!owner_changed && !(await is_recipient_flagged_untrusted(pin_id))) {
+    if (status === "ok") await note_account_key_used(pin_id);
+
     return;
   }
 

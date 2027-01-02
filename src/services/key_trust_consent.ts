@@ -661,7 +661,9 @@ export async function confirm_unconfirmed_keys(
 
       const changes = await Promise.all(pending.map(unconfirmed_key_change));
 
-      if (changes.some((change) => change.retired)) return "declined";
+      if (changes.some((change) => change.retired || change.unverifiable)) {
+        return "declined";
+      }
       if (!(await prompt_handler(changes))) return "declined";
 
       pending = await accept_shown_keys(changes);

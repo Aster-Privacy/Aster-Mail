@@ -37,6 +37,7 @@ import {
 } from "./ratchet_identity_pin";
 import { known_account_signature } from "./known_account_signature";
 import { KeyPinUnavailableError } from "./ratchet_types";
+import { get_peer_identity_event } from "./ratchet_verification_status";
 import { lookup_parts, owner_unconfirmed } from "./recipient_lookup_parts";
 import {
   published_identity,
@@ -82,8 +83,14 @@ async function snapshot_recipient_identity(
     const pinned_kem = pins.identity_fingerprint;
     const pinned_owner = pins.owner_fingerprint;
     const pins_unsettled = pins.health !== "settled";
+    const held_for_review =
+      pins.awaits_account_review === true &&
+      get_peer_identity_event(pin_id)?.event === "untrusted";
     const known =
-      pins_unsettled || pinned_kem !== null || pinned_owner !== null;
+      held_for_review ||
+      pins_unsettled ||
+      pinned_kem !== null ||
+      pinned_owner !== null;
     const resolved = known
       ? await resolve_recipient_identity(username, pin_id)
       : null;
@@ -145,6 +152,7 @@ async function snapshot_recipient_identity(
       owner_changed ||
       owner_unconfirmed(owner, pinned_owner, kem_changed || !!pins.change) ||
       pins.flagged ||
+      (held_for_review && !identity) ||
       directory_rejected ||
       (!resolved?.scoped &&
         (await is_published_bundle_unverified(
@@ -299,7 +307,7 @@ export async function describe_recipient_identity_change(
       ...(undated ? { undated: true } : {}),
       ...(keys.unsigned ? { unsigned: true } : {}),
       ...(unverifiable ? { unverifiable: true } : {}),
-      ...(pins.known_from_mail && !pins.owner_fingerprint && !keys.binding
+      ...(pins.awaits_account_review && !keys.binding
         ? { account_only: true }
         : {}),
     };

@@ -92,6 +92,7 @@ import {
   is_user_confirmed_owner_pin,
   known_owner_pin_status,
   is_late_owner_pin,
+  is_owner_pin_only_from_mail,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
 } from "./owner_pin_order";
@@ -138,6 +139,7 @@ export interface RecipientPinSnapshot {
   owner_unreadable?: boolean;
   compared?: boolean;
   known_from_mail?: boolean;
+  awaits_account_review?: boolean;
 }
 
 interface StoredUntrustedFlag {
@@ -853,6 +855,7 @@ async function pin_owner_key_in_lock(
       ...hosted_field(slot),
       saved_late:
         follows_identity && !(identity_key && origin === "first_contact"),
+      ...(origin === "mail" ? { from_mail: true as const } : {}),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);
@@ -1110,7 +1113,13 @@ export async function read_recipient_pins(
     const change = await load_identity_change(slot);
     const history = await read_sender_history(slot);
     const owner_pin = settled_value(owner);
+    const known_from_mail =
+      identity.state === "absent" &&
+      (await unpinned_history_refusal(history, "", false, [])) === "drift";
+    const owner_from_mail =
+      known_from_mail && (await is_owner_pin_only_from_mail(slot));
     const owner_unreviewed =
+      owner_from_mail ||
       !is_reviewed_pin(owner) ||
       (owner_pin !== null && (await is_late_owner_pin(slot, owner_pin)));
 
@@ -1131,9 +1140,9 @@ export async function read_recipient_pins(
       owner_retired: owner_pin?.retired,
       owner_unreadable: !is_settled(owner),
       compared: (await read_verification(slot)) !== null,
-      known_from_mail:
-        identity.state === "absent" &&
-        (await unpinned_history_refusal(history, "", false, [])) === "drift",
+      known_from_mail,
+      awaits_account_review:
+        known_from_mail && (owner.state === "absent" || owner_from_mail),
     };
   } catch {
     return { ...unreadable, compared: await has_compared_number(pin_id) };

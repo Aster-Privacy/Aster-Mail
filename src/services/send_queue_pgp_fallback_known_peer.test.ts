@@ -90,6 +90,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 }));
 
 vi.mock("@/services/crypto/sender_history_refusal", () => ({
+  is_account_key_only_from_mail: vi.fn(async () => false),
+  note_account_key_used: vi.fn(async () => undefined),
   unpinned_sender_refusal: vi.fn(async () => null),
 }));
 

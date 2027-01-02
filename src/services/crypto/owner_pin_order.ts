@@ -90,6 +90,34 @@ export async function is_user_confirmed_owner_pin(
   );
 }
 
+export async function is_owner_pin_only_from_mail(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || !owner.value.from_mail) return false;
+
+  return !(await is_user_confirmed_owner_pin(slot));
+}
+
+export async function note_owner_pin_used_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+): Promise<void> {
+  if (!is_settled(history) || settled_value(history)?.length) return;
+  if (!(await is_identity_pin_absent(slot))) return;
+
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+  if (!owner.value.from_mail) return;
+
+  const used = { ...owner.value };
+
+  delete used.from_mail;
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, used);
+}
+
 export async function is_held_back_owner_pin(
   slot: ContactSlot,
 ): Promise<boolean> {
