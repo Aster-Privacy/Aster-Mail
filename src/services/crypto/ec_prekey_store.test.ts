@@ -307,6 +307,39 @@ describe("one-time prekey secret store", () => {
     expect(await load_ec_one_time_secret(KEY_ID)).toBeNull();
   });
 
+  it.each([
+    ["is unreachable", { error: "offline", code: "NETWORK_ERROR" }],
+    ["is busy", { error: "slow down", code: "RATE_LIMITED", status: 429 }],
+  ])("asks again after the server %s", async (_name, failure) => {
+    const scalar = await fresh_scalar();
+    const encrypted = await encrypt_ec_one_time_secret(scalar, KEY_ID);
+
+    h.api_get.mockResolvedValueOnce(failure).mockResolvedValue({
+      data: { key_id: KEY_ID, ...encrypted! },
+    });
+
+    expect(await load_ec_one_time_secret(KEY_ID)).toBeNull();
+    expect((await load_ec_one_time_secret(KEY_ID))?.d).toBe(scalar);
+  });
+
+  it("asks again after the vault was closed during the request", async () => {
+    const scalar = await fresh_scalar();
+    const encrypted = await encrypt_ec_one_time_secret(scalar, KEY_ID);
+
+    h.api_get.mockResolvedValue({
+      data: { key_id: KEY_ID, ...encrypted! },
+    });
+    h.api_get.mockImplementationOnce(async () => {
+      h.vault_in_memory = false;
+
+      return { data: { key_id: KEY_ID, ...encrypted! } };
+    });
+    expect(await load_ec_one_time_secret(KEY_ID)).toBeNull();
+
+    h.vault_in_memory = true;
+    expect((await load_ec_one_time_secret(KEY_ID))?.d).toBe(scalar);
+  });
+
   it("returns null when the server copy does not decrypt", async () => {
     const encrypted = await encrypt_ec_one_time_secret(await fresh_scalar(), KEY_ID);
 

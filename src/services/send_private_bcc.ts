@@ -28,6 +28,7 @@ import {
 import { capture_session_owner } from "./crypto/ratchet_session_owner";
 import { canonical_address_form } from "./crypto/address_identity_entry";
 import { held_own_forms } from "./crypto/own_address_held";
+import { is_saved_as_other_contact } from "./crypto/own_address_contact";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import {
   learned_own_forms_for,
@@ -210,9 +211,15 @@ export async function learn_own_addresses(
     }
   }
 
-  const accepted = candidates
-    .map((address) => canonical_address_form(address))
-    .filter((form) => known.has(form) || verified.has(form));
+  const accepted: string[] = [];
+
+  for (const address of candidates) {
+    const form = canonical_address_form(address);
+
+    if (known.has(form)) accepted.push(form);
+    else if (verified.has(form) && !(await is_saved_as_other_contact(address)))
+      accepted.push(form);
+  }
 
   return store_learned_own_forms(account_id, accepted);
 }

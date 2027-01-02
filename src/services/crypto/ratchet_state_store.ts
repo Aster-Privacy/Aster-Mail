@@ -248,11 +248,11 @@ async function settle_stored_archive(
   replaced: SerializedState | null,
   saved_promotions: string[],
 ): Promise<void> {
-  const {
-    name,
-    entries: stored,
-    followed,
-  } = await open_archive_slot(storage_key, uid, active.conversation_id);
+  const { name, entries: stored } = await open_archive_slot(
+    storage_key,
+    uid,
+    active.conversation_id,
+  );
 
   if (
     !stored?.length ||
@@ -261,28 +261,14 @@ async function settle_stored_archive(
     return;
   }
 
-  let kept = stored;
-
   await scoped_update<ArchivedRatchetState[]>(
     RATCHET_STATE_PREFIX,
     uid,
     name,
-    (current) => {
-      kept = settle_archive(
-        current ?? [],
-        active,
-        replaced,
-        saved_promotions,
-      ).kept;
-
-      return kept;
-    },
+    (current) =>
+      settle_archive(current ?? [], active, replaced, saved_promotions).kept,
     storage_key,
   );
-
-  if (kept.length === 0 && !followed) {
-    await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
-  }
 }
 
 function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
@@ -326,11 +312,11 @@ async function prune_archive(
   uid: string | null,
   conversation_id: string,
 ): Promise<ArchivedRatchetState[]> {
-  const {
-    name,
-    entries: archived,
-    followed,
-  } = await open_archive_slot(storage_key, uid, conversation_id);
+  const { name, entries: archived } = await open_archive_slot(
+    storage_key,
+    uid,
+    conversation_id,
+  );
 
   if (!archived || archived.length === 0) return [];
 
@@ -352,10 +338,6 @@ async function prune_archive(
     },
     storage_key,
   );
-
-  if (kept.length === 0 && !followed) {
-    await scoped_delete(RATCHET_STATE_PREFIX, uid, name);
-  }
 
   return kept;
 }
