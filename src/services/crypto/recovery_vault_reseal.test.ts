@@ -267,7 +267,12 @@ describe("reseal_recovery_vault", () => {
       const identity = await make_key("identity", "Pass\u00e9-Earlier-1");
 
       const result = await reseal_recovery_vault(
-        { identity_key: identity.locked, recovery_codes: ["CODE-1"] },
+        {
+          identity_key: identity.locked,
+          signed_prekey: "",
+          signed_prekey_private: "",
+          recovery_codes: ["CODE-1"],
+        },
         new Map(),
         NEW_PASSPHRASE,
         "Passe\u0301-Earlier-1",
