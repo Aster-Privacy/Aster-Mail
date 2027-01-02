@@ -263,7 +263,7 @@ function forward() {
   );
 }
 
-function invite() {
+function invite(guests = [GUEST]) {
   const event = {
     id: "evt-1",
     calendar_id: "cal-1",
@@ -300,7 +300,7 @@ function invite() {
 
   return send_invitations({
     event,
-    guests: [GUEST],
+    guests,
     method: "REQUEST",
     organizer: HOST,
     sequence: 0,
@@ -420,6 +420,19 @@ describe("an own catch-all address that is delivered outside", () => {
     expect(await schedule()).toMatchObject({ proceed: true });
     expect(await react()).toMatchObject({ success: true });
     expect(prompts).toHaveLength(1);
+  });
+
+  it("is asked about once and doesn't stop the other guests", async () => {
+    const friend = { ...GUEST, email: "dana@customer.example" };
+
+    answer_prompts(false);
+
+    expect(await invite([GUEST, friend])).toEqual({ sent: 1, failed: 1 });
+    expect(prompts).toHaveLength(1);
+    expect(h.queue_email).toHaveBeenCalledTimes(1);
+    expect(h.queue_email.mock.calls[0][0]).toMatchObject({
+      to: [friend.email],
+    });
   });
 
   it("gets nothing when the answer is no", async () => {

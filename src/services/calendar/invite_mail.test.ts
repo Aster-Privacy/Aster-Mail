@@ -63,6 +63,10 @@ vi.mock("@/services/key_trust_consent", () => ({
   },
 }));
 
+vi.mock("@/services/recipient_classification", () => ({
+  held_recipients: () => [],
+}));
+
 vi.mock("@/services/post_quantum_consent", () => ({
   ensure_post_quantum_consent: (...args: unknown[]) => ensure_consent(...args),
 }));
