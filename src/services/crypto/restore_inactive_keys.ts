@@ -592,25 +592,23 @@ function holds_ratchet_sets(
   stored: EncryptedVault,
   needed: RatchetKeySet[],
 ): boolean {
-  const held = new Map(
-    dedupe_ratchet_keys(
-      stored.ratchet_previous_keys,
-      retain_previous_ratchet_keys(stored),
-    ).map((set) => [ratchet_key_set_id(set), set]),
-  );
+  const held = dedupe_ratchet_keys(
+    stored.ratchet_previous_keys,
+    retain_previous_ratchet_keys(stored),
+  ).map((set) => ({ id: ratchet_key_set_id(set), set }));
 
   return needed.every((set) => {
     const id = ratchet_key_set_id(set);
 
-    if (id === null) return true;
-
-    const match = held.get(id);
-
     return (
-      !!match &&
-      Object.entries(set).every(
-        ([field, value]) =>
-          !value || match[field as keyof RatchetKeySet] === value,
+      id === null ||
+      held.some(
+        (match) =>
+          match.id === id &&
+          Object.entries(set).every(
+            ([field, value]) =>
+              !value || match.set[field as keyof RatchetKeySet] === value,
+          ),
       )
     );
   });

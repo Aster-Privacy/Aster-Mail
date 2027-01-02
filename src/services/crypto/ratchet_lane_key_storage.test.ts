@@ -28,6 +28,7 @@ import {
   derive_address_key_set,
 } from "./address_identity_entry";
 import { array_to_base64, base64_to_array } from "./base64";
+import { report_envelope_capability_if_due } from "./envelope_capability";
 import { retain_previous_ratchet_keys } from "./key_manager_core";
 import { derive_lane_storage_seal_key } from "./lane_storage_secret";
 import { retain_replaced_ratchet_keys } from "./ratchet_key_continuity";
@@ -36,7 +37,6 @@ import {
   open_lane_key_private,
 } from "./ratchet_lane_key";
 import {
-  RECOVERY_LANE_CAPABILITY_VERSION,
   ensure_lane_key_current,
   own_lane_key_secret,
 } from "./ratchet_lane_key_store";
@@ -68,6 +68,7 @@ const state = vi.hoisted(() => ({
   served: null as EncryptedVault | null,
   rows: [] as { record: string; sealed_private: string }[],
   puts: [] as unknown[],
+  posts: [] as Record<string, unknown>[],
   refreshes: 0,
   refresh_fails: false,
   derivations: 0,
@@ -77,6 +78,11 @@ const state = vi.hoisted(() => ({
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async () => ({ data: { keys: state.rows } }),
+    post: async (_path: string, body: Record<string, unknown>) => {
+      state.posts.push(body);
+
+      return { data: { success: true } };
+    },
     put: async (_path: string, body: unknown) => {
       state.puts.push(body);
 
@@ -547,7 +553,48 @@ describe("own rows sealed with the account post-quantum secret", () => {
     }
   });
 
-  it("reports the version that includes this reader", () => {
-    expect(RECOVERY_LANE_CAPABILITY_VERSION).toBe(3);
+  it("reports the newer format only when it can open every stored row", async () => {
+    const report = async (vault: EncryptedVault, rows = true) => {
+      serve(account_case, vault);
+      if (!rows) state.rows = [];
+      state.cleared.forEach((wipe) => wipe());
+      state.posts = [];
+      localStorage.clear();
+      await report_envelope_capability_if_due("user-1", true);
+
+      return state.posts.map((post) => post.recovery_lane_version);
+    };
+    const vault = vault_of(account_case);
+    const damaged = base64_to_array(
+      derive_pq_identity_from_seed(vault.ratchet_pq_identity_seed!)!
+        .pq_identity_secret,
+    );
+
+    damaged[7] ^= 1;
+
+    expect(await report(vault)).toEqual([3]);
+    expect(
+      await report({
+        ...vault,
+        ratchet_pq_identity_seed: array_to_base64(
+          crypto.getRandomValues(new Uint8Array(64)),
+        ),
+      }),
+    ).toEqual([2]);
+
+    expect(await report(vault, false)).toEqual([3]);
+    expect(
+      await report(
+        {
+          ...vault,
+          ratchet_pq_identity_key: array_to_base64(damaged),
+          ratchet_pq_identity_seed: undefined,
+        },
+        false,
+      ),
+    ).toEqual([2]);
+    expect(
+      await report({ ...vault, ratchet_pq_identity_seed: undefined }, false),
+    ).toEqual([2]);
   });
 });

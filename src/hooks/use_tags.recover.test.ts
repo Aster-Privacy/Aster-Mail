@@ -42,6 +42,13 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_keys_ready: () => () => {},
 }));
 
+vi.mock("@/services/crypto/crypto_key_cache", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/crypto_key_cache")
+  >()),
+  get_secret_cache_id: async () => "key-id",
+}));
+
 vi.mock("@/contexts/auth_context", () => {
   const auth = { user: { id: "user-1" } };
 
@@ -120,9 +127,11 @@ describe("use_tags recovery", () => {
     expect(mocks.list_tags.mock.calls.length).toBeGreaterThan(calls);
 
     mocks.list_tags.mockResolvedValue(EMPTY);
-    await advance(65_000);
-
-    expect(first.state.error).toBeNull();
+    await advance(60_000);
+    await vi.waitFor(async () => {
+      await advance(0);
+      expect(first.state.error).toBeNull();
+    });
 
     const settled = mocks.list_tags.mock.calls.length;
 

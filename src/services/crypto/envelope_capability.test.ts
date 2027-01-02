@@ -70,6 +70,7 @@ function make_deps(overrides: Partial<EnvelopeCapabilityDeps> = {}) {
       } satisfies EnvelopeCapabilityResult;
     },
     platform: () => "web",
+    recovery_lane_version: async () => 3,
     identity_fingerprint: async () => fingerprint,
     pq_identity_fingerprint: async () => pq_fingerprint,
     ...overrides,
@@ -465,7 +466,7 @@ describe("held identity report", () => {
     const sent: unknown[] = [];
     const base = make_deps();
     const post: EnvelopeCapabilityDeps["post"] = async (...args) => {
-      sent.push(args[10]);
+      sent.push(args[11]);
 
       return base.deps.post(...args);
     };
