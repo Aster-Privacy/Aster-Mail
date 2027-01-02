@@ -39,6 +39,10 @@ import { api_client } from "@/services/api/client";
 import { get_user_salt } from "@/services/api/auth";
 import { peek_totp_required } from "@/services/api/step_up_cache";
 import { classify_totp_error, get_totp_status } from "@/services/api/totp";
+import {
+  SECURITY_KEY_REQUIRED_CODE,
+  with_security_key,
+} from "@/services/api/webauthn";
 import { hash_email, base64_to_array } from "@/services/crypto/key_manager";
 import {
   derive_current_account_proof,
@@ -137,15 +141,18 @@ export function DeleteAccountModal({
         [user_hash_pin_key(user_hash)],
       );
 
-      const response = await api_client.delete<{
-        success: boolean;
-        message?: string;
-      }>("/core/v1/auth/me", {
-        data: {
-          password_hash,
-          totp_code: two_factor_enabled ? totp_code : undefined,
-        },
-      });
+      const response = await with_security_key((hardware_key_assertion) =>
+        api_client.delete<{
+          success: boolean;
+          message?: string;
+        }>("/core/v1/auth/me", {
+          data: {
+            password_hash,
+            totp_code: two_factor_enabled ? totp_code : undefined,
+            hardware_key_assertion,
+          },
+        }),
+      );
 
       if (response.data?.success || response.data?.message) {
         unpin_accounts([
@@ -154,6 +161,8 @@ export function DeleteAccountModal({
         ]);
         await logout();
         on_deleted();
+      } else if (response.server_code === SECURITY_KEY_REQUIRED_CODE) {
+        set_error(response.error || t("common.failed_to_delete_account"));
       } else if (response.server_code === "INVALID_CREDENTIALS") {
         set_error(t("settings.incorrect_password_error"));
       } else if (classify_totp_error(response) === "locked") {

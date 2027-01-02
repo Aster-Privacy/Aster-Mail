@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { StepUpHardwareKeyAssertion } from "./webauthn";
+
 import { api_client, ApiResponse } from "./client";
 
 export interface LockdownStatusResponse {
@@ -44,6 +46,7 @@ export async function enable_lockdown(): Promise<
 export interface DisableLockdownRequest {
   password_hash: string;
   totp_code?: string;
+  hardware_key_assertion?: StepUpHardwareKeyAssertion;
 }
 
 export async function disable_lockdown(
