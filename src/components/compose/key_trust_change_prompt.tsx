@@ -202,15 +202,29 @@ export function KeyTrustChangePrompt(): React.ReactElement {
   const unread = pending.filter(
     (change) => change.unreadable && !change.missing && !change.own,
   );
-  const unconfirmed = pending.filter((change) => change.unconfirmed);
+  const unconfirmed = pending.filter(
+    (change) =>
+      change.unconfirmed && !change.first_files && !change.earlier_contact,
+  );
+  const first_files = pending.filter((change) => change.first_files);
+  const earlier_contacts = pending.filter((change) => change.earlier_contact);
   const only_missing = missing.length > 0 && missing.length === pending.length;
+  const only_first_files =
+    first_files.length > 0 && first_files.length === pending.length;
+  const only_file_checks =
+    pending.length > 0 &&
+    first_files.length + earlier_contacts.length === pending.length;
   const only_unconfirmed =
-    unconfirmed.length > 0 && unconfirmed.length === pending.length;
+    pending.length > 0 &&
+    unconfirmed.length + first_files.length + earlier_contacts.length ===
+      pending.length;
   const unencrypted = missing.length > 0 || now_external.length > 0;
   let title = t("common.key_trust_change_title");
 
   if (only_missing) title = t("common.key_trust_missing_title");
   if (only_unconfirmed) title = t("common.key_trust_unconfirmed_title");
+  if (only_file_checks) title = t("common.key_trust_earlier_contact_title");
+  if (only_first_files) title = t("common.key_trust_first_files_title");
   if (now_external.length > 0) title = t("common.key_trust_external_title");
 
   const summary = [
@@ -227,6 +241,16 @@ export function KeyTrustChangePrompt(): React.ReactElement {
     unconfirmed.length > 0
       ? t("common.key_trust_unconfirmed_message", {
           recipients: unconfirmed.map((change) => change.email).join(", "),
+        })
+      : "",
+    first_files.length > 0
+      ? t("common.key_trust_first_files_message", {
+          recipients: first_files.map((change) => change.email).join(", "),
+        })
+      : "",
+    earlier_contacts.length > 0
+      ? t("common.key_trust_earlier_contact_message", {
+          recipients: earlier_contacts.map((change) => change.email).join(", "),
         })
       : "",
     unread.length > 0
@@ -260,7 +284,7 @@ export function KeyTrustChangePrompt(): React.ReactElement {
             ? "common.key_trust_unconfirmed_confirm"
             : "common.key_trust_change_confirm",
       )}
-      confirm_variant="destructive"
+      confirm_variant={only_file_checks ? "default" : "destructive"}
       description={details ? `${summary} ${details}` : summary}
       dont_ask={false}
       on_cancel={() => settle(shown, false)}

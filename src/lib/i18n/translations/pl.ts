@@ -2392,6 +2392,12 @@ export const pl = {
       "{{email}} klucz konta: teraz {{current}}, wcześniej niepotwierdzony.",
     key_trust_identity_key_new_detail:
       "{{email}} klucz tożsamości: teraz {{current}}, wcześniej niepotwierdzony.",
+    key_trust_first_files_title: "Pierwsze wysyłanie plików",
+    key_trust_first_files_message:
+      "Z tego urządzenia nie wysłano jeszcze plików do {{recipients}}. Aby najpierw sprawdzić klucz szyfrowania, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania.",
+    key_trust_earlier_contact_title: "Sprawdź klucz przed wysłaniem plików",
+    key_trust_earlier_contact_message:
+      "Aby sprawdzić klucz szyfrowania dla {{recipients}}, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania. Aster Mail może zapytać o to raz dla kontaktu sprzed tej aktualizacji.",
     key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
     key_trust_unconfirmed_message:
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
@@ -2399,6 +2405,8 @@ export const pl = {
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
+    key_trust_account_only_detail:
+      "{{email}}: w otrzymanych wiadomościach używano szyfrowania Aster, ale teraz opublikowany jest tylko klucz konta.",
     key_trust_unsigned_detail:
       "Nie udało się potwierdzić tego nowego klucza za pomocą klucza konta zapisanego dla {{email}}. Dzieje się tak, gdy kontakt resetuje swoje konto lub odnawia klucze konta, ale klucz mógł też opublikować ktoś inny. Zanim mu zaufasz, skontaktuj się z {{email}} w inny sposób i porównaj klucz. Jeśli mu zaufasz, wcześniejsze sprawdzenie numeru bezpieczeństwa przestanie obowiązywać.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
@@ -11511,6 +11519,8 @@ export const pl = {
       "To urządzenie nie potwierdziło jeszcze klucza szyfrowania dla {{email}}. Możesz go potwierdzić w dowolnym momencie.",
     recipient_identity_untrusted:
       "Klucz szyfrowania dla {{email}} zmienił się i nie można potwierdzić nowego klucza. Aby wysłać wiadomość na ten adres, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    recipient_identity_unverifiable:
+      "Klucze opublikowane dla {{email}} nie przeszły weryfikacji podpisu, więc nie można ich użyć. Spróbuj ponownie później. Jeśli problem będzie się powtarzać, skontaktuj się z tą osobą w inny sposób.",
     recipient_identity_retired:
       "Klucz szyfrowania oferowany dla {{email}} to starszy klucz, który został zastąpiony, więc nie można mu zaufać. Aby wysłać wiadomość na ten adres, potwierdź aktualny klucz w inny sposób.",
     sender_identity_retired:

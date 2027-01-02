@@ -2363,12 +2363,20 @@ export const ko = {
       "{{email}} 계정 키: 현재 {{current}}, 이전에 확인되지 않음.",
     key_trust_identity_key_new_detail:
       "{{email}} ID 키: 현재 {{current}}, 이전에 확인되지 않음.",
+    key_trust_first_files_title: "첫 파일 전송",
+    key_trust_first_files_message:
+      "이 기기에서 {{recipients}}에게 파일을 보낸 적이 없습니다. 먼저 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다.",
+    key_trust_earlier_contact_title: "파일을 보내기 전에 키 확인",
+    key_trust_earlier_contact_message:
+      "{{recipients}}의 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다. Aster Mail은 이 업데이트 전부터 있던 연락처에 대해 한 번 물을 수 있습니다.",
     key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
     key_trust_unconfirmed_message:
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
     key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
     key_trust_undated_detail:
       "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 이전에 저장한 키에는 서명 날짜가 있었습니다.",
+    key_trust_account_only_detail:
+      "받은 메일에서 {{email}} 님은 Aster 암호화를 사용했지만, 지금은 계정 키만 게시되어 있습니다.",
     key_trust_unsigned_detail:
       "{{email}}에 대해 저장한 계정 키로 이 새 키를 확인할 수 없습니다. 연락처가 계정을 재설정하거나 계정 키를 갱신하면 이런 일이 생기지만, 다른 사람이 키를 게시했을 수도 있습니다. 신뢰하기 전에 다른 방법으로 {{email}}에 연락하여 키를 비교하세요. 이 키를 신뢰하면 이전에 한 안전 번호 확인은 더 이상 유효하지 않습니다.",
     key_trust_unconfirmed_confirm: "키 신뢰",
@@ -10817,6 +10825,8 @@ export const ko = {
       "이 기기에서 {{email}}의 암호화 키를 아직 확인하지 않았습니다. 언제든지 확인할 수 있습니다.",
     recipient_identity_untrusted:
       "{{email}}의 암호화 키가 변경되었으며 새 키를 확인할 수 없습니다. 이 주소로 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    recipient_identity_unverifiable:
+      "{{email}} 님의 게시된 키가 서명 확인을 통과하지 못해 사용할 수 없습니다. 나중에 다시 시도하세요. 문제가 계속되면 다른 방법으로 연락하세요.",
     recipient_identity_retired:
       "{{email}}에 제공된 암호화 키는 교체된 이전 키이므로 신뢰할 수 없습니다. 이 주소로 보내려면 다른 방법으로 현재 키를 확인하세요.",
     sender_identity_retired:

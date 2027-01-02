@@ -74,6 +74,7 @@ export {
   IDENTITY_PIN_PREFIX,
   IDENTITY_CHANGE_PREFIX,
   OWNER_KEY_PIN_PREFIX,
+  OWNER_KEY_EVIDENCE_PREFIX,
   IDENTITY_UNTRUSTED_PREFIX,
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,
@@ -616,9 +617,7 @@ async function earlier_names(
   if (!uid || !include_unscoped) return names;
 
   try {
-    const stored = await encrypted_get<string>(
-      name_key_entry(null),
-    );
+    const stored = await encrypted_get<string>(name_key_entry(null));
 
     if (typeof stored === "string") {
       const tag = await name_tag(await import_name_key(stored), prefix, rest);
@@ -632,6 +631,17 @@ async function earlier_names(
   return names;
 }
 
+export async function scoped_entry_exists(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+): Promise<boolean> {
+  return (
+    (await encrypted_has(await scoped_storage_name(prefix, uid, rest))) ||
+    (await encrypted_has(plain_name(prefix, uid, rest)))
+  );
+}
+
 export async function scoped_get<T>(
   prefix: string,
   uid: string | null,
@@ -642,9 +652,7 @@ export async function scoped_get<T>(
   const name = await scoped_storage_name(prefix, uid, rest);
   const value = await encrypted_get<T>(name);
   const plain = owned_plain_name(prefix, uid, uid, rest);
-  const adopted = plain
-    ? await encrypted_move(plain, name)
-    : "missing";
+  const adopted = plain ? await encrypted_move(plain, name) : "missing";
 
   if (adopted === "moved") return encrypted_get<T>(name);
   if (value !== null) return value;
@@ -685,9 +693,7 @@ async function load_unscoped_name_key(
   try {
     if (!(await stored_names()).has(name_key_entry(null))) return null;
 
-    const stored = await encrypted_get<string>(
-      name_key_entry(null),
-    );
+    const stored = await encrypted_get<string>(name_key_entry(null));
 
     if (typeof stored !== "string") return null;
 

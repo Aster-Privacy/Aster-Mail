@@ -2379,12 +2379,20 @@ export const it = {
       "{{email}} chiave dell'account: ora {{current}}, mai confermata prima.",
     key_trust_identity_key_new_detail:
       "{{email}} chiave di identità: ora {{current}}, mai confermata prima.",
+    key_trust_first_files_title: "Primo invio di file",
+    key_trust_first_files_message:
+      "Non hai ancora inviato file a {{recipients}} da questo dispositivo. Per controllare prima la chiave di crittografia, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla.",
+    key_trust_earlier_contact_title: "Controlla la chiave prima di inviare file",
+    key_trust_earlier_contact_message:
+      "Per controllare la chiave di crittografia di {{recipients}}, confronta l'impronta con questa persona in un altro modo. Puoi anche continuare senza confrontarla. Aster Mail potrebbe chiederlo una volta per un contatto che avevi prima di questo aggiornamento.",
     key_trust_unconfirmed_title: "Chiave di crittografia non confermata",
     key_trust_unconfirmed_message:
       "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",
     key_trust_unconfirmed_detail: "Impronta attuale di {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Non è possibile confermare la data di firma della nuova chiave di {{email}}, ma una chiave che hai salvato in precedenza ne aveva una.",
+    key_trust_account_only_detail:
+      "{{email}} ha usato la crittografia Aster nelle email che hai ricevuto, ma ora è pubblicata solo una chiave dell'account.",
     key_trust_unsigned_detail:
       "Non è stato possibile confermare questa nuova chiave con la chiave dell'account che hai salvato per {{email}}. Succede quando un contatto reimposta il proprio account o rinnova le chiavi dell'account, ma la chiave potrebbe anche essere stata pubblicata da qualcun altro. Prima di considerarla attendibile, contatta {{email}} in un altro modo e confronta la chiave. Se la consideri attendibile, una verifica precedente del numero di sicurezza non è più valida.",
     key_trust_unconfirmed_confirm: "Considera attendibile la chiave",
@@ -11324,6 +11332,8 @@ export const it = {
       "Questo dispositivo non ha ancora confermato la chiave di crittografia di {{email}}. Puoi confermarla in qualsiasi momento.",
     recipient_identity_untrusted:
       "La chiave di crittografia di {{email}} è cambiata e la nuova chiave non può essere confermata. Per scrivere a questo indirizzo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    recipient_identity_unverifiable:
+      "Le chiavi pubblicate per {{email}} non hanno superato il controllo della firma e non possono essere usate. Riprova più tardi. Se il problema continua, contatta la persona in un altro modo.",
     recipient_identity_retired:
       "La chiave di crittografia offerta per {{email}} è una chiave precedente già sostituita, quindi non può essere considerata attendibile. Per inviare a questo indirizzo, conferma la chiave attuale in un altro modo.",
     sender_identity_retired:

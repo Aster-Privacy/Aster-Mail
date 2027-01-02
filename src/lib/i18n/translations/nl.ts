@@ -2362,6 +2362,12 @@ export const nl = {
       "{{email}} accountsleutel: nu {{current}}, niet eerder bevestigd.",
     key_trust_identity_key_new_detail:
       "{{email}} identiteitssleutel: nu {{current}}, niet eerder bevestigd.",
+    key_trust_first_files_title: "Voor het eerst bestanden verzenden",
+    key_trust_first_files_message:
+      "Je hebt vanaf dit apparaat nog geen bestanden naar {{recipients}} verzonden. Als je eerst de versleutelingssleutel wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken.",
+    key_trust_earlier_contact_title: "Controleer de sleutel voordat je bestanden verzendt",
+    key_trust_earlier_contact_message:
+      "Als je de versleutelingssleutel van {{recipients}} wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken. Aster Mail vraagt dit mogelijk één keer voor een contact dat je vóór deze update had.",
     key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
     key_trust_unconfirmed_message:
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",
@@ -2369,6 +2375,8 @@ export const nl = {
       "Huidige vingerafdruk van {{email}}: {{current}}.",
     key_trust_undated_detail:
       "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar een sleutel die je eerder hebt opgeslagen had er wel een.",
+    key_trust_account_only_detail:
+      "{{email}} gebruikte Aster-versleuteling in e-mail die je hebt ontvangen, maar nu is alleen een accountsleutel gepubliceerd.",
     key_trust_unsigned_detail:
       "Deze nieuwe sleutel kon niet worden bevestigd met de accountsleutel die je voor {{email}} hebt opgeslagen. Dit gebeurt wanneer een contact het account opnieuw instelt of de accountsleutels vernieuwt, maar iemand anders kan de sleutel ook hebben gepubliceerd. Neem op een andere manier contact op met {{email}} en vergelijk de sleutel voordat je deze vertrouwt. Als je deze sleutel vertrouwt, geldt een eerdere controle van het veiligheidsnummer niet meer.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
@@ -11280,6 +11288,8 @@ export const nl = {
       "Dit apparaat heeft de versleutelingssleutel van {{email}} nog niet bevestigd. Je kunt deze op elk moment bevestigen.",
     recipient_identity_untrusted:
       "De versleutelingssleutel voor {{email}} is gewijzigd en de nieuwe sleutel kan niet worden bevestigd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen om naar dit adres te versturen.",
+    recipient_identity_unverifiable:
+      "De sleutels die voor {{email}} zijn gepubliceerd, zijn niet door de handtekeningcontrole gekomen en kunnen niet worden gebruikt. Probeer het later opnieuw. Blijft dit gebeuren, neem dan op een andere manier contact op.",
     recipient_identity_retired:
       "De versleutelingssleutel voor {{email}} is een oudere sleutel die is vervangen en kan daarom niet worden vertrouwd. Bevestig de huidige sleutel op een andere manier om naar dit adres te verzenden.",
     sender_identity_retired:

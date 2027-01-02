@@ -2187,12 +2187,20 @@ export const zh_TW = {
       "{{email}} 帳戶金鑰：現在為 {{current}}，之前未確認。",
     key_trust_identity_key_new_detail:
       "{{email}} 身分金鑰：現在為 {{current}}，之前未確認。",
+    key_trust_first_files_title: "首次傳送檔案",
+    key_trust_first_files_message:
+      "你尚未從此裝置向 {{recipients}} 傳送過檔案。如需先核對加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。",
+    key_trust_earlier_contact_title: "傳送檔案前核對金鑰",
+    key_trust_earlier_contact_message:
+      "如需核對 {{recipients}} 的加密金鑰，請透過其他方式與對方核對指紋。你也可以不核對，直接繼續。對於此次更新之前已有的聯絡人，Aster Mail 可能會詢問一次。",
     key_trust_unconfirmed_title: "加密金鑰未確認",
     key_trust_unconfirmed_message:
       "此裝置尚未確認 {{recipients}} 的加密金鑰。繼續之前，請透過其他方式與對方核對指紋。",
     key_trust_unconfirmed_detail: "{{email}} 的目前指紋：{{current}}。",
     key_trust_undated_detail:
       "無法確認 {{email}} 的新金鑰的簽章日期，但你之前儲存的金鑰有簽章日期。",
+    key_trust_account_only_detail:
+      "在你收到的郵件中，{{email}} 使用了 Aster 加密，但現在只發布了帳號金鑰。",
     key_trust_unsigned_detail:
       "無法使用你為 {{email}} 儲存的帳戶金鑰確認這個新金鑰。聯絡人重設帳戶或更新帳戶金鑰時會發生這種情況，但金鑰也可能是由其他人發布的。信任它之前，請透過其他方式聯絡 {{email}} 並比較金鑰。如果你信任它，先前的安全碼驗證將不再有效。",
     key_trust_unconfirmed_confirm: "信任金鑰",
@@ -9979,6 +9987,8 @@ export const zh_TW = {
       "此裝置尚未確認 {{email}} 的加密金鑰。您可以隨時確認。",
     recipient_identity_untrusted:
       "{{email}} 的加密金鑰已更改，且無法確認新金鑰。要傳送到此地址，請透過其他方式與對方確認此更改，然後選擇「信任新金鑰」。",
+    recipient_identity_unverifiable:
+      "為 {{email}} 發布的金鑰未通過簽章檢查，因此無法使用。請稍後再試。如果問題持續發生，請透過其他方式聯絡對方。",
     recipient_identity_retired:
       "為 {{email}} 提供的加密金鑰是已被替換的舊金鑰，因此無法信任。要傳送到此地址，請透過其他方式確認其目前金鑰。",
     sender_identity_retired:

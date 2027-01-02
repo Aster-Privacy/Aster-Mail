@@ -38,6 +38,13 @@ const h = vi.hoisted(() => ({
 const READY = "ready@astermail.org";
 const LEGACY = "legacy@astermail.org";
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/components/toast/simple_toast", () => ({
   show_toast: () => undefined,
 }));
@@ -102,10 +109,12 @@ vi.mock("./crypto/ratchet_manager", async () => {
         type: "double_ratchet_v2",
         sender_identity_key: "identity",
         recipients: Object.fromEntries(
-          Object.keys(results).sort().map((address) => [
-            address,
-            { ciphertext: "c", nonce: "n", header: {} },
-          ]),
+          Object.keys(results)
+            .sort()
+            .map((address) => [
+              address,
+              { ciphertext: "c", nonce: "n", header: {} },
+            ]),
         ),
       }),
     encrypt_for_ratchet_recipient: async (
@@ -134,13 +143,16 @@ vi.mock("./crypto/ratchet_manager", async () => {
 });
 
 vi.mock("./send_queue_recipients", () => ({
+  assert_account_key_proven: async () => undefined,
   assert_owner_key_trusted: async () => undefined,
   assert_pgp_fallback_allowed: async () => undefined,
   identity_pin_before_send: async () => "absent",
+  known_sender_refusal: async () => null,
   owner_key_pinned_before_send: async () => false,
   resolve_own_username_for_key_lookup: async () => "me",
   resolve_username_for_key_lookup: async (recipient: string) =>
     recipient.split("@")[0],
+  sender_history_before_send: async () => null,
 }));
 
 vi.mock("@/utils/email_crypto", () => ({

@@ -2290,6 +2290,12 @@ export const de = {
       "{{email}} Kontoschlüssel: jetzt {{current}}, bisher nicht bestätigt.",
     key_trust_identity_key_new_detail:
       "{{email}} Identitätsschlüssel: jetzt {{current}}, bisher nicht bestätigt.",
+    key_trust_first_files_title: "Dateien zum ersten Mal senden",
+    key_trust_first_files_message:
+      "Sie haben von diesem Gerät aus noch keine Dateien an {{recipients}} gesendet. Um zuerst den Verschlüsselungsschlüssel zu prüfen, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person. Sie können auch ohne Vergleich fortfahren.",
+    key_trust_earlier_contact_title: "Schlüssel prüfen, bevor Sie Dateien senden",
+    key_trust_earlier_contact_message:
+      "Um den Verschlüsselungsschlüssel für {{recipients}} zu prüfen, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person. Sie können auch ohne Vergleich fortfahren. Aster Mail fragt dies möglicherweise einmal für einen Kontakt, den Sie vor diesem Update hatten.",
     key_trust_unconfirmed_title: "Verschlüsselungsschlüssel nicht bestätigt",
     key_trust_unconfirmed_message:
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{recipients}} nicht bestätigt. Vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person, bevor Sie fortfahren.",
@@ -2297,6 +2303,8 @@ export const de = {
       "Aktueller Fingerabdruck für {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Das Signaturdatum des neuen Schlüssels für {{email}} lässt sich nicht bestätigen, ein zuvor von Ihnen gespeicherter Schlüssel hatte jedoch eines.",
+    key_trust_account_only_detail:
+      "{{email}} hat in empfangenen E-Mails die Aster-Verschlüsselung verwendet, aber jetzt ist nur noch ein Kontoschlüssel veröffentlicht.",
     key_trust_unsigned_detail:
       "Dieser neue Schlüssel konnte nicht mit dem Kontoschlüssel bestätigt werden, den Sie für {{email}} gespeichert haben. Das passiert, wenn ein Kontakt das Konto zurücksetzt oder die Kontoschlüssel erneuert. Der Schlüssel könnte aber auch von jemand anderem veröffentlicht worden sein. Bevor Sie ihm vertrauen, kontaktieren Sie {{email}} auf einem anderen Weg und vergleichen Sie den Schlüssel. Wenn Sie ihm vertrauen, gilt eine frühere Prüfung der Sicherheitsnummer nicht mehr.",
     key_trust_unconfirmed_confirm: "Schlüssel vertrauen",
@@ -11431,6 +11439,8 @@ export const de = {
       "Dieses Gerät hat den Verschlüsselungsschlüssel für {{email}} noch nicht bestätigt. Sie können ihn jederzeit bestätigen.",
     recipient_identity_untrusted:
       "Der Verschlüsselungsschlüssel für {{email}} hat sich geändert, und der neue Schlüssel kann nicht bestätigt werden. Um an diese Adresse zu senden, bestätigen Sie die Änderung auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    recipient_identity_unverifiable:
+      "Die für {{email}} veröffentlichten Schlüssel haben die Signaturprüfung nicht bestanden und können nicht verwendet werden. Versuchen Sie es später erneut. Wenn das Problem bleibt, kontaktieren Sie die Person auf einem anderen Weg.",
     recipient_identity_retired:
       "Der für {{email}} angebotene Verschlüsselungsschlüssel ist ein älterer, bereits ersetzter Schlüssel und kann nicht als vertrauenswürdig eingestuft werden. Um an diese Adresse zu senden, bestätigen Sie den aktuellen Schlüssel auf anderem Weg mit dieser Person.",
     sender_identity_retired:

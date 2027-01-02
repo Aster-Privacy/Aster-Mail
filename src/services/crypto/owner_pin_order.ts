@@ -29,6 +29,7 @@ import {
   type ContactSlot,
 } from "./contact_entries";
 import { base64_to_array, compute_hash } from "./key_manager_core";
+import { is_owner_key_proven, named_owner_key } from "./owner_key_evidence";
 import {
   is_settled,
   load_identity_pin,
@@ -42,13 +43,26 @@ import {
   RecipientPinUnreadableError,
 } from "./ratchet_types";
 
-export type OwnerPinOrigin = "later" | "first_contact" | "mail";
+export type OwnerPinOrigin =
+  "later" | "first_contact" | "reused_session" | "renewed_session" | "mail";
+
+export function is_session_origin(origin: OwnerPinOrigin): boolean {
+  return origin === "reused_session" || origin === "renewed_session";
+}
+
+export function is_opening_origin(origin: OwnerPinOrigin): boolean {
+  return origin === "first_contact" || origin === "renewed_session";
+}
 
 export interface OwnerPinRecord {
   fingerprint: string;
   conflict: boolean;
   late?: true;
   held?: true;
+  unreviewed?: true;
+  earlier?: true;
+  account_only?: true;
+  settled_owner?: string;
   retired?: string[];
 }
 
@@ -90,30 +104,78 @@ export async function is_user_confirmed_owner_pin(
   );
 }
 
+export async function is_owner_pin_only_from_mail(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || !owner.value.from_mail) return false;
+
+  return !(await is_user_confirmed_owner_pin(slot));
+}
+
+export async function note_owner_pin_used_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]>,
+  fingerprint: string,
+): Promise<void> {
+  if (!is_settled(history) || settled_value(history)?.length) return;
+  if (!(await is_identity_pin_absent(slot))) return;
+
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+  if (!owner.value.from_mail) return;
+  if (owner.value.fingerprint !== fingerprint) return;
+
+  const used: StoredOwnerKeyPin = { ...owner.value, used: true };
+
+  delete used.from_mail;
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, used);
+}
+
 export async function is_held_back_owner_pin(
   slot: ContactSlot,
 ): Promise<boolean> {
   const owner = await load_owner_pin(slot).catch(() => null);
 
   if (owner?.state !== "found" || !owner.value.held_back) return false;
+  if (await is_user_confirmed_owner_pin(slot)) return false;
 
-  return !(await is_user_confirmed_owner_pin(slot));
+  return !(await is_owner_key_proven(slot, owner.value.fingerprint));
+}
+
+async function is_owner_pin_never_sent_to(
+  slot: ContactSlot,
+  owner: StoredOwnerKeyPin,
+): Promise<boolean> {
+  if (owner.noted || owner.used) return false;
+
+  const identity = await load_identity_pin(slot).catch(() => null);
+
+  return identity?.state !== "found";
 }
 
 export async function hold_back_earlier_owner_pin_in_lock(
   slot: ContactSlot,
   history: ContactRead<string[]>,
 ): Promise<void> {
-  if (!is_settled(history) || !settled_value(history)?.length) return;
+  if (!is_settled(history)) return;
 
   const owner = await load_owner_pin(slot);
 
   if (owner.state !== "found" || owner.conflict) return;
+
+  const is_known = Boolean(settled_value(history)?.length);
+  const is_unreviewed = await is_owner_pin_never_sent_to(slot, owner.value);
+
+  if (!is_known && !is_unreviewed) return;
   if (await is_user_confirmed_owner_pin(slot)) return;
 
   await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
     ...owner.value,
-    held_back: true,
+    ...(is_known ? { held_back: true } : {}),
+    ...(is_unreviewed ? { unreviewed: true as const } : {}),
   } satisfies StoredOwnerKeyPin);
 }
 
@@ -129,7 +191,11 @@ export async function is_late_owner_pin(
   slot: ContactSlot,
   owner: StoredOwnerKeyPin,
 ): Promise<boolean> {
-  if (typeof owner.saved_late === "boolean") return owner.saved_late;
+  if (typeof owner.saved_late === "boolean") {
+    return (
+      owner.saved_late && !(await is_owner_key_proven(slot, owner.fingerprint))
+    );
+  }
 
   const identity = await load_identity_pin(slot).catch(() => null);
 
@@ -183,6 +249,26 @@ export async function vouch_owner_pin_in_lock(
   await write_owner_pin_order(slot, owner.value, false);
 }
 
+export async function settle_named_owner_in_lock(
+  slot: ContactSlot,
+  history: ContactRead<string[]> | null,
+  accepted: string | null,
+): Promise<void> {
+  const owner = await load_owner_pin(slot);
+
+  if (owner.state !== "found" || owner.conflict) return;
+  if (owner.value.fingerprint.toLowerCase() !== accepted?.toLowerCase()) return;
+
+  const named = await named_owner_key(slot, history);
+
+  if (!named || named === owner.value.settled_owner) return;
+
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+    ...owner.value,
+    settled_owner: named,
+  } satisfies StoredOwnerKeyPin);
+}
+
 async function join_first_contact_in_lock(
   slot: ContactSlot,
   owner: StoredOwnerKeyPin,
@@ -206,6 +292,15 @@ export async function owner_pin_record(
     fingerprint: owner.fingerprint,
     conflict,
     ...(owner.retired ? { retired: owner.retired } : {}),
+    ...(owner.account_only ? { account_only: true as const } : {}),
+    ...(owner.settled_owner ? { settled_owner: owner.settled_owner } : {}),
+    ...((owner.unreviewed || (await is_owner_pin_never_sent_to(slot, owner))) &&
+    !(await is_user_confirmed_owner_pin(slot))
+      ? {
+          unreviewed: true as const,
+          ...(owner.noted ? {} : { earlier: true as const }),
+        }
+      : {}),
   };
 
   const held = (await is_held_back_owner_pin(slot))
@@ -240,6 +335,19 @@ export async function contradicts_identity_pin(
   );
 }
 
+async function clear_account_only_in_lock(slot: ContactSlot): Promise<void> {
+  const owner = await load_owner_pin(slot).catch(() => null);
+
+  if (owner?.state !== "found" || owner.conflict) return;
+
+  const kept = { ...owner.value };
+
+  delete kept.account_only;
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, kept).catch(
+    () => undefined,
+  );
+}
+
 export async function known_owner_pin_status(
   slot: ContactSlot,
   pin_id: string,
@@ -264,6 +372,10 @@ export async function known_owner_pin_status(
       hosted: true,
       saved_late: false,
     } satisfies StoredOwnerKeyPin).catch(() => undefined);
+  }
+
+  if (commit && identity_key && owner.account_only) {
+    await clear_account_only_in_lock(slot);
   }
 
   return "ok";

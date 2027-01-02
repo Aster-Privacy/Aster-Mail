@@ -2352,6 +2352,12 @@ export const pt_br = {
       "{{email}} chave da conta: agora {{current}}, não confirmada antes.",
     key_trust_identity_key_new_detail:
       "{{email}} chave de identidade: agora {{current}}, não confirmada antes.",
+    key_trust_first_files_title: "Primeiro envio de arquivos",
+    key_trust_first_files_message:
+      "Você ainda não enviou arquivos para {{recipients}} deste dispositivo. Para verificar a chave de criptografia antes, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar.",
+    key_trust_earlier_contact_title: "Verifique a chave antes de enviar arquivos",
+    key_trust_earlier_contact_message:
+      "Para verificar a chave de criptografia de {{recipients}}, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar. O Aster Mail pode perguntar isso uma vez para um contato que você tinha antes desta atualização.",
     key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
     key_trust_unconfirmed_message:
       "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
@@ -2359,6 +2365,8 @@ export const pt_br = {
       "Impressão digital atual de {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que você salvou antes tinha uma.",
+    key_trust_account_only_detail:
+      "{{email}} usou a criptografia Aster em e-mails que você recebeu, mas agora só há uma chave de conta publicada.",
     key_trust_unsigned_detail:
       "Não foi possível confirmar esta nova chave com a chave da conta que você salvou para {{email}}. Isso acontece quando um contato redefine a conta ou renova as chaves da conta, mas outra pessoa também pode ter publicado a chave. Antes de confiar nela, fale com {{email}} por outro meio e compare a chave. Se você confiar nela, uma verificação anterior do número de segurança deixa de valer.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
@@ -11340,6 +11348,8 @@ export const pt_br = {
       "Este dispositivo ainda não confirmou a chave de criptografia de {{email}}. Você pode confirmá-la a qualquer momento.",
     recipient_identity_untrusted:
       "A chave de criptografia de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_identity_unverifiable:
+      "As chaves publicadas para {{email}} não passaram na verificação de assinatura e não podem ser usadas. Tente novamente mais tarde. Se o problema continuar, entre em contato com a pessoa por outro meio.",
     recipient_identity_retired:
       "A chave de criptografia oferecida para {{email}} é uma chave antiga que foi substituída, então não pode ser confiável. Para enviar para este endereço, confirme a chave atual por outro meio.",
     sender_identity_retired:

@@ -21,6 +21,7 @@
 import {
   note_accepted_pin_in_lock,
   type AccountSignature,
+  read_verification,
 } from "./safety_number_record";
 import {
   ACCEPTED_BUNDLE_PREFIX,
@@ -91,9 +92,14 @@ import {
   is_user_confirmed_owner_pin,
   known_owner_pin_status,
   is_late_owner_pin,
+  is_owner_pin_only_from_mail,
+  settle_named_owner_in_lock,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
+  is_opening_origin,
+  is_session_origin,
 } from "./owner_pin_order";
+import { first_owner_key_proof } from "./owner_key_evidence";
 import { type SavedKeyLookup } from "./saved_key_lookup";
 import {
   lookup_identity_pin_record,
@@ -134,6 +140,10 @@ export interface RecipientPinSnapshot {
   change: IdentityChangeRecord | null;
   retired?: string[];
   owner_retired?: string[];
+  owner_unreadable?: boolean;
+  compared?: boolean;
+  known_from_mail?: boolean;
+  awaits_account_review?: boolean;
 }
 
 interface StoredUntrustedFlag {
@@ -167,12 +177,7 @@ type BundleKeys = Pick<
 > & { signed_prekey_signature?: string };
 
 export type IdentityPinStatus =
-  | "first"
-  | "ok"
-  | "rotated"
-  | "drift"
-  | "unreadable"
-  | "unknown";
+  "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
 
 export interface IdentityPinRecord {
   fingerprint: string;
@@ -185,10 +190,7 @@ export interface IdentityPinRecord {
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
 
 export type IdentityPinPresence =
-  | "absent"
-  | "present"
-  | "unreadable"
-  | "unavailable";
+  "absent" | "present" | "unreadable" | "unavailable";
 
 export interface IdentityChangeRecord {
   previous_fingerprint: string;
@@ -334,10 +336,7 @@ export async function note_first_contact_identity(
 }
 
 export type FirstContactStanding =
-  | "confirmed"
-  | "pending"
-  | "absent"
-  | "unreadable";
+  "confirmed" | "pending" | "absent" | "unreadable";
 
 export async function first_contact_standing(
   pin_id: string,
@@ -849,17 +848,33 @@ async function pin_owner_key_in_lock(
 
   if (shadow) return shadow;
 
+  const proof = await first_owner_key_proof(
+    slot,
+    await read_sender_history(slot),
+    identity_key,
+    fingerprint,
+  );
+
+  if (proof === "conflict" && origin !== "mail") return "changed";
   if (!commit) return "first";
 
+  const undecided = proof === "unproven" || proof === "conflict";
+  const held = undecided || (proof === "new" && is_session_origin(origin));
   let created: boolean;
 
   try {
     created = await create_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
       fingerprint,
       pinned_at: Date.now(),
+      noted: true,
       ...hosted_field(slot),
       saved_late:
-        follows_identity && !(identity_key && origin === "first_contact"),
+        follows_identity && !(identity_key && is_opening_origin(origin)),
+      ...(origin === "mail" || (held && proof !== "new" && !follows_identity)
+        ? { from_mail: true as const }
+        : {}),
+      ...(held ? { held_back: true } : {}),
+      ...(undecided || origin === "mail" ? { unreviewed: true as const } : {}),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);
@@ -1103,6 +1118,7 @@ export async function read_recipient_pins(
     owner_fingerprint: null,
     flagged: true,
     change: null,
+    owner_unreadable: true,
   };
 
   try {
@@ -1116,7 +1132,13 @@ export async function read_recipient_pins(
     const change = await load_identity_change(slot);
     const history = await read_sender_history(slot);
     const owner_pin = settled_value(owner);
+    const known_from_mail =
+      identity.state === "absent" &&
+      (await unpinned_history_refusal(history, "", false, [])) === "drift";
+    const owner_from_mail =
+      known_from_mail && (await is_owner_pin_only_from_mail(slot));
     const owner_unreviewed =
+      owner_from_mail ||
       !is_reviewed_pin(owner) ||
       (owner_pin !== null && (await is_late_owner_pin(slot, owner_pin)));
 
@@ -1135,9 +1157,14 @@ export async function read_recipient_pins(
         settled_value(change),
       ),
       owner_retired: owner_pin?.retired,
+      owner_unreadable: !is_settled(owner),
+      compared: (await read_verification(slot)) !== null,
+      known_from_mail,
+      awaits_account_review:
+        known_from_mail && (owner.state === "absent" || owner_from_mail),
     };
   } catch {
-    return unreadable;
+    return { ...unreadable, compared: await has_compared_number(pin_id) };
   }
 }
 
@@ -1247,6 +1274,9 @@ export async function trust_recipient_keys(
           ...hosted_field(slot),
           saved_late: false,
           ...confirmed_field(confirmed_by_user),
+          ...(confirmed_by_user && !fingerprint && known_pin
+            ? { account_only: true as const }
+            : {}),
           ...replaced_pin_field(owner_pin, owner_fingerprint),
         }
       : null;
@@ -1311,11 +1341,11 @@ export async function trust_recipient_keys(
       );
     }
 
-    if (confirmed_by_user && kem_identity_key) {
-      await confirm_first_contact_in_lock(slot, kem_identity_key);
-    }
-
     if (confirmed_by_user) {
+      if (kem_identity_key) {
+        await confirm_first_contact_in_lock(slot, kem_identity_key);
+      }
+      await settle_named_owner_in_lock(slot, history, owner_fingerprint);
       await note_accepted_pin_in_lock(
         slot,
         fingerprint,
@@ -1510,6 +1540,16 @@ export async function identity_pin_presence(
     return read.state === "unreadable" ? "unreadable" : "unavailable";
   } catch {
     return "unreadable";
+  }
+}
+
+async function has_compared_number(pin_id: string): Promise<boolean> {
+  try {
+    const slot = await open_pins(pin_id);
+
+    return slot !== null && (await read_verification(slot)) !== null;
+  } catch {
+    return false;
   }
 }
 

@@ -85,6 +85,7 @@ vi.mock("@/services/api/keys", () => ({
 }));
 
 vi.mock("@/services/send_queue_recipients", () => ({
+  assert_account_key_proven: vi.fn(async () => {}),
   assert_owner_key_trusted: vi.fn(async () => {}),
   assert_pgp_fallback_allowed: vi.fn(async () => {}),
   identity_pin_before_send: vi.fn(async () => "absent"),
@@ -106,6 +107,7 @@ import {
   encrypt_for_recipients,
   resolve_sender_identity,
 } from "./send_queue_body_encryption";
+import { assert_account_key_proven } from "./send_queue_recipients";
 import { SendError } from "./send_queue_types";
 
 import { is_permanent_failure } from "@/native/offline_queue";
@@ -133,6 +135,26 @@ describe("classic encryption for another Aster address", () => {
     expect(h.encrypt_calls).toEqual([
       { keys: ["PEER_KEY", "OWN_KEY"], signed: true },
     ]);
+  });
+
+  it("seals nothing when one recipient's key needs a review", async () => {
+    vi.mocked(assert_account_key_proven).mockImplementation(async (address) => {
+      if (address === "new@astermail.org") throw new Error("needs a review");
+    });
+
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        ["peer@astermail.org", "new@astermail.org"],
+        "me@astermail.org",
+        issue_post_quantum_grant(
+          ["peer@astermail.org", "new@astermail.org"],
+          {},
+        ),
+      ),
+    ).rejects.toThrow("needs a review");
+    expect(h.encrypt_calls).toEqual([]);
+    vi.mocked(assert_account_key_proven).mockReset();
   });
 
   it("sends while an account key repair waits for its next try", async () => {

@@ -2380,6 +2380,12 @@ export const ja = {
       "{{email}} のアカウントキー: 現在は {{current}}、これまで未確認。",
     key_trust_identity_key_new_detail:
       "{{email}} の ID キー: 現在は {{current}}、これまで未確認。",
+    key_trust_first_files_title: "初めてのファイル送信",
+    key_trust_first_files_message:
+      "このデバイスから {{recipients}} にファイルを送信するのは初めてです。先に暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。",
+    key_trust_earlier_contact_title: "ファイルを送信する前に鍵を確認",
+    key_trust_earlier_contact_message:
+      "{{recipients}} の暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。Aster Mail は、この更新より前からの連絡先について 1 回確認することがあります。",
     key_trust_unconfirmed_title: "暗号化鍵が未確認です",
     key_trust_unconfirmed_message:
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
@@ -2387,6 +2393,8 @@ export const ja = {
       "{{email}} の現在のフィンガープリント: {{current}}。",
     key_trust_undated_detail:
       "{{email}} の新しい鍵の署名日は確認できませんが、以前に保存した鍵には署名日がありました。",
+    key_trust_account_only_detail:
+      "{{email}} から受信したメールでは Aster の暗号化が使われていましたが、現在公開されているのはアカウントキーのみです。",
     key_trust_unsigned_detail:
       "この新しい鍵は、{{email}} について保存したアカウントキーで確認できませんでした。連絡先がアカウントをリセットした場合や、アカウントキーを更新した場合にも起こりますが、別の人が鍵を公開した可能性もあります。信頼する前に、別の方法で {{email}} に連絡し、鍵を比較してください。この鍵を信頼すると、以前に行った安全番号の確認は無効になります。",
     key_trust_unconfirmed_confirm: "鍵を信頼する",
@@ -11067,6 +11075,8 @@ export const ja = {
       "このデバイスでは {{email}} の暗号化鍵がまだ確認されていません。いつでも確認できます。",
     recipient_identity_untrusted:
       "{{email}} の暗号鍵が変更され、新しい鍵を確認できません。このアドレスに送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    recipient_identity_unverifiable:
+      "{{email}} の公開キーは署名の検証に失敗したため、使用できません。後でもう一度お試しください。問題が続く場合は、別の方法で相手に連絡してください。",
     recipient_identity_retired:
       "{{email}} に提示された暗号化キーは置き換え済みの古いキーのため、信頼できません。このアドレスに送信するには、別の方法で現在のキーを確認してください。",
     sender_identity_retired:

@@ -36,6 +36,8 @@ interface OfferedKeys {
 interface SavedKeys {
   identity_fingerprint: string | null;
   owner_fingerprint: string | null;
+  owner_unreadable?: boolean;
+  compared?: boolean;
 }
 
 async function is_signed_by(
@@ -67,7 +69,9 @@ export async function known_account_signature(
   { entry, scoped, account_key }: OfferedKeys,
   saved: SavedKeys,
 ): Promise<AccountSignature> {
-  if (!saved.owner_fingerprint) return "known";
+  if (!saved.owner_fingerprint) {
+    return saved.owner_unreadable && saved.compared ? "missing" : "known";
+  }
   if (
     account_key &&
     (await owner_key_fingerprint(account_key)) !== saved.owner_fingerprint
@@ -81,5 +85,7 @@ export async function known_account_signature(
 
   const offered = await compute_hash(base64_to_array(entry.kem_identity_key));
 
-  return offered === saved.identity_fingerprint ? "missing_on_saved" : "missing";
+  return offered === saved.identity_fingerprint
+    ? "missing_on_saved"
+    : "missing";
 }

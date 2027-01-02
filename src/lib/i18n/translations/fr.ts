@@ -2390,6 +2390,12 @@ export const fr = {
       "{{email}} clé du compte : maintenant {{current}}, jamais confirmée.",
     key_trust_identity_key_new_detail:
       "{{email}} clé d'identité : maintenant {{current}}, jamais confirmée.",
+    key_trust_first_files_title: "Premier envoi de fichiers",
+    key_trust_first_files_message:
+      "Vous n'avez pas encore envoyé de fichiers à {{recipients}} depuis cet appareil. Pour vérifier d'abord la clé de chiffrement, comparez l'empreinte avec cette personne par un autre moyen. Vous pouvez aussi continuer sans comparer.",
+    key_trust_earlier_contact_title: "Vérifiez la clé avant d'envoyer des fichiers",
+    key_trust_earlier_contact_message:
+      "Pour vérifier la clé de chiffrement de {{recipients}}, comparez l'empreinte avec cette personne par un autre moyen. Vous pouvez aussi continuer sans comparer. Aster Mail peut poser cette question une fois pour un contact que vous aviez avant cette mise à jour.",
     key_trust_unconfirmed_title: "Clé de chiffrement non confirmée",
     key_trust_unconfirmed_message:
       "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",
@@ -2397,6 +2403,8 @@ export const fr = {
       "Empreinte actuelle de {{email}} : {{current}}.",
     key_trust_undated_detail:
       "La date de signature de la nouvelle clé de {{email}} ne peut pas être confirmée, mais une clé que vous avez enregistrée auparavant en avait une.",
+    key_trust_account_only_detail:
+      "{{email}} a utilisé le chiffrement Aster dans des e-mails que vous avez reçus, mais seule une clé de compte est publiée maintenant.",
     key_trust_unsigned_detail:
       "Cette nouvelle clé n’a pas pu être confirmée avec la clé de compte que vous avez enregistrée pour {{email}}. Cela se produit lorsqu’un contact réinitialise son compte ou renouvelle ses clés de compte, mais une autre personne a aussi pu publier la clé. Avant de lui faire confiance, contactez {{email}} par un autre moyen et comparez la clé. Si vous lui faites confiance, une vérification antérieure du numéro de sécurité n’est plus valable.",
     key_trust_unconfirmed_confirm: "Faire confiance à la clé",
@@ -11419,6 +11427,8 @@ export const fr = {
       "Cet appareil n'a pas encore confirmé la clé de chiffrement de {{email}}. Vous pouvez la confirmer à tout moment.",
     recipient_identity_untrusted:
       "La clé de chiffrement de {{email}} a changé et la nouvelle clé ne peut pas être confirmée. Pour écrire à cette adresse, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    recipient_identity_unverifiable:
+      "Les clés publiées pour {{email}} n’ont pas passé la vérification de signature et ne peuvent pas être utilisées. Réessayez plus tard. Si le problème persiste, contactez cette personne par un autre moyen.",
     recipient_identity_retired:
       "La clé de chiffrement proposée pour {{email}} est une ancienne clé qui a été remplacée, elle ne peut donc pas être approuvée. Pour écrire à cette adresse, confirmez sa clé actuelle par un autre moyen.",
     sender_identity_retired:

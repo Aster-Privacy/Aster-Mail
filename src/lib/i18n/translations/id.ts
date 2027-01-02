@@ -1247,6 +1247,12 @@ const common_id_additional = {
     "{{email}} kunci akun: sekarang {{current}}, belum pernah dikonfirmasi.",
   key_trust_identity_key_new_detail:
     "{{email}} kunci identitas: sekarang {{current}}, belum pernah dikonfirmasi.",
+  key_trust_first_files_title: "Mengirim file untuk pertama kali",
+  key_trust_first_files_message:
+    "Anda belum pernah mengirim file ke {{recipients}} dari perangkat ini. Untuk memeriksa kunci enkripsinya terlebih dahulu, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya.",
+    key_trust_earlier_contact_title: "Periksa kunci sebelum mengirim file",
+    key_trust_earlier_contact_message:
+      "Untuk memeriksa kunci enkripsi {{recipients}}, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya. Aster Mail mungkin menanyakan ini satu kali untuk kontak yang Anda miliki sebelum pembaruan ini.",
   key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
@@ -1254,6 +1260,8 @@ const common_id_additional = {
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
   key_trust_undated_detail:
     "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
+  key_trust_account_only_detail:
+    "{{email}} menggunakan enkripsi Aster dalam email yang Anda terima, tetapi sekarang hanya kunci akun yang dipublikasikan.",
   key_trust_unsigned_detail:
     "Kunci baru ini tidak dapat dikonfirmasi dengan kunci akun yang Anda simpan untuk {{email}}. Hal ini terjadi saat kontak mengatur ulang akunnya atau memperbarui kunci akunnya, tetapi mungkin juga orang lain yang menerbitkan kunci tersebut. Sebelum memercayainya, hubungi {{email}} dengan cara lain dan bandingkan kuncinya. Jika Anda memercayainya, pemeriksaan nomor keamanan sebelumnya tidak berlaku lagi.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
@@ -10265,6 +10273,8 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{email}}. Anda dapat mengonfirmasinya kapan saja.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_identity_unverifiable:
+      "Kunci yang dipublikasikan untuk {{email}} gagal dalam pemeriksaan tanda tangan, sehingga tidak dapat digunakan. Coba lagi nanti. Jika masalah berlanjut, hubungi orang tersebut dengan cara lain.",
     recipient_identity_retired:
       "Kunci enkripsi yang ditawarkan untuk {{email}} adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Untuk mengirim ke alamat ini, konfirmasikan kunci saat ini dengan cara lain.",
     sender_identity_retired:

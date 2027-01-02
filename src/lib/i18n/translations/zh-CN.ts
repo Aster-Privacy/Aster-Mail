@@ -2189,12 +2189,20 @@ export const zh_CN = {
       "{{email}} 账户密钥：现在为 {{current}}，之前未确认。",
     key_trust_identity_key_new_detail:
       "{{email}} 身份密钥：现在为 {{current}}，之前未确认。",
+    key_trust_first_files_title: "首次发送文件",
+    key_trust_first_files_message:
+      "你尚未从此设备向 {{recipients}} 发送过文件。如需先核对加密密钥，请通过其他方式与对方核对指纹。你也可以不核对，直接继续。",
+    key_trust_earlier_contact_title: "发送文件前核对密钥",
+    key_trust_earlier_contact_message:
+      "如需核对 {{recipients}} 的加密密钥，请通过其他方式与对方核对指纹。你也可以不核对，直接继续。对于此次更新之前已有的联系人，Aster Mail 可能会询问一次。",
     key_trust_unconfirmed_title: "加密密钥未确认",
     key_trust_unconfirmed_message:
       "此设备尚未确认 {{recipients}} 的加密密钥。继续之前，请通过其他方式与对方核对指纹。",
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
     key_trust_undated_detail:
       "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
+    key_trust_account_only_detail:
+      "在你收到的邮件中，{{email}} 使用了 Aster 加密，但现在只发布了账户密钥。",
     key_trust_unsigned_detail:
       "无法使用你为 {{email}} 保存的账户密钥确认这个新密钥。联系人重置账户或更新账户密钥时会出现这种情况，但密钥也可能是由其他人发布的。信任它之前，请通过其他方式联系 {{email}} 并比较密钥。如果你信任它，之前的安全码验证将不再有效。",
     key_trust_unconfirmed_confirm: "信任密钥",
@@ -9954,6 +9962,8 @@ export const zh_CN = {
       "此设备尚未确认 {{email}} 的加密密钥。您可以随时确认。",
     recipient_identity_untrusted:
       "{{email}} 的加密密钥已更改，且无法确认新密钥。要发送到此地址，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    recipient_identity_unverifiable:
+      "为 {{email}} 发布的密钥未通过签名检查，因此无法使用。请稍后重试。如果问题仍然存在，请通过其他方式联系对方。",
     recipient_identity_retired:
       "为 {{email}} 提供的加密密钥是已被替换的旧密钥，因此无法信任。要发送到此地址，请通过其他方式确认其当前密钥。",
     sender_identity_retired:

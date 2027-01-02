@@ -19,6 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  file_key_review,
+  is_first_file_to_sender,
+  type FileKeyReview,
+} from "./account_key_standing";
+import {
   acknowledge_external_key_fingerprint_change,
   discover_external_keys_batch,
   is_internal_email,
@@ -69,6 +74,10 @@ export interface KeyFingerprintChange {
   retired?: boolean;
   undated?: boolean;
   unsigned?: boolean;
+  unverifiable?: boolean;
+  account_only?: boolean;
+  first_files?: boolean;
+  earlier_contact?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -555,6 +564,10 @@ async function internal_key_change(
     ...(described?.retired ? { retired: true } : {}),
     ...(described?.undated ? { undated: true } : {}),
     ...(described?.unsigned ? { unsigned: true } : {}),
+    ...(described?.unverifiable ? { unverifiable: true } : {}),
+    ...(described?.account_only
+      ? { account_only: true, unconfirmed: true }
+      : {}),
     ...(described && described.fingerprints.length > 1
       ? { fingerprints: described.fingerprints }
       : {}),
@@ -590,7 +603,9 @@ export async function confirm_internal_key_trust(
     ),
   );
 
-  const offered = changes.filter((change) => !change.retired);
+  const offered = changes.filter(
+    (change) => !change.retired && !change.unverifiable,
+  );
   let refused = offered.length < changes.length;
 
   if (offered.length === 0) return "declined";
@@ -612,6 +627,17 @@ export async function confirm_internal_key_trust(
   return refused ? "declined" : "trusted";
 }
 
+async function first_file_review(email: string): Promise<FileKeyReview> {
+  const saved = await lookup_owner_key_pin(email);
+
+  if (saved === null) {
+    return (await is_first_file_to_sender(email)) ? "first_files" : "none";
+  }
+  if (saved === "unreadable" || saved.late) return "none";
+
+  return file_key_review(email);
+}
+
 async function unconfirmed_key_change(
   email: string,
 ): Promise<KeyFingerprintChange> {
@@ -619,7 +645,19 @@ async function unconfirmed_key_change(
 
   if (!change.keys?.owner_public_key) throw new KeyTrustCheckError();
 
-  return change.prior_fingerprint ? change : { ...change, unconfirmed: true };
+  if (change.prior_fingerprint) return change;
+
+  const review =
+    change.account_only || change.unsigned || change.undated
+      ? "none"
+      : await first_file_review(email);
+
+  return {
+    ...change,
+    unconfirmed: true,
+    ...(review === "first_files" ? { first_files: true } : {}),
+    ...(review === "earlier_contact" ? { earlier_contact: true } : {}),
+  };
 }
 
 async function accept_shown_keys(
@@ -653,7 +691,9 @@ export async function confirm_unconfirmed_keys(
 
       const changes = await Promise.all(pending.map(unconfirmed_key_change));
 
-      if (changes.some((change) => change.retired)) return "declined";
+      if (changes.some((change) => change.retired || change.unverifiable)) {
+        return "declined";
+      }
       if (!(await prompt_handler(changes))) return "declined";
 
       pending = await accept_shown_keys(changes);

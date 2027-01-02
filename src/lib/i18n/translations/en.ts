@@ -1502,6 +1502,12 @@ export const en: Translations = {
       "{{email}} account key: now {{current}}, not confirmed before.",
     key_trust_identity_key_new_detail:
       "{{email}} identity key: now {{current}}, not confirmed before.",
+    key_trust_first_files_title: "Sending files for the first time",
+    key_trust_first_files_message:
+      "You haven't sent files to {{recipients}} from this device before. To check their encryption key first, compare the fingerprint with them another way. You can also continue without comparing.",
+    key_trust_earlier_contact_title: "Check the key before you send files",
+    key_trust_earlier_contact_message:
+      "To check the encryption key for {{recipients}}, compare the fingerprint with them another way. You can also continue without comparing. Aster Mail may ask this once for a contact you had before this update.",
     key_trust_unconfirmed_title: "Encryption key not confirmed",
     key_trust_unconfirmed_message:
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",
@@ -1509,6 +1515,8 @@ export const en: Translations = {
       "Current fingerprint for {{email}}: {{current}}.",
     key_trust_undated_detail:
       "The signing date of the new key for {{email}} can't be confirmed, but a key you saved earlier had one.",
+    key_trust_account_only_detail:
+      "{{email}} used Aster encryption in mail you received, but only an account key is published for them now.",
     key_trust_unsigned_detail:
       "This new key couldn't be confirmed with the account key you saved for {{email}}. This happens when a contact resets their account or renews their account keys, but someone else might also have published the key. Before you trust it, contact {{email}} another way and compare the key. If you trust it, an earlier safety number check no longer counts.",
     key_trust_unconfirmed_confirm: "Trust key",
@@ -10941,6 +10949,8 @@ export const en: Translations = {
       "This device hasn't confirmed the encryption key for {{email}} yet. You can confirm it at any time.",
     recipient_identity_untrusted:
       "The encryption key for {{email}} changed, and the new key can't be confirmed. To send to this address, confirm the change with them another way, then choose Trust new key.",
+    recipient_identity_unverifiable:
+      "The keys published for {{email}} failed a signature check, so they can't be used. Try again later. If this continues, contact them another way.",
     recipient_identity_retired:
       "The encryption key offered for {{email}} is an older key that was replaced, so it can't be trusted. To send to this address, confirm their current key with them another way.",
     sender_identity_retired:

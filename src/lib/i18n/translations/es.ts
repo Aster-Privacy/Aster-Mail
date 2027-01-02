@@ -2377,12 +2377,20 @@ export const es = {
       "{{email}} clave de la cuenta: ahora {{current}}, sin confirmar antes.",
     key_trust_identity_key_new_detail:
       "{{email}} clave de identidad: ahora {{current}}, sin confirmar antes.",
+    key_trust_first_files_title: "Primer envío de archivos",
+    key_trust_first_files_message:
+      "Todavía no has enviado archivos a {{recipients}} desde este dispositivo. Para comprobar antes la clave de cifrado, compara la huella con esa persona por otro medio. También puedes continuar sin compararla.",
+    key_trust_earlier_contact_title: "Comprueba la clave antes de enviar archivos",
+    key_trust_earlier_contact_message:
+      "Para comprobar la clave de cifrado de {{recipients}}, compara la huella con esa persona por otro medio. También puedes continuar sin compararla. Es posible que Aster Mail lo pregunte una vez por un contacto que tenías antes de esta actualización.",
     key_trust_unconfirmed_title: "Clave de cifrado sin confirmar",
     key_trust_unconfirmed_message:
       "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",
     key_trust_unconfirmed_detail: "Huella actual de {{email}}: {{current}}.",
     key_trust_undated_detail:
       "No se puede confirmar la fecha de firma de la nueva clave de {{email}}, pero una clave que guardaste antes sí tenía una.",
+    key_trust_account_only_detail:
+      "{{email}} usó el cifrado de Aster en correos que recibiste, pero ahora solo hay publicada una clave de cuenta.",
     key_trust_unsigned_detail:
       "No se pudo confirmar esta clave nueva con la clave de cuenta que guardaste de {{email}}. Esto ocurre cuando un contacto restablece su cuenta o renueva las claves de la cuenta, pero también es posible que otra persona haya publicado la clave. Antes de confiar en ella, contacta con {{email}} por otro medio y compara la clave. Si confías en ella, una comprobación anterior del número de seguridad deja de ser válida.",
     key_trust_unconfirmed_confirm: "Confiar en la clave",
@@ -11321,6 +11329,8 @@ export const es = {
       "Este dispositivo aún no ha confirmado la clave de cifrado de {{email}}. Puedes confirmarla en cualquier momento.",
     recipient_identity_untrusted:
       "La clave de cifrado de {{email}} cambió y no se puede confirmar la nueva clave. Para enviar a esta dirección, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    recipient_identity_unverifiable:
+      "Las claves publicadas para {{email}} no superaron la comprobación de la firma, así que no se pueden usar. Inténtalo de nuevo más tarde. Si el problema continúa, contacta con esa persona por otro medio.",
     recipient_identity_retired:
       "La clave de cifrado ofrecida para {{email}} es una clave antigua que fue reemplazada, así que no se puede confiar en ella. Para enviar a esta dirección, confirma su clave actual por otro medio.",
     sender_identity_retired:

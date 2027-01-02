@@ -1390,10 +1390,15 @@ export interface CommonTranslations {
   key_trust_identity_key_detail: string;
   key_trust_account_key_new_detail: string;
   key_trust_identity_key_new_detail: string;
+  key_trust_first_files_title: string;
+  key_trust_first_files_message: string;
+  key_trust_earlier_contact_title: string;
+  key_trust_earlier_contact_message: string;
   key_trust_unconfirmed_title: string;
   key_trust_unconfirmed_message: string;
   key_trust_unconfirmed_detail: string;
   key_trust_undated_detail: string;
+  key_trust_account_only_detail: string;
   key_trust_unsigned_detail: string;
   key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
@@ -9979,6 +9984,7 @@ export interface MailTranslations {
   message_password_requirements: string;
   recipient_identity_unconfirmed: string;
   recipient_identity_untrusted: string;
+  recipient_identity_unverifiable: string;
   recipient_identity_retired: string;
   sender_identity_retired: string;
   trust_new_key: string;
