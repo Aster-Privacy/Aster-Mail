@@ -33,7 +33,7 @@ import {
   ESCROW_WAITING_PREFIX,
   scoped_storage_name,
 } from "./storage_key_names";
-import { is_storage_key_server_readable } from "./storage_write_key";
+import { is_message_copy_key_ready } from "./storage_write_key";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -120,6 +120,7 @@ async function send_waiting_copy(
   dedupe_key: string,
   copy: WaitingCopy,
   upload: UploadCopy,
+  remove_identity_copy: (dedupe_key: string) => Promise<void>,
 ): Promise<boolean> {
   if (Date.now() - copy.skipped_at > RETENTION_MS) return true;
 
@@ -142,22 +143,35 @@ async function send_waiting_copy(
     copy.opening,
   );
 
+  if (sent.stored) {
+    await remove_identity_copy(dedupe_key).catch((caught) =>
+      ignore_error("services/crypto/waiting_escrow_copies:remove", caught),
+    );
+  }
+
   return sent.stored;
 }
 
-async function send_all(owner: string, upload: UploadCopy): Promise<void> {
+async function send_all(
+  owner: string,
+  upload: UploadCopy,
+  remove_identity_copy: (dedupe_key: string) => Promise<void>,
+): Promise<void> {
   const since = account_write_epoch();
   const waiting = await encrypted_get<WaitingCopies>(await waiting_name(owner));
   const done = new Map<string, number>();
 
   for (const [dedupe_key, copy] of Object.entries(waiting ?? {})) {
-    if (owner !== get_vault_owner_id() || is_storage_key_server_readable()) {
+    if (owner !== get_vault_owner_id() || !is_message_copy_key_ready()) {
       break;
     }
 
-    const settled = await send_waiting_copy(dedupe_key, copy, upload).catch(
-      () => false,
-    );
+    const settled = await send_waiting_copy(
+      dedupe_key,
+      copy,
+      upload,
+      remove_identity_copy,
+    ).catch(() => false);
 
     if (settled) done.set(dedupe_key, copy.skipped_at);
   }
@@ -170,10 +184,12 @@ let in_flight: Promise<void> | null = null;
 export function send_waiting_escrow_copies(): Promise<void> {
   const owner = get_vault_owner_id();
 
-  if (!owner || is_storage_key_server_readable()) return Promise.resolve();
+  if (!owner || !is_message_copy_key_ready()) return Promise.resolve();
 
   in_flight ??= import("./message_escrow")
-    .then(({ save_escrow_copy }) => send_all(owner, save_escrow_copy))
+    .then(({ save_escrow_copy, remove_identity_copy }) =>
+      send_all(owner, save_escrow_copy, remove_identity_copy),
+    )
     .catch((caught) =>
       ignore_error("services/crypto/waiting_escrow_copies:send", caught),
     )

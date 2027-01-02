@@ -29,7 +29,10 @@ interface ServerVault {
 }
 
 const LOGIN_SALT = new Uint8Array(32).fill(21);
-const server: { vault: ServerVault | null } = { vault: null };
+const server: { vault: ServerVault | null; retired_salts: string[] } = {
+  vault: null,
+  retired_salts: [],
+};
 
 async function sha_of(value: string): Promise<string> {
   const digest = await crypto.subtle.digest(
@@ -57,7 +60,9 @@ vi.mock("@/services/api/client", async () => {
   return {
     api_client: {
       get: async (path: string) => {
-        if (path.includes("login-salt")) return { data: { retired_salts: [] } };
+        if (path.includes("login-salt")) {
+          return { data: { retired_salts: server.retired_salts } };
+        }
 
         return server.vault
           ? { data: { ...server.vault } }
@@ -158,6 +163,7 @@ describe("storage key rotation and the login proof", () => {
   beforeEach(() => {
     localStorage.clear();
     server.vault = null;
+    server.retired_salts = [];
     clear_vault_from_memory();
   });
 
@@ -205,5 +211,19 @@ describe("storage key rotation and the login proof", () => {
     expect(outcome.status).toBe("rotated");
     expect(stored.data_kek).not.toBe(login_hash_b64);
     expect(kept_keys(stored)).not.toContain(login_hash_b64);
+  });
+
+  it("still replaces it when an older salt can't be used", LONG_TEST, async () => {
+    server.retired_salts = [array_to_base64(new Uint8Array([1]))];
+    await put_server_vault({
+      ...base_vault(),
+      data_kek: login_hash_b64,
+      data_kek_random: true,
+    });
+
+    const outcome = await ensure_random_storage_key(PASSWORD);
+
+    expect(outcome.status).toBe("rotated");
+    expect((await read_server_vault()).data_kek).not.toBe(login_hash_b64);
   });
 });

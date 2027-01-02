@@ -58,7 +58,7 @@ import {
 import { with_vault_write_lock_bounded } from "@/services/crypto/vault_write_lock";
 import {
   derive_escrow_key_from_base,
-  get_escrow_key,
+  get_verifying_escrow_key,
 } from "@/services/crypto/message_escrow";
 import { decrypt_with_legacy_derived_keys } from "@/services/crypto/legacy_keks";
 import {
@@ -186,7 +186,7 @@ function build_migrators(): FormatMigrator[] {
 
         if (response.error) throw new Error("escrow upsert failed");
       },
-      escrow_key: get_escrow_key,
+      escrow_key: get_verifying_escrow_key,
       open_legacy_unbound: async (ciphertext, nonce) => {
         const opened = await decrypt_with_legacy_derived_keys(
           derive_escrow_key_from_base,

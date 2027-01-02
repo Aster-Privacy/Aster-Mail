@@ -37,14 +37,30 @@ const h = vi.hoisted(() => ({
   posted: [] as string[],
   bodies: [] as EscrowBody[],
   stored: true,
+  hold_fails: false,
+  during_hold: null as (() => void) | null,
+  removed: [] as string[],
 }));
 
-vi.mock("./encrypted_storage", async () => ({
-  ...(
+vi.mock("./encrypted_storage", async () => {
+  const support = (
     await import("@/tests/fixtures/storage_name_support")
-  ).storage_name_support(h.store),
-  encrypted_get: async (key: string) => h.store.get(key) ?? null,
-}));
+  ).storage_name_support(h.store);
+
+  return {
+    ...support,
+    encrypted_get: async (key: string) => h.store.get(key) ?? null,
+    encrypted_update: async (
+      ...args: Parameters<typeof support.encrypted_update>
+    ) => {
+      if (h.hold_fails) throw new Error("storage is full");
+      h.during_hold?.();
+      h.during_hold = null;
+
+      return support.encrypted_update(...args);
+    },
+  };
+});
 
 vi.mock("./memory_key_store", () => ({
   get_vault_owner_id: () => h.owner,
@@ -81,7 +97,20 @@ vi.mock("@/services/api/client", () => ({
 
       return { data: { durable: false, stored_permanently: h.stored } };
     },
-    get: async () => ({ code: "NOT_FOUND" }),
+    get: async (path: string) => {
+      const wanted = decodeURIComponent(path.split("/").pop() ?? "");
+      const row = h.bodies.find((body) => body.message_id === wanted);
+
+      return row ? { data: row } : { code: "NOT_FOUND" };
+    },
+    delete: async (path: string) => {
+      const wanted = decodeURIComponent(path.split("/").pop() ?? "");
+
+      h.removed.push(wanted);
+      h.bodies = h.bodies.filter((body) => body.message_id !== wanted);
+
+      return { data: { deleted: 1 } };
+    },
   },
 }));
 
@@ -89,6 +118,8 @@ import { array_to_base64, base64_to_array } from "./base64";
 import {
   derive_escrow_key_from_base,
   escrow_aad_v2,
+  fetch_from_escrow,
+  fetch_verified_from_escrow,
   upload_to_escrow,
 } from "./message_escrow";
 import { server_known_kek_id } from "./server_known_keys";
@@ -110,6 +141,16 @@ function readable_vault() {
     data_kek: array_to_base64(PASSWORD_KEY),
     server_known_kek_ids: [server_known_kek_id(PASSWORD_KEY)],
   };
+}
+
+async function identity_jwk(): Promise<string> {
+  const pair = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"],
+  );
+
+  return JSON.stringify(await crypto.subtle.exportKey("jwk", pair.privateKey));
 }
 
 function replace_key(): void {
@@ -170,6 +211,9 @@ beforeEach(() => {
   h.posted = [];
   h.bodies = [];
   h.stored = true;
+  h.hold_fails = false;
+  h.during_hold = null;
+  h.removed = [];
 });
 
 describe("a saved copy before the storage key is replaced", () => {
@@ -209,6 +253,7 @@ describe("a saved copy before the storage key is replaced", () => {
     h.stored = false;
     await send_waiting_escrow_copies();
     expect(waiting()).toEqual(["m1"]);
+    expect(h.removed).toEqual([]);
 
     h.stored = true;
     await send_waiting_escrow_copies();
@@ -228,17 +273,7 @@ describe("a saved copy before the storage key is replaced", () => {
   });
 
   it("is sealed with the new key when the key is replaced during a save", async () => {
-    const derive = crypto.subtle.deriveKey.bind(crypto.subtle);
-
-    vi.spyOn(crypto.subtle, "deriveKey").mockImplementationOnce(
-      async (...args: Parameters<typeof derive>) => {
-        const key = await derive(...args);
-
-        replace_key();
-
-        return key;
-      },
-    );
+    h.during_hold = replace_key;
     await save("m1");
     await send_waiting_escrow_copies();
 
@@ -281,18 +316,72 @@ describe("a saved copy before the storage key is replaced", () => {
 });
 
 describe("a saved copy under the new key", () => {
-  it("is sent at once under a key made from the password", async () => {
-    h.vault = { data_kek: array_to_base64(PASSWORD_KEY) };
-
-    await save("m1");
-    expect(h.posted).toEqual(["m1"]);
-    expect(waiting()).toEqual([]);
-  });
-
   it("is sent at once under a random key", async () => {
     replace_key();
 
     await save("m1");
     expect(h.posted).toEqual(["v3:m1", "m1"]);
+  });
+});
+
+describe("a saved copy when the storage key step can't finish", () => {
+  beforeEach(() => {
+    h.vault = { data_kek: array_to_base64(PASSWORD_KEY) };
+  });
+
+  const known = [server_known_kek_id(PASSWORD_KEY)];
+
+  it.each([
+    ["isn't marked as random", {}],
+    [
+      "is listed as known to the server",
+      { data_kek_random: true, server_known_kek_ids: known },
+    ],
+    ["is missing", { data_kek: undefined, data_kek_random: true }],
+  ])("is held while the key %s", async (_case, fields) => {
+    Object.assign(h.vault, fields);
+
+    expect(await save("m1")).toBe(false);
+    await send_waiting_escrow_copies();
+
+    expect(h.posted).toEqual([]);
+    expect(waiting()).toEqual(["m1"]);
+  });
+
+  it("goes out under the identity key and can be read after sign-out", async () => {
+    h.vault.ratchet_identity_key = await identity_jwk();
+
+    await save("m1");
+    expect(h.posted).toEqual(["v4:m1"]);
+    expect(waiting()).toEqual(["m1"]);
+    expect(await opens_with(PASSWORD_KEY, h.bodies[0])).toBe(false);
+
+    h.store.clear();
+    h.cached.clear();
+    expect((await fetch_from_escrow("m1", BINDING))?.plaintext).toBe(
+      "text of m1",
+    );
+    expect(await fetch_verified_from_escrow("m1", BINDING)).toBe("text of m1");
+  });
+
+  it("goes out under the identity key when the device can't hold it", async () => {
+    h.vault.ratchet_identity_key = await identity_jwk();
+    h.hold_fails = true;
+
+    await save("m1");
+
+    expect(h.posted).toEqual(["v4:m1"]);
+    expect(waiting()).toEqual([]);
+  });
+
+  it("is still sent in full once the key is replaced", async () => {
+    h.vault.ratchet_identity_key = await identity_jwk();
+    await save("m1");
+    replace_key();
+    await send_waiting_escrow_copies();
+
+    expect(h.posted).toEqual(["v4:m1", "v3:m1", "m1"]);
+    expect(waiting()).toEqual([]);
+    expect(h.removed).toEqual(["v4:m1"]);
   });
 });
