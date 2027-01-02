@@ -27,6 +27,7 @@ import {
 } from "./send_queue_body_encryption";
 import { capture_session_owner } from "./crypto/ratchet_session_owner";
 import { canonical_address_form } from "./crypto/address_identity_entry";
+import { held_own_forms } from "./crypto/own_address_held";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import {
   learned_own_forms_for,
@@ -214,34 +215,6 @@ export async function learn_own_addresses(
     .filter((form) => known.has(form) || verified.has(form));
 
   return store_learned_own_forms(account_id, accepted);
-}
-
-async function held_own_forms(): Promise<Set<string>> {
-  try {
-    const account_id = await current_account_id();
-
-    if (!account_id) return new Set();
-
-    const { held_own_address_forms } = await import(
-      "./crypto/own_address_lookup"
-    );
-    const { is_buried_own_address, is_doubted_own_address } = await import(
-      "./crypto/own_address_tombstones"
-    );
-    const held = await held_own_address_forms();
-
-    if ((await current_account_id()) !== account_id) return new Set();
-
-    return new Set(
-      [...held].filter(
-        (form) =>
-          !is_buried_own_address(account_id, form) &&
-          !is_doubted_own_address(account_id, form),
-      ),
-    );
-  } catch {
-    return new Set();
-  }
 }
 
 export async function own_address_forms(

@@ -42,6 +42,7 @@ import {
   lookup_owner_key_pin,
   type IdentityPinPresence,
 } from "./crypto/ratchet_identity_pin";
+import { is_foreign_key_for_own_address } from "./crypto/own_address_served_key";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
 import {
   is_account_key_only_from_mail,
@@ -321,6 +322,15 @@ async function fetch_recipient_public_key(
     }
 
     throw missing_recipient_key_error(recipient, key_response);
+  }
+
+  if (
+    await is_foreign_key_for_own_address(
+      recipient,
+      key_response.data.public_key,
+    )
+  ) {
+    throw recipient_keys_unavailable_error([recipient]);
   }
 
   await assert_contact_history_readable(recipient);
