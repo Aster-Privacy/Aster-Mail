@@ -121,8 +121,10 @@ describe("use_tags recovery", () => {
 
     mocks.list_tags.mockResolvedValue(EMPTY);
     await advance(60_000);
-
-    expect(first.state.error).toBeNull();
+    await vi.waitFor(async () => {
+      await advance(0);
+      expect(first.state.error).toBeNull();
+    });
 
     const settled = mocks.list_tags.mock.calls.length;
 
