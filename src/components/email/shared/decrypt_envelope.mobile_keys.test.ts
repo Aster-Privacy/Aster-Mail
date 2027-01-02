@@ -386,6 +386,22 @@ describe("inbound envelopes sealed to keys written by a mobile app", () => {
     }
   });
 
+  it("opens a hybrid envelope from a working seed next to a damaged key", async () => {
+    const identity = await generate_identity();
+    const damaged = ml_kem768.keygen(
+      Uint8Array.from(atob(identity.pq_seed_b64), (char) => char.charCodeAt(0)),
+    ).secretKey;
+
+    damaged[7] ^= 1;
+    h.vault = vault_of({
+      ratchet_identity_key: identity.private_jwk_str,
+      ratchet_pq_identity_key: array_to_base64(damaged),
+      ratchet_pq_identity_seed: identity.pq_seed_b64,
+    });
+
+    expect(await open(await seal_pq_hybrid("seed", identity))).toBe("seed");
+  });
+
   it("uses each post-quantum secret once for a message", async () => {
     const sets = await Promise.all([1, 2, 3].map(() => generate_identity()));
     const mixed: TestIdentity = { ...sets[2], pq_public: sets[0].pq_public };
@@ -402,6 +418,25 @@ describe("inbound envelopes sealed to keys written by a mobile app", () => {
     expect(await open(sealed)).toBe("one pass");
     expect(h.opened_secrets).toHaveLength(3);
     expect(new Set(h.opened_secrets).size).toBe(3);
+  });
+
+  it("opens a message again after its shared secret was used", async () => {
+    const sets = await Promise.all([1, 2].map(() => generate_identity()));
+    const mixed: TestIdentity = { ...sets[1], pq_public: sets[0].pq_public };
+    const sealed = await seal_pq_hybrid("again", mixed);
+    const [current, previous] = sets.map((identity) => ({
+      ratchet_identity_key: identity.private_jwk_str,
+      ratchet_identity_public: array_to_base64(identity.public_raw),
+      ratchet_pq_identity_key: sets[0].pq_secret_b64,
+    }));
+
+    h.vault = vault_of({ ...current, ratchet_previous_keys: [previous] });
+    h.opened_secrets = [];
+
+    expect(await open(sealed)).toBe("again");
+    expect(h.opened_secrets).toHaveLength(1);
+    expect(await open(sealed)).toBe("again");
+    expect(h.opened_secrets).toHaveLength(2);
   });
 
   it("still refuses a hybrid envelope sealed to keys the vault does not hold", async () => {
