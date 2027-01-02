@@ -75,6 +75,10 @@ const { note_own_vault_opened, raise_vault_open_floor } =
   await import("./vault_binding");
 const { hold_vault_open_floor } = await import("./vault_open_floor_check");
 const { is_account_key_unproven } = await import("../account_key_standing");
+const { open_contact, write_contact_entry } = await import("./contact_entries");
+const { base64_to_array, compute_hash } = await import("./key_manager_core");
+const { is_owner_key_proven, note_owner_key_evidence } =
+  await import("./owner_key_evidence");
 const { check_sender_key_trust } = await import("./sender_verification");
 
 const FIRST = "11111111-2222-4333-8444-555555555555";
@@ -481,6 +485,50 @@ it("asks about contacts of a new vault at the same address", async () => {
     } as EncryptedVault),
   );
 
+  expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
+});
+
+it("keeps the question open when received mail names the key", async () => {
+  await sign_in(FIRST, await seal(random_key_vault(1)));
+  await pin_peer();
+  await end_session();
+  await sign_in(SECOND, await seal(random_key_vault(2)));
+  expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
+
+  const slot = (await open_contact(PEER))!;
+  const fingerprint = await pins.owner_key_fingerprint(genuine_key);
+
+  await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
+    fingerprint: await compute_hash(base64_to_array(FIRST_KEM)),
+    verified: true,
+    pinned_at: Date.now(),
+  });
+  await note_owner_key_evidence(PEER, FIRST_KEM, fingerprint);
+
+  expect(await is_owner_key_proven(slot, fingerprint)).toBe(true);
+  expect(await is_account_key_unproven(PEER)).toBe(true);
+  expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
+});
+
+it("asks nothing about the account's own key", async () => {
+  const { privateKey, publicKey } = await openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519Legacy",
+    userIDs: [{ email: ADDRESS }],
+    format: "armored",
+  });
+  const own = (kek: number) =>
+    ({
+      ...random_key_vault(kek),
+      identity_key: privateKey,
+    }) as EncryptedVault;
+
+  await sign_in(FIRST, await seal(own(1)));
+  await pin_peer();
+  await end_session();
+  await sign_in(SECOND, await seal(own(2)));
+
+  expect(await pins.check_owner_key_pin(ADDRESS, publicKey)).toBe("first");
   expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("changed");
 });
 
