@@ -239,13 +239,16 @@ function LockdownSection({ account_id }: { account_id: string }) {
       />
 
       <Modal
+        close_on_overlay={!disabling}
         is_open={show_disable_modal}
         on_close={() => {
+          if (disabling) return;
           set_show_disable_modal(false);
           set_password("");
           set_totp_code("");
           set_creds_error(null);
         }}
+        show_close_button={!disabling}
         size="sm"
       >
         <ModalHeader>

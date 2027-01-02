@@ -30,6 +30,9 @@ const h = vi.hoisted(() => ({
   key_works: true,
   has_key: true,
   totp: false,
+  account: "user-1",
+  during_prompt: null as null | (() => void | Promise<void>),
+  key_rejected: false,
   sent: [] as Record<string, unknown>[],
   logout: vi.fn(async () => undefined),
   deleted: vi.fn(),
@@ -111,6 +114,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
 vi.mock("@/services/api/passkey_window", async (original) => ({
   ...(await original<object>()),
   get_passkey_credential: async () => {
+    await h.during_prompt?.();
     if (!h.key_works) throw new DOMException("no", "NotAllowedError");
 
     return {
@@ -125,6 +129,7 @@ vi.mock("@/services/api/passkey_window", async (original) => ({
 }));
 vi.mock("@/services/api/client", () => ({
   api_client: {
+    get_expected_user_id: () => h.account,
     get: async () => ({ data: {} }),
     post: async () => ({
       data: {
@@ -137,7 +142,7 @@ vi.mock("@/services/api/client", () => ({
       },
     }),
     delete: async (
-      _url: string,
+      url: string,
       { data }: { data: Record<string, unknown> },
     ) => {
       h.sent.push(data);
@@ -146,6 +151,16 @@ vi.mock("@/services/api/client", () => ({
           error: "confirm with your security key",
           code: "VALIDATION_ERROR",
           server_code: "SECURITY_KEY_REQUIRED",
+        };
+      }
+
+      if (h.key_rejected && data.hardware_key_assertion) {
+        return {
+          error: "invalid code",
+          code: "UNAUTHORIZED",
+          server_code: url.includes("lockdown")
+            ? "INVALID_CREDENTIALS"
+            : "INVALID_TWO_FACTOR_CODE",
         };
       }
 
@@ -163,6 +178,9 @@ beforeEach(() => {
     key_works: true,
     has_key: true,
     totp: false,
+    account: "user-1",
+    during_prompt: null,
+    key_rejected: false,
     sent: [],
   });
   h.logout.mockClear();
@@ -271,6 +289,54 @@ it.each(names)("%s points to the browser in the desktop app", async (name) => {
 
   expect(h.sent).toHaveLength(1);
   expect(document.body.textContent).toContain("use a browser");
+});
+
+it.each(names)(
+  "%s sends nothing more after the account changes",
+  async (name) => {
+    h.during_prompt = () => {
+      h.account = "user-2";
+    };
+    await actions[name]();
+
+    expect(h.sent).toHaveLength(1);
+    expect(h.logout).not.toHaveBeenCalled();
+    expect(h.deleted).not.toHaveBeenCalled();
+  },
+);
+
+it.each(names)("%s explains a key the server rejects", async (name) => {
+  h.key_rejected = true;
+  await actions[name]();
+
+  expect(h.sent).toHaveLength(2);
+  expect(h.deleted).not.toHaveBeenCalled();
+  expect(document.body.textContent).toContain("key failed");
+  expect(document.body.textContent).not.toContain("invalid_2fa_code");
+  expect(document.body.textContent).not.toContain("invalid_credentials");
+});
+
+it("turn_off_lockdown stays open while the key prompt is open", async () => {
+  let finish = () => {};
+
+  h.key_works = false;
+  h.during_prompt = () =>
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+  await turn_off_lockdown();
+  await act(async () => {
+    document.querySelector<HTMLElement>('[aria-label="common.close"]')?.click();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+  });
+  await settle();
+  finish();
+  await settle();
+
+  expect(h.sent).toHaveLength(1);
+  expect(document.body.textContent).toContain("key failed");
 });
 
 it("delete_account sends the code without asking for the key", async () => {
