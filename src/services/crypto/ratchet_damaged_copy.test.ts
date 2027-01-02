@@ -43,6 +43,7 @@ const h = vi.hoisted(() => ({
   bundles: new Map<string, unknown>(),
   owner_keys: new Map<string, string>(),
   rows: new Map<string, StoredRow>(),
+  fetch_vault: vi.fn(),
 }));
 
 vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
@@ -68,20 +69,14 @@ vi.mock("@/services/account_manager", async (import_original) => ({
   get_current_account: async () => ({ user: { id: "user-1" } }),
 }));
 
-vi.mock("@/services/crypto/vault_refresh", async (import_original) => ({
-  ...(await import_original<typeof import("@/services/crypto/vault_refresh")>()),
-  fetch_vault_for_own_keys: async () =>
-    h.served
-      ? {
-          answered: true,
-          refreshed: {
-            vault: h.served,
-            encrypted_vault: "",
-            vault_nonce: "",
-            user_id: h.served_owner,
-          },
-        }
-      : { answered: false, refreshed: null },
+vi.mock("@/services/crypto/vault_refresh", () => ({
+  reset_own_key_fetch_state: () => undefined,
+  reset_vault_refresh_state: () => undefined,
+  fetch_refreshed_vault: async () => null,
+  adopt_refreshed_vault: async () => false,
+  adopt_own_key_vault: async () => false,
+  adopt_own_key_vault_outcome: async () => "interrupted",
+  fetch_vault_for_own_keys: h.fetch_vault,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
@@ -286,6 +281,19 @@ beforeEach(async () => {
   h.vault = await make_vault(my_key, CURRENT_KEY);
   h.served = { ...h.vault };
   h.served_owner = "user-1";
+  h.fetch_vault.mockReset().mockImplementation(async () =>
+    h.served
+      ? {
+          answered: true,
+          refreshed: {
+            vault: h.served,
+            encrypted_vault: "",
+            vault_nonce: "",
+            user_id: h.served_owner,
+          },
+        }
+      : { answered: false, refreshed: null },
+  );
   h.owner_keys.set("contact", contact_key.publicKey);
   h.bundles.set("contact", {
     kem_identity_key: contact.ratchet_identity_public,
