@@ -339,6 +339,41 @@ describe("restore_inactive_key_sets", () => {
     },
   );
 
+  it.each(["current", "previous"])(
+    "clears the archive when the public key of its %s set can be worked out",
+    async (place) => {
+      const unnamed = {
+        ...key_set("unnamed"),
+        ratchet_identity_key: JSON.stringify({
+          kty: "EC",
+          crv: "P-256",
+          d: `${"A".repeat(42)}E`,
+        }),
+        ratchet_identity_public: "",
+      };
+
+      get_vault_from_memory.mockReturnValue(current_vault());
+      decrypt_vault.mockResolvedValue(
+        place === "current"
+          ? unnamed
+          : {
+              ...key_set("archived-public"),
+              ratchet_previous_keys: [unnamed],
+            },
+      );
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+
+      expect(result.incomplete).toBe(0);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it("keeps the archive when a set in it has a private key and no public key", async () => {
     get_vault_from_memory.mockReturnValue(current_vault());
     decrypt_vault.mockResolvedValue({

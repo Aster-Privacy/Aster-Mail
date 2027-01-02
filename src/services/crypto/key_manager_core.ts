@@ -26,7 +26,11 @@ import {
   pq_secret_match,
   type PqCopyCheck,
 } from "./pq_secret_copies";
-import { order_private_copies, private_keys_agree } from "./private_key_copies";
+import {
+  order_private_copies,
+  private_keys_agree,
+  works_better,
+} from "./private_key_copies";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -176,7 +180,9 @@ export function merge_ratchet_key_sets(
     if (place === undefined) {
       places.set(id, [...held_at, merged.push(set) - 1]);
     } else {
-      merged[place] = fill(merged[place], set);
+      merged[place] = works_better(set, merged[place])
+        ? fill(set, merged[place])
+        : fill(merged[place], set);
     }
   }
 

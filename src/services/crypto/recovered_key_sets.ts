@@ -29,7 +29,7 @@ import {
   type RatchetKeySet,
 } from "./key_manager_core";
 import { pq_copy_check } from "./pq_secret_copies";
-import { private_key_ids } from "./private_key_copies";
+import { private_key_ids, with_derived_publics } from "./private_key_copies";
 import { carry_displaced_ratchet_keys } from "./ratchet_key_continuity";
 import { VAULT_MAX_BYTES } from "./vault_cas_write";
 
@@ -45,7 +45,7 @@ function archived_key_sets(source: EncryptedVault): RatchetKeySet[] {
       ratchet_pq_identity_seed: source.ratchet_pq_identity_seed,
     },
     ...(source.ratchet_previous_keys ?? []),
-  ];
+  ].map(with_derived_publics);
 }
 
 export function restorable_key_sets(source: EncryptedVault): RatchetKeySet[] {
@@ -55,7 +55,7 @@ export function restorable_key_sets(source: EncryptedVault): RatchetKeySet[] {
     private_key_ids(current).length === 0;
   const listed = list_ratchet_key_sets(source);
 
-  return is_listed ? listed : [current, ...listed];
+  return (is_listed ? listed : [current, ...listed]).map(with_derived_publics);
 }
 
 export function key_sets_not_held(
@@ -143,9 +143,10 @@ export interface RestoredHistory {
 
 export function restore_key_history(
   vault: EncryptedVault,
-  groups: RatchetKeySet[][],
+  restored: RatchetKeySet[][],
 ): RestoredHistory {
-  const held = vault.ratchet_previous_keys ?? [];
+  const groups = restored.map((group) => group.map(with_derived_publics));
+  const held = (vault.ratchet_previous_keys ?? []).map(with_derived_publics);
   const combined = dedupe_ratchet_keys(held, ...groups);
 
   if (

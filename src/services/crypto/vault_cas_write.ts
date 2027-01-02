@@ -25,8 +25,11 @@ import type { ApiResponse } from "@/services/api/client/helpers";
 import { decrypt_vault, encrypt_vault } from "./key_manager";
 import {
   fits_ratchet_history,
+  list_ratchet_key_sets,
   ratchet_history_bytes,
+  ratchet_key_set_id,
   stored_ratchet_key_set,
+  working_copies_first,
   type RatchetKeySet,
 } from "./key_manager_core";
 import { is_retired_kek } from "./retired_identity_keks";
@@ -47,7 +50,7 @@ import { storage_key_fields } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
 import { merge_bootstrap_seen_maps } from "./bootstrap_seen_map";
-import { fit_vault_sections } from "./vault_size_fit";
+import { fit_vault_sections, VAULT_JSON_LIMIT_BYTES } from "./vault_size_fit";
 import { DELIVERY_LOG_VAULT_LIMIT, merge_delivery_logs } from "./delivery_log";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
@@ -74,10 +77,13 @@ import {
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
+  carry_displaced_ratchet_keys,
   current_ratchet_key_set,
   merge_ratchet_key_history,
   retain_overwritten_ratchet_keys,
+  secrets_are_held,
 } from "./ratchet_key_continuity";
+import { private_key_ids } from "./private_key_copies";
 import {
   CONFIRMED_OWN_ADDRESS_FIELD,
   merge_confirmed_own_address_record,
@@ -177,6 +183,7 @@ export interface VaultWriteRequest {
   snapshot?: ServerVaultSnapshot;
   max_conflict_retries?: number;
   required_rotation?: boolean;
+  key_repair?: boolean;
   drop_legacy_keks?: string[];
   own_address_changes?: OwnAddressChanges;
 }
@@ -901,8 +908,7 @@ export const VAULT_MAX_BYTES = 720 * 1024;
 
 function private_key_texts(set: Partial<RatchetKeySet>): string[] {
   return [
-    set.ratchet_identity_key,
-    set.ratchet_signed_prekey,
+    ...private_key_ids(set),
     set.ratchet_pq_identity_key,
     set.ratchet_pq_identity_seed,
   ].filter((text): text is string => !!text);
@@ -926,7 +932,7 @@ function adds_only_replaced_set(
 function outgrows_history(
   merged: EncryptedVault,
   server: EncryptedVault,
-  required_rotation: boolean,
+  request: VaultWriteRequest,
 ): boolean {
   const sets = merged.ratchet_previous_keys ?? [];
 
@@ -939,9 +945,42 @@ function outgrows_history(
   }
 
   return (
-    (!required_rotation && !adds_only_replaced_set(merged, server)) ||
-    new TextEncoder().encode(JSON.stringify(merged)).length > VAULT_MAX_BYTES
+    (!request.required_rotation && !adds_only_replaced_set(merged, server)) ||
+    new TextEncoder().encode(JSON.stringify(merged)).length >
+      (request.key_repair ? VAULT_JSON_LIMIT_BYTES : VAULT_MAX_BYTES)
   );
+}
+
+function without_device_copies(
+  merged: EncryptedVault,
+  server: EncryptedVault,
+): EncryptedVault {
+  const sets = merged.ratchet_previous_keys ?? [];
+  const on_server = list_ratchet_key_sets(server);
+  const copies_of = (set: RatchetKeySet) =>
+    on_server.filter(
+      (held) => ratchet_key_set_id(held) === ratchet_key_set_id(set),
+    );
+  const dropped = sets.filter((set) => {
+    const copies = copies_of(set);
+
+    return copies.length > 0 && !secrets_are_held(set, copies);
+  });
+
+  if (dropped.length === 0) return merged;
+
+  const kept = sets.filter((set) => !dropped.includes(set));
+
+  for (const held of dropped.flatMap(copies_of)) {
+    const holders = list_ratchet_key_sets({
+      ...merged,
+      ratchet_previous_keys: kept,
+    });
+
+    if (!secrets_are_held(held, holders)) kept.push(held);
+  }
+
+  return { ...merged, ratchet_previous_keys: working_copies_first(kept) };
 }
 
 async function write_once(
@@ -1011,17 +1050,19 @@ async function write_once(
       request.drop_legacy_keks,
     ),
   );
-  const merged = fit_vault_sections(
+  const fitted = fit_vault_sections(
     with_legacy_identity_texts(
       combined,
       await missing_same_key_texts(combined, [server, base]),
     ),
   );
 
-  if (
-    server &&
-    outgrows_history(merged, server, request.required_rotation === true)
-  ) {
+  const merged =
+    server && outgrows_history(fitted, server, request)
+      ? without_device_copies(fitted, server)
+      : fitted;
+
+  if (server && outgrows_history(merged, server, request)) {
     return { status: "failed", error: KEY_HISTORY_FULL };
   }
 
@@ -1108,7 +1149,11 @@ async function write_once(
 
   note_vault_written(written.sealed, written.iterations);
   persist_local_vault(user_id, encrypted_vault, vault_nonce);
-  await store_vault_in_memory(merged, passphrase, user_id);
+  await store_vault_in_memory(
+    carry_displaced_ratchet_keys(merged, request.next),
+    passphrase,
+    user_id,
+  );
   notify_vault_written({ user_id, previous: server, vault: merged });
 
   return { status: "written", vault: merged, encrypted_vault, vault_nonce };
