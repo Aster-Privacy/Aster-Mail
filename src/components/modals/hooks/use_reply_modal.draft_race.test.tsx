@@ -116,21 +116,11 @@ vi.mock("@/services/api/multi_drafts", () => ({
   delete_thread_draft: mocks.delete_thread_draft,
 }));
 
-vi.mock("@/services/mail_actions", () => ({
+vi.mock("@/services/mail_actions", async (import_original) => ({
   send_reply: mocks.send_reply,
-  build_reply_recipients: (params: {
-    original: { sender_email: string; to?: string[] };
-    reply_all?: boolean;
-    own_addresses?: string[];
-  }) => ({
-    to: [
-      params.original.sender_email,
-      ...(params.reply_all ? (params.original.to ?? []) : []).filter(
-        (address) => !params.own_addresses?.includes(address),
-      ),
-    ],
-    cc: [],
-  }),
+  build_reply_recipients: (
+    await import_original<typeof import("@/services/mail_actions")>()
+  ).build_reply_recipients,
 }));
 
 vi.mock("@/services/api/external_accounts", () => ({
@@ -1889,6 +1879,114 @@ describe("reply modal drafts around a send", () => {
 
     expect(mocks.create_draft).toHaveBeenCalled();
     expect(mocks.create_draft.mock.calls.at(-1)![0].subject).toBe("Dinner");
+  });
+
+  describe("reply draft recipients", () => {
+    beforeEach(() => {
+      mocks.create_draft.mockResolvedValue({
+        data: { id: "draft_1", version: 1 },
+      });
+      mocks.send_reply.mockResolvedValue(queued_send_result());
+    });
+
+    async function reopen(props: UseReplyModalProps) {
+      const saved = vi.mocked(props.on_draft_saved!).mock.calls[0][0];
+
+      await render_hook({ ...props, is_open: false });
+      await render_hook({ ...props, existing_draft: saved });
+      await attach_editor();
+    }
+
+    async function add_lee() {
+      await act(async () => {
+        latest!.dispatch_recipients({
+          type: "ADD",
+          field: "to",
+          email: "lee@example.com",
+        });
+      });
+    }
+
+    it.each(["before", "after"])(
+      "sends only to the replacement added %s autosave",
+      async (when) => {
+        const props = base_props();
+
+        await render_hook(props);
+        expect(latest!.recipients.to).toEqual(["sam@example.com"]);
+        await type_reply("<p>See you</p>");
+        await act(async () => {
+          latest!.dispatch_recipients({
+            type: "REMOVE",
+            field: "to",
+            email: "sam@example.com",
+          });
+        });
+        if (when === "before") await add_lee();
+        await advance(1_600);
+
+        const saved_to = when === "before" ? ["lee@example.com"] : [];
+
+        expect(mocks.create_draft.mock.calls[0][0].to_recipients).toEqual(
+          saved_to,
+        );
+        await reopen(props);
+        expect(latest!.recipients.to).toEqual(saved_to);
+        if (when === "after") await add_lee();
+        await act(async () => {
+          await latest!.handle_send();
+        });
+        expect(mocks.send_reply.mock.calls[0][0].to_recipients).toEqual([
+          "lee@example.com",
+        ]);
+        expect(mocks.undo_add.mock.calls[0][0].to).toEqual(["lee@example.com"]);
+      },
+    );
+
+    it("keeps cleared To, Cc and Bcc when reopening Reply All", async () => {
+      const props = base_props({
+        reply_all: true,
+        original_cc: ["dana@example.com"],
+      });
+
+      await render_hook(props);
+      expect(latest!.recipients.to).toEqual(["sam@example.com"]);
+      expect(latest!.recipients.cc).toEqual(["dana@example.com"]);
+      await type_reply("<p>See you</p>");
+      await act(async () => {
+        latest!.dispatch_recipients({
+          type: "ADD",
+          field: "bcc",
+          email: "archive@example.com",
+        });
+      });
+      await act(async () => {
+        for (const field of ["to", "cc", "bcc"] as const) {
+          latest!.dispatch_recipients({ type: "REMOVE_LAST", field });
+        }
+      });
+      await advance(1_600);
+      expect(mocks.create_draft.mock.calls[0][0]).toMatchObject({
+        to_recipients: [],
+        cc_recipients: [],
+        bcc_recipients: [],
+      });
+      await reopen(props);
+      expect(latest!.recipients).toEqual({ to: [], cc: [], bcc: [] });
+    });
+
+    it("restores saved Cc and Bcc even when To is empty", async () => {
+      const props = bcc_draft_props();
+
+      props.existing_draft!.content.to_recipients = [];
+      props.existing_draft!.content.cc_recipients = ["dana@example.com"];
+      await render_hook(props);
+      expect(latest!.recipients).toEqual({
+        to: [],
+        cc: ["dana@example.com"],
+        bcc: ["archive@example.com"],
+      });
+    });
   });
 
   it("preserves saved Bcc recipients when editing a reply from the thread", async () => {
