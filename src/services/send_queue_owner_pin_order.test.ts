@@ -46,6 +46,7 @@ const h = vi.hoisted(() => ({
   hidden_lookups: 0,
   lookup_code: "NOT_FOUND",
   broken: "",
+  broken_reads: Infinity,
   sealing_fails: false,
   send_simple: vi.fn(),
   queue_email: vi.fn(),
@@ -147,7 +148,9 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
     await import("@/tests/fixtures/storage_name_support")
   ).storage_name_support(h.store),
   encrypted_get: vi.fn(async (key: string) => {
-    if (h.broken && key.startsWith(h.broken)) throw new Error("unreadable");
+    if (h.broken && key.startsWith(h.broken) && h.broken_reads-- > 0) {
+      throw new Error("unreadable");
+    }
 
     return h.store.has(key)
       ? JSON.parse(JSON.stringify(h.store.get(key)))
@@ -441,6 +444,7 @@ beforeEach(() => {
   h.hidden_lookups = 0;
   h.lookup_code = "NOT_FOUND";
   h.broken = "";
+  h.broken_reads = Infinity;
   h.sealing_fails = false;
   h.store.clear();
   reset_storage_name_state();
@@ -1552,6 +1556,161 @@ describe("files for a contact", () => {
       await serve(3);
       await seal_file();
       await expect_review_for_each_named_key();
+    });
+
+    async function save_only_account_key(): Promise<void> {
+      await receive_ratchet_mail();
+      await save_earlier_key();
+      h.owner = owner.publicKey;
+      h.bundle = null;
+    }
+
+    async function publish_without_post_quantum_key(): Promise<void> {
+      await receive_ratchet_mail();
+      await check_and_pin_identity(CONTACT, keys.identity_public);
+      await save_earlier_key();
+      await publish("signed", false);
+      clear_ratchet_lookup_misses();
+    }
+
+    async function approve_only_account_key(): Promise<void> {
+      await receive_ratchet_mail();
+      await serve(3);
+      await send_text();
+      h.bundle = null;
+      forget_sessions();
+      clear_ratchet_lookup_misses();
+      await compose_and_send();
+      expect(prompt).toHaveBeenCalledTimes(1);
+    }
+
+    describe.each([
+      ["saved without message keys", save_only_account_key],
+      ["approved on its own", approve_only_account_key],
+      [
+        "published without a post-quantum key",
+        publish_without_post_quantum_key,
+      ],
+    ])("when the account key was %s", (_name, prepare) => {
+      async function write_text(): Promise<void> {
+        forget_sessions();
+        clear_ratchet_lookup_misses();
+        await expect(compose_and_send()).resolves.toMatchObject({
+          is_encrypted: true,
+        });
+      }
+
+      async function expect_text_held(): Promise<void> {
+        forget_sessions();
+        clear_ratchet_lookup_misses();
+        h.sealed_for = [];
+        await expect(send_with_grant()).rejects.toThrow(
+          en.errors.recipient_key_untrusted,
+        );
+        expect(h.sealed_for).toEqual([]);
+      }
+
+      beforeEach(async () => {
+        await prepare();
+        h.sealed_for = [];
+        prompt.mockClear();
+      });
+
+      it("text asks nothing while no message names another key", async () => {
+        for (let sent = 0; sent < 3; sent++) await write_text();
+        expect(h.sealed_for).toEqual(
+          Array(3).fill([owner.publicKey, h.own_key]),
+        );
+        expect(prompt).not.toHaveBeenCalled();
+      });
+
+      it("text asks nothing once a message proves the key", async () => {
+        await name_key(owner);
+        for (let sent = 0; sent < 3; sent++) await write_text();
+        expect(h.sealed_for).toEqual(
+          Array(3).fill([owner.publicKey, h.own_key]),
+        );
+        expect(prompt).not.toHaveBeenCalled();
+      });
+
+      it("text waits once for each other key a message names", async () => {
+        for (const [index, named] of ["ab", "cd"].entries()) {
+          await name_fingerprint(named.repeat(20));
+          await expect_text_held();
+          for (let sent = 0; sent < 3; sent++) await write_text();
+          expect(h.sealed_for).toEqual(
+            Array(3).fill([owner.publicKey, h.own_key]),
+          );
+          expect(prompt).toHaveBeenCalledTimes(index + 1);
+          expect(prompt).toHaveBeenLastCalledWith([
+            expect.objectContaining({
+              new_fingerprint: await owner_key_fingerprint(owner.publicKey),
+            }),
+          ]);
+        }
+      });
+
+      it("text goes out as before when saved message proofs are damaged", async () => {
+        await name_key(owner);
+        const damaged = [...h.store.keys()].filter((name) =>
+          name.startsWith(OWNER_KEY_EVIDENCE_PREFIX),
+        );
+
+        expect(damaged).not.toEqual([]);
+        for (const name of damaged) h.store.set(name, null);
+        for (let sent = 0; sent < 3; sent++) await write_text();
+        expect(h.sealed_for).toEqual(
+          Array(3).fill([owner.publicKey, h.own_key]),
+        );
+        expect(prompt).not.toHaveBeenCalled();
+      });
+
+      it("text goes out when reading message proofs fails once", async () => {
+        h.broken = OWNER_KEY_EVIDENCE_PREFIX;
+        h.broken_reads = 1;
+        await write_text();
+        expect(h.broken_reads).toBeLessThan(1);
+        expect(h.sealed_for).toEqual([[owner.publicKey, h.own_key]]);
+        expect(prompt).not.toHaveBeenCalled();
+      });
+
+      it("text can be sent again after reading message proofs kept failing", async () => {
+        forget_sessions();
+        clear_ratchet_lookup_misses();
+        h.broken = OWNER_KEY_EVIDENCE_PREFIX;
+        await expect(send_with_grant()).rejects.toThrow(
+          en.errors.key_trust_check_failed,
+        );
+        expect(h.sealed_for).toEqual([]);
+        h.broken = "";
+        await write_text();
+        expect(h.sealed_for).toEqual([[owner.publicKey, h.own_key]]);
+        expect(prompt).not.toHaveBeenCalled();
+      });
+
+      it("text stays back after a declined review", async () => {
+        await name_fingerprint("ab".repeat(20));
+        await expect_text_held();
+        prompt.mockImplementation(async () => false);
+        expect(
+          (await ensure_post_quantum_consent([CONTACT], SENDER)).proceed,
+        ).toBe(false);
+        expect(prompt).toHaveBeenCalledTimes(1);
+        await expect_text_held();
+      });
+
+      it("text and files share one answer", async () => {
+        await name_fingerprint("ab".repeat(20));
+        expect(await confirm_unconfirmed_keys([CONTACT])).toBe("trusted");
+        for (let sent = 0; sent < 3; sent++) await write_text();
+        expect(prompt).toHaveBeenCalledTimes(1);
+
+        await name_fingerprint("cd".repeat(20));
+        await expect_text_held();
+        await write_text();
+        await seal_file();
+        expect(prompt).toHaveBeenCalledTimes(2);
+      });
     });
 
     it("ask nothing after the safety number was compared", async () => {

@@ -245,6 +245,14 @@ export async function is_owner_evidence_readable(
   return (await read_evidence(slot).catch(() => null)) !== null;
 }
 
+export async function is_owner_evidence_damaged(
+  slot: ContactSlot,
+): Promise<boolean> {
+  const evidence = await read_evidence(slot).catch(() => read_evidence(slot));
+
+  return evidence === null;
+}
+
 export async function first_owner_key_proof(
   slot: ContactSlot,
   history: ContactRead<string[]>,

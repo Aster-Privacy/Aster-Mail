@@ -96,6 +96,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   read_peer_downgrade_floor: vi.fn(async () => h.floor),
 }));
 
+vi.mock("@/services/account_key_standing", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  is_account_key_unproven: vi.fn(async () => false),
+}));
+
 vi.mock("@/services/crypto/sender_history_refusal", () => ({
   is_account_key_only_from_mail: vi.fn(async () => false),
   note_account_key_used: vi.fn(async () => undefined),

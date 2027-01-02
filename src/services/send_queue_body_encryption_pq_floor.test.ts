@@ -76,6 +76,11 @@ vi.mock("./crypto/ratchet_identity_pin", () => ({
     },
 }));
 
+vi.mock("./account_key_standing", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  is_account_key_unproven: vi.fn(async () => false),
+}));
+
 vi.mock("./crypto/ratchet_manager", () => ({
   KeyPinUnavailableError: class extends Error {},
   RecipientPinUnreadableError: class extends Error {},
