@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DecryptedCalendarEvent } from "@/types/calendar";
+import type { DecryptedThreadMessage } from "@/types/thread";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -203,9 +206,6 @@ vi.mock("@/services/send_queue_encryption", () => ({
   }),
 }));
 
-import type { DecryptedCalendarEvent } from "@/types/calendar";
-import type { DecryptedThreadMessage } from "@/types/thread";
-
 import { create_scheduled_email } from "@/services/api/scheduled";
 import { send_invitations } from "@/services/calendar/invite_mail";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
@@ -276,9 +276,21 @@ function invite() {
     status: "confirmed",
     attendees: [{ ...HOST, response: "accepted", is_organizer: true }, GUEST],
     tags: [],
+    reminder_minutes: null,
+    color: null,
+    availability: "busy",
+    visibility: "default",
+    event_kind: "default",
+    is_completed: false,
+    working_location: null,
+    conference_url: "",
+    guests_can_modify: false,
+    guests_can_invite: true,
     guests_can_see_guests: true,
     recurrence: null,
     recurrence_exceptions: [],
+    recurrence_master_id: null,
+    occurrence_start: null,
     created_at: "2027-01-01T00:00:00.000Z",
     updated_at: "2027-01-01T00:00:00.000Z",
     uid: "uid-1",
