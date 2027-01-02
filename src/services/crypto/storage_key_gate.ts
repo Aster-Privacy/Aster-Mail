@@ -25,9 +25,22 @@ import { get_vault_from_memory } from "./memory_key_store";
 let runner: (() => void) | null = null;
 let verified_kek: string | null = null;
 let waiters: Array<() => void> = [];
+let first_step_pending = false;
 
 export function set_storage_key_runner(fn: (() => void) | null): void {
   runner = fn;
+}
+
+export function set_first_storage_step_pending(pending: boolean): void {
+  first_step_pending = pending;
+}
+
+export function is_first_storage_step_pending(): boolean {
+  return first_step_pending;
+}
+
+export function request_first_storage_step(): void {
+  if (first_step_pending) runner?.();
 }
 
 export function mark_storage_key_verified(data_kek: string | null): void {

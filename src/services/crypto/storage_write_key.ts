@@ -38,7 +38,10 @@ import {
   STORAGE_KDF_VERSION_STRETCHED,
 } from "./memory_key_store";
 
-import { wait_for_storage_key } from "./storage_key_gate";
+import {
+  is_first_storage_step_pending,
+  wait_for_storage_key,
+} from "./storage_key_gate";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -199,13 +202,10 @@ export function is_verifying_storage_key(
   );
 }
 
-export function is_storage_key_server_readable(): boolean {
-  const vault = get_vault_from_memory();
-
+export function is_message_copy_key_ready(): boolean {
   return (
-    !!vault?.data_kek &&
-    (is_public_mail_kek(vault.data_kek) ||
-      is_server_known_encoded(vault.data_kek, vault))
+    !is_first_storage_step_pending() &&
+    is_verifying_storage_key(get_vault_from_memory())
   );
 }
 

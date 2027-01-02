@@ -36,10 +36,13 @@ import {
   type IdentityEscrowKey,
   identity_escrow_row_id,
 } from "./identity_escrow";
-import { wait_for_storage_key } from "./storage_key_gate";
+import {
+  request_first_storage_step,
+  wait_for_storage_key,
+} from "./storage_key_gate";
 import {
   get_storage_write_key_bytes,
-  is_storage_key_server_readable,
+  is_message_copy_key_ready,
   load_storage_write_key_bytes,
   load_verifying_storage_key_bytes,
 } from "./storage_write_key";
@@ -227,7 +230,7 @@ export async function get_escrow_key(): Promise<CryptoKey | null> {
   return escrow_key_from(await load_storage_write_key_bytes());
 }
 
-async function get_verifying_escrow_key(): Promise<CryptoKey | null> {
+export async function get_verifying_escrow_key(): Promise<CryptoKey | null> {
   return escrow_key_from(await load_verifying_storage_key_bytes());
 }
 
@@ -541,6 +544,33 @@ async function post_escrow_entry(
   };
 }
 
+async function save_identity_copy(
+  dedupe_key: string,
+  payload: Uint8Array,
+  copies: ReturnType<typeof copy_scope>,
+): Promise<void> {
+  const current = (await identity_escrow_keys()).find(
+    ({ retired }) => !retired,
+  );
+
+  if (!current || !copies.current()) return;
+
+  const saved = await post_escrow_entry(
+    current.key,
+    identity_escrow_row_id(dedupe_key),
+    payload,
+    identity_escrow_aad(dedupe_key),
+  );
+
+  if (saved.stored) await copies.remember(dedupe_key);
+}
+
+export async function remove_identity_copy(dedupe_key: string): Promise<void> {
+  await api_client.delete(
+    `${API_BASE}/plaintext/${encodeURIComponent(identity_escrow_row_id(dedupe_key))}`,
+  );
+}
+
 export async function upload_to_escrow(
   dedupe_key: string,
   plaintext: string,
@@ -582,60 +612,76 @@ export async function save_escrow_copy(
 
   await wait_for_storage_key();
 
-  const key_was_waiting = is_storage_key_server_readable();
-  const escrow_key = await escrow_key_from(get_storage_write_key_bytes());
+  const was_ready = is_message_copy_key_ready();
+  const escrow_key = was_ready
+    ? await escrow_key_from(get_storage_write_key_bytes())
+    : null;
 
-  if (!escrow_key) return NOT_SAVED;
+  if (was_ready && !escrow_key) return NOT_SAVED;
 
-  if (key_was_waiting || is_storage_key_server_readable()) {
+  const encode_copy = async () => {
+    const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
+    const saved = await read_cached_opening(dedupe_key, binding);
+
+    return encode_bound_payload(
+      binding,
+      plaintext,
+      unconfirmed_sender,
+      downgraded,
+      {
+        ...(saved_key ? { sender_identity_key: saved_key } : {}),
+        ...(saved?.opening_gap !== undefined
+          ? { opening_gap: saved.opening_gap }
+          : {}),
+        ...opening,
+      },
+    );
+  };
+
+  const hold_copy = async (): Promise<SavedCopy> => {
     if (!copies.current()) return NOT_SAVED;
     await hold_escrow_copy(
       dedupe_key,
       { binding, unconfirmed_sender, downgraded, opening },
       since,
+    ).catch((caught) =>
+      ignore_error("services/crypto/message_escrow:hold_copy", caught),
     );
+    await save_identity_copy(dedupe_key, await encode_copy(), copies).catch(
+      (caught) =>
+        ignore_error("services/crypto/message_escrow:identity_copy", caught),
+    );
+    request_first_storage_step();
     void send_waiting_escrow_copies();
 
     return NOT_SAVED;
-  }
+  };
 
-  const saved_key = await get_cached_ratchet_sender_key(dedupe_key, binding);
-  const saved = await read_cached_opening(dedupe_key, binding);
+  if (!escrow_key) return hold_copy();
 
+  const payload = await encode_copy();
   const verifying_key = await get_verifying_escrow_key();
 
+  if (!verifying_key || !is_message_copy_key_ready()) return hold_copy();
   if (!copies.current()) return NOT_SAVED;
-  const bound_copy = verifying_key
-    ? await post_escrow_entry(
-        verifying_key,
-        bound_escrow_key(dedupe_key),
-        encode_bound_payload(
-          binding,
-          plaintext,
-          unconfirmed_sender,
-          downgraded,
-          {
-            ...(saved_key ? { sender_identity_key: saved_key } : {}),
-            ...(saved?.opening_gap !== undefined
-              ? { opening_gap: saved.opening_gap }
-              : {}),
-            ...opening,
-          },
-        ),
-        escrow_aad_v3(dedupe_key),
-      )
-    : null;
+  const bound_copy = await post_escrow_entry(
+    verifying_key,
+    bound_escrow_key(dedupe_key),
+    payload,
+    escrow_aad_v3(dedupe_key),
+  );
 
-  if (bound_copy?.stored) await copies.remember(dedupe_key);
+  if (bound_copy.stored) await copies.remember(dedupe_key);
   if (!copies.current()) return NOT_SAVED;
 
   if (
     stored_unbound_policy() === "refuse_unbound" ||
     (await unbound_escrow_writes_retired())
   ) {
-    return bound_copy ?? NOT_SAVED;
+    return bound_copy;
   }
 
+  if (!is_message_copy_key_ready()) return hold_copy();
   if (!copies.current()) return NOT_SAVED;
   const unbound_copy = await post_escrow_entry(
     escrow_key,
@@ -645,8 +691,8 @@ export async function save_escrow_copy(
   );
 
   return {
-    stored: unbound_copy.stored && bound_copy?.stored !== false,
-    durable: unbound_copy.durable && bound_copy?.durable !== false,
+    stored: unbound_copy.stored && bound_copy.stored,
+    durable: unbound_copy.durable && bound_copy.durable,
   };
 }
 
