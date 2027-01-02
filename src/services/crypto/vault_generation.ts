@@ -563,7 +563,9 @@ export function join_vault_history(
   );
 
   return write_store({
-    [pin_key(user_id)]: generation > 0 ? String(generation) : null,
+    ...(vault_generation(vault) >= own_generation
+      ? { [key_record_key(user_id)]: vault_key_record(user_id, marked) }
+      : {}),
     [lineage_key(user_id)]: JSON.stringify(
       union(
         read_lineage(earlier_id),
@@ -573,9 +575,7 @@ export function join_vault_history(
     ),
     [retired_key(user_id)]: JSON.stringify(retired),
     ...(read_generation_ready(earlier_id) ? { [ready_key(user_id)]: "1" } : {}),
-    ...(vault_generation(vault) >= own_generation
-      ? { [key_record_key(user_id)]: vault_key_record(user_id, marked) }
-      : {}),
+    [pin_key(user_id)]: generation > 0 ? String(generation) : null,
   });
 }
 

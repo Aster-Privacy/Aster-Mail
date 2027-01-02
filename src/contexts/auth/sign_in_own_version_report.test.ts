@@ -260,6 +260,7 @@ import { mark_account_bound_published } from "@/services/crypto/handshake_keys/b
 import { is_account_bound_reported } from "@/services/crypto/handshake_keys/own_version_report";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { generate_ratchet_keys } from "@/services/crypto/ratchet_keys";
+import { matches_return_address } from "@/services/crypto/return_address_note";
 
 const PASSWORD = "sign-in-report-passphrase";
 const FIRST = { id: "user-first", email: "first@example.test" };
@@ -348,6 +349,18 @@ afterEach(() => {
   unmount = null;
   clear_vault_from_memory();
 });
+
+it.each(["login", "add_account"] as const)(
+  "%s saves the address of the account it signs in",
+  async (action) => {
+    const page = await open_page();
+
+    if (action === "add_account") await sign_in(page, "login", FIRST);
+    await sign_in(page, action, SECOND);
+
+    expect(matches_return_address(SECOND.id, SECOND.email)).toBe(true);
+  },
+);
 
 describe("own version report with two accounts in one browser", () => {
   it.each([

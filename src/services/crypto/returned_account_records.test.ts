@@ -477,6 +477,42 @@ it.each([
   expect(read_earlier_ids(SECOND)).toEqual([FIRST]);
 });
 
+it("still opens a vault with a lower number after a join that wasn't saved", async () => {
+  const { privateKey } = await openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519Legacy",
+    userIDs: [{ email: "first@astermail.org" }],
+    format: "armored",
+  });
+  const own = (generation: number) =>
+    ({
+      ...random_key_vault(1, generation),
+      identity_key: privateKey,
+    }) as EncryptedVault;
+
+  await sign_in(FIRST, await seal(own(5)));
+  await end_session();
+  const save = localStorage.setItem.bind(localStorage);
+  const full = vi
+    .spyOn(localStorage, "setItem")
+    .mockImplementation((key, value) => {
+      if (key === `astermail_vault_key_record_${SECOND}`) {
+        throw new Error("full");
+      }
+      save(key, value);
+    });
+
+  expect(is_rolled_back_vault(SECOND, own(2))).toBe(false);
+  await sign_in(SECOND, await seal(own(2)));
+  expect(read_earlier_ids(SECOND)).toEqual([]);
+  full.mockRestore();
+  await end_session();
+
+  expect(is_rolled_back_vault(SECOND, own(2))).toBe(false);
+  await sign_in(SECOND, await seal(own(2)));
+  expect(read_earlier_ids(SECOND)).toEqual([FIRST]);
+});
+
 it("waits for the address when the account isn't listed yet", async () => {
   session.listed = false;
   await sign_in(FIRST, await seal(random_key_vault(1)));

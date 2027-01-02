@@ -1549,6 +1549,8 @@ export function use_auth_account_state() {
         return result;
       }
 
+      note_signed_in_address(user.id, user.email);
+
       const link_result = await link_account_device().catch(() => null);
 
       if (
