@@ -126,6 +126,7 @@ async function send_waiting_copy(
   const plaintext = await get_cached_ratchet_plaintext(
     dedupe_key,
     copy.binding,
+    { skip_unverified: true },
   );
 
   if (plaintext === null) return false;

@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   vault: {} as Record<string, unknown>,
   store: new Map<string, unknown>(),
   cached: new Map<string, string>(),
+  unverified: new Set<string>(),
   posted: [] as string[],
   bodies: [] as EscrowBody[],
   stored: true,
@@ -59,8 +60,14 @@ vi.mock("@/services/api/account_key", () => ({
 vi.mock("./ratchet_plaintext_cache", () => ({
   RETENTION_MS: 90 * 24 * 60 * 60 * 1000,
   get_cached_ratchet_sender_key: async () => null,
-  get_cached_ratchet_plaintext: async (key: string) =>
-    h.cached.get(key) ?? null,
+  get_cached_ratchet_plaintext: async (
+    key: string,
+    _binding?: unknown,
+    read: { skip_unverified?: boolean } = {},
+  ) =>
+    read.skip_unverified && h.unverified.has(key)
+      ? null
+      : (h.cached.get(key) ?? null),
   read_cached_opening: async () => null,
   set_cached_ratchet_plaintext: async () => undefined,
   is_cached_plaintext_foreign: async () => false,
@@ -159,6 +166,7 @@ beforeEach(() => {
   h.vault = readable_vault();
   h.store.clear();
   h.cached.clear();
+  h.unverified.clear();
   h.posted = [];
   h.bodies = [];
   h.stored = true;
@@ -250,6 +258,16 @@ describe("a saved copy before the storage key is replaced", () => {
 
     expect(h.posted).toEqual([]);
     expect(waiting()).toEqual(["m1"]);
+  });
+
+  it("is not sent from text that was saved again without its checks", async () => {
+    await save("m1");
+    h.cached.set("m1", "other text");
+    h.unverified.add("m1");
+    replace_key();
+    await send_waiting_escrow_copies();
+
+    expect(h.posted).toEqual([]);
   });
 
   it("is not sent for another account", async () => {
