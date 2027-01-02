@@ -1208,6 +1208,8 @@ export const it = {
       "Non è stato possibile caricare le tue impostazioni, quindi il messaggio non è stato inviato. Quando sei di nuovo connesso, riprova.",
     cannot_send_key_changed_offline:
       "La chiave di crittografia di un destinatario è cambiata mentre questo messaggio era in attesa di invio, quindi non è stato inviato.",
+    cannot_send_outside_unconfirmed:
+      "L'indirizzo di un destinatario ora è esterno ad Aster, quindi questo messaggio non è stato inviato. Per inviarlo senza crittografia end-to-end, invialo di nuovo e conferma quando Aster lo chiede.",
     failed_to_merge_contacts:
       "L'unione non è stata completata. Riprova. I contatti originali non sono cambiati.",
     enter_valid_emails: "Inserisci indirizzi email validi",

@@ -1033,6 +1033,8 @@ export const zh_CN = {
       "无法加载你的设置，因此邮件未发送。重新联网后，请重试。",
     cannot_send_key_changed_offline:
       "此邮件等待发送期间，某位收件人的加密密钥发生了变化，因此未发送。",
+    cannot_send_outside_unconfirmed:
+      "某位收件人的地址现在不属于 Aster，因此此邮件未发送。要在没有端到端加密的情况下发送，请重新发送，并在 Aster 询问时确认。",
     failed_to_merge_contacts: "合并未能完成。请重试。您原有的联系人未受影响。",
     enter_valid_emails: "输入有效的邮箱地址",
     enter_contact_details: "输入联系人详情",

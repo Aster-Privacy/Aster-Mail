@@ -2463,6 +2463,7 @@ export interface CommonTranslations {
   offline_password_protected_unavailable: string;
   offline_settings_unavailable: string;
   cannot_send_key_changed_offline: string;
+  cannot_send_outside_unconfirmed: string;
   failed_to_merge_contacts: string;
   enter_valid_emails: string;
   enter_contact_details: string;

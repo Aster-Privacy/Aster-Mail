@@ -102,6 +102,12 @@ vi.mock("@/services/api/client", () => ({
   },
 }));
 
+const waiting_copies = vi.hoisted(() => ({ sent: vi.fn(async () => {}) }));
+
+vi.mock("../waiting_escrow_copies", () => ({
+  send_waiting_escrow_copies: waiting_copies.sent,
+}));
+
 vi.mock("../vault_key_fingerprints", () => ({
   collect_vault_key_fingerprints: async () => [],
 }));
@@ -240,6 +246,7 @@ describe("storage key gate", () => {
     server.online = false;
 
     const writer = track_writer();
+    waiting_copies.sent.mockClear();
     const offline = await run_vault_step(PASSWORD);
 
     await settle();
@@ -251,7 +258,10 @@ describe("storage key gate", () => {
 
     server.online = true;
 
+    expect(waiting_copies.sent).not.toHaveBeenCalled();
+
     const online = await run_vault_step(PASSWORD);
+    expect(waiting_copies.sent).toHaveBeenCalled();
 
     await writer.promise;
 

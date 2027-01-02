@@ -77,6 +77,7 @@ import {
   wake_storage_key_waiters,
 } from "../storage_key_gate";
 import { rewrap_legacy_entries } from "../encrypted_storage";
+import { send_waiting_escrow_copies } from "../waiting_escrow_copies";
 
 import { get_current_account } from "@/services/account_manager";
 import { api_client } from "@/services/api/client";
@@ -216,6 +217,7 @@ export function run_vault_step(
       if (outcome.status !== "skipped") {
         mark_storage_key_verified(outcome.vault.data_kek ?? null);
         set_rotation_pending(false);
+        void send_waiting_escrow_copies();
       } else if (STEP_RELEASES_GATE.has(outcome.reason)) {
         mark_storage_key_verified(get_vault_from_memory()?.data_kek ?? null);
         set_rotation_pending(!memory_key_is_random());

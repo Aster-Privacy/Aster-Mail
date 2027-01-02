@@ -65,6 +65,9 @@ const hoisted = vi.hoisted(() => ({
     } as Record<string, boolean> | null,
   },
   vault: { value: null as unknown },
+  route_accepted: { value: true },
+  can_ask_route: { value: true },
+  on_queue_opened: { value: null as (() => void) | null },
   saved_key_address: { value: null as string | null },
   create_context: vi.fn((..._args: unknown[]) => "ctx_1"),
   save_draft: vi.fn(
@@ -134,8 +137,11 @@ vi.mock("@/services/crypto/secure_storage", () => ({
       n: "nonce",
       c: Buffer.from(data, "utf8").toString("base64"),
     }),
-  device_decrypt: async (sealed: string) =>
-    Buffer.from(JSON.parse(sealed).c, "base64").toString("utf8"),
+  device_decrypt: async (sealed: string) => {
+    hoisted.on_queue_opened.value?.();
+
+    return Buffer.from(JSON.parse(sealed).c, "base64").toString("utf8");
+  },
 }));
 
 vi.mock("@/services/send_queue_encryption", () => ({
@@ -153,7 +159,13 @@ vi.mock("@/services/recipient_classification", () => ({
 }));
 
 vi.mock("@/services/key_trust_consent", () => ({
+  can_ask_key_trust: () => hoisted.can_ask_route.value,
   find_key_fingerprint_changes: async () => hoisted.key_changes.value,
+  settle_recipient_routes: async (recipients: string[]) => {
+    await hoisted.classify_recipients(recipients, { require_resolved: true });
+
+    return hoisted.route_accepted.value;
+  },
 }));
 
 vi.mock("@/services/post_quantum_consent", () => ({
@@ -914,6 +926,9 @@ describe("offline queue replay gates", () => {
     hoisted.classify_recipients.mockReset();
     hoisted.classify_recipients.mockResolvedValue(undefined);
     hoisted.key_changes.value = [];
+    hoisted.route_accepted.value = true;
+    hoisted.can_ask_route.value = true;
+    hoisted.on_queue_opened.value = null;
     hoisted.can_ask.value = true;
     hoisted.ensure_post_quantum_consent.mockReset();
     hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: true });
@@ -1448,6 +1463,102 @@ describe("offline queue replay gates", () => {
       ).post_quantum_grant,
     ).toBe(grant);
   });
+
+  it("explains a replay whose outside route was declined", async () => {
+    hoisted.route_accepted.value = false;
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["me@own-domain.example"] })]),
+    );
+
+    await process_offline_queue();
+
+    const failed = await get_failed_actions();
+
+    expect(hoisted.execute_send).not.toHaveBeenCalled();
+    expect(hoisted.execute_external_send).not.toHaveBeenCalled();
+    expect(await get_queue()).toHaveLength(0);
+    expect(failed).toHaveLength(1);
+    expect(failed[0].last_error).toContain("send it again and confirm");
+  });
+
+  it("keeps a replay queued until the outside route can be asked about", async () => {
+    hoisted.route_accepted.value = false;
+    hoisted.can_ask_route.value = false;
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["me@own-domain.example"] })]),
+    );
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await process_offline_queue();
+    }
+
+    const queue = await get_queue();
+
+    expect(queue).toHaveLength(1);
+    expect(queue[0].retry_count).toBe(0);
+
+    hoisted.route_accepted.value = true;
+    await process_offline_queue();
+
+    expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+    expect(await get_queue()).toHaveLength(0);
+  });
+
+  it("keeps a replay queued when the question becomes available too late", async () => {
+    hoisted.route_accepted.value = false;
+    hoisted.can_ask_route.value = false;
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify([send_payload({ to: ["me@own-domain.example"] })]),
+    );
+
+    hoisted.on_queue_opened.value = () => {
+      if (hoisted.classify_recipients.mock.calls.length > 0) {
+        hoisted.can_ask_route.value = true;
+      }
+    };
+
+    await process_offline_queue();
+    hoisted.on_queue_opened.value = null;
+
+    const queue = await get_queue();
+
+    expect(hoisted.can_ask_route.value).toBe(true);
+    expect(await get_failed_actions()).toEqual([]);
+    expect(queue).toHaveLength(1);
+    expect(queue[0].retry_count).toBe(0);
+  });
+
+  it.each([true, false])(
+    "leaves a message alone that another tab finished during the question, answered %s",
+    async (accepted) => {
+      hoisted.route_accepted.value = accepted;
+      const later = send_payload({ to: ["next@own-domain.example"] });
+
+      later.id = "later";
+      localStorage.setItem(
+        SCOPED_KEY_A,
+        JSON.stringify([
+          send_payload({ to: ["me@own-domain.example"] }),
+          later,
+        ]),
+      );
+      hoisted.classify_recipients.mockImplementationOnce(async () => {
+        localStorage.setItem(SCOPED_KEY_A, JSON.stringify([later]));
+      });
+      hoisted.classify_recipients.mockImplementationOnce(async () => {
+        hoisted.route_accepted.value = true;
+      });
+
+      await process_offline_queue();
+
+      expect(await get_failed_actions()).toEqual([]);
+      expect(hoisted.execute_external_send).toHaveBeenCalledTimes(1);
+      expect(await get_queue()).toHaveLength(0);
+    },
+  );
 
   it("fails a replay for good when post-quantum consent is declined", async () => {
     hoisted.ensure_post_quantum_consent.mockResolvedValue({ proceed: false });

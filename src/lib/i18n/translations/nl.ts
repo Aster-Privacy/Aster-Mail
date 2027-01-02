@@ -1181,6 +1181,8 @@ export const nl = {
       "Je instellingen konden niet worden geladen, dus het bericht is niet verstuurd. Probeer het opnieuw zodra je weer verbinding hebt.",
     cannot_send_key_changed_offline:
       "De versleutelingssleutel van een ontvanger is gewijzigd terwijl dit bericht wachtte op verzending, dus het is niet verstuurd.",
+    cannot_send_outside_unconfirmed:
+      "Het adres van een ontvanger ligt nu buiten Aster, dus dit bericht is niet verzonden. Als je het zonder end-to-end-versleuteling wilt verzenden, verzend je het opnieuw en bevestig je dit wanneer Aster erom vraagt.",
     failed_to_merge_contacts:
       "Het samenvoegen is niet voltooid. Probeer het opnieuw. Je oorspronkelijke contacten zijn ongewijzigd.",
     enter_valid_emails: "Voer geldige e-mailadressen in",
