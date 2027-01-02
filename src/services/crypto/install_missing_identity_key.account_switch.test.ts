@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   vault_owner: "user-a" as string | null,
   session_user: "user-a" as string | null,
   on_sync: () => undefined as void,
+  locked: false,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
@@ -40,7 +41,14 @@ vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
 }));
 
 vi.mock("@/services/crypto/vault_write_lock", () => ({
-  with_vault_write_lock: <T>(run: () => Promise<T>) => run(),
+  with_vault_write_lock: async <T>(run: () => Promise<T>) => {
+    h.locked = true;
+    try {
+      return await run();
+    } finally {
+      h.locked = false;
+    }
+  },
 }));
 
 vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
@@ -78,6 +86,7 @@ vi.mock("@/services/account_manager", () => ({
       : null,
 }));
 
+const { register_key_publish_prompt } = await import("./key_publish_step_up");
 const { install_missing_identity_key } =
   await import("./install_missing_identity_key");
 
@@ -142,5 +151,27 @@ describe("identity key install across an account switch", () => {
     ).toBe(false);
     expect(h.send).not.toHaveBeenCalled();
     expect(h.labels).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password after the vault lock is released", async () => {
+    h.send.mockImplementation(async (_key: unknown, proof?: unknown) =>
+      proof
+        ? { data: { success: true } }
+        : { error: "refused", code: "STEP_UP_REQUIRED" },
+    );
+    const locked_while_asking: boolean[] = [];
+    const unregister = register_key_publish_prompt(async (_purpose, submit) => {
+      locked_while_asking.push(h.locked);
+      await submit({ password_hash: "hash" });
+    });
+
+    expect(
+      await install_missing_identity_key("user-a@example.com", "Test"),
+    ).toBe(true);
+    expect(locked_while_asking).toEqual([false]);
+    expect(h.send).toHaveBeenCalledTimes(2);
+    expect(h.save).toHaveBeenCalledTimes(1);
+    expect(h.bundle).toHaveBeenCalledTimes(1);
+    unregister();
   });
 });
