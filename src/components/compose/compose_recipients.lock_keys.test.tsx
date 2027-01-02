@@ -156,10 +156,31 @@ function render_field(scope: RecipientLockScope, recipients: string[]): void {
   );
 }
 
-async function settle(): Promise<void> {
-  for (let i = 0; i < 20; i++) {
+const CHECK_LIMIT_MS = 20000;
+
+function unfinished_checks(scope: RecipientLockScope): string[] {
+  const statuses = new Map(
+    [...scope.fields.values()].flatMap((field) =>
+      [...field].map(([email, entry]) => [email, entry.status] as const),
+    ),
+  );
+
+  return ALL.filter((email) =>
+    [undefined, "checking", "unknown"].includes(statuses.get(email)),
+  );
+}
+
+async function wait_for_checks(scope: RecipientLockScope): Promise<void> {
+  const deadline = Date.now() + CHECK_LIMIT_MS;
+
+  while (unfinished_checks(scope).length > 0) {
+    if (Date.now() > deadline) {
+      throw new Error(
+        `key checks not finished: ${unfinished_checks(scope).join(", ")}`,
+      );
+    }
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 10));
     });
   }
 }
@@ -207,7 +228,7 @@ describe("recipient lock with real key checks", () => {
     const scope = create_recipient_lock_scope();
 
     act(() => render_field(scope, ALL));
-    await settle();
+    await wait_for_checks(scope);
 
     expect(collect_pgp_recipients(scope, ALL, null)).toEqual([SAVED]);
   });
@@ -216,7 +237,7 @@ describe("recipient lock with real key checks", () => {
     const scope = create_recipient_lock_scope();
 
     act(() => render_field(scope, ALL));
-    await settle();
+    await wait_for_checks(scope);
 
     for (const recipient of ALL) {
       const copies = await build_client_pgp_copies(
