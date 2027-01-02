@@ -50,6 +50,7 @@ import {
   carry_displaced_ratchet_keys,
   current_ratchet_key_set,
   merge_ratchet_key_history,
+  retain_replaced_pq_secret,
   retain_replaced_ratchet_keys,
   vault_holds_ratchet_keys,
 } from "./ratchet_key_continuity";
@@ -57,7 +58,11 @@ import {
   clear_all_ratchet_states,
   prune_ratchet_archives,
 } from "./ratchet_state_store";
-import { report_envelope_capability_if_due } from "./envelope_capability";
+import {
+  ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS,
+  report_again_after,
+  report_envelope_capability_if_due,
+} from "./envelope_capability";
 import { with_vault_write_lock } from "./vault_write_lock";
 import { complete_p256_private_jwk } from "./p256_jwk";
 import {
@@ -183,6 +188,8 @@ let archives_pruned_at = 0;
 
 const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
+const REPAIR_RETRY_MS = 10 * 60 * 1000;
+
 async function report_capability(): Promise<void> {
   try {
     const account = await get_current_account();
@@ -211,18 +218,24 @@ async function report_capability(): Promise<void> {
 
     if (!result || result.identity_verified) return;
 
-    await with_vault_write_lock(async () => {
+    report_again_after(user_id, REPAIR_RETRY_MS);
+
+    const is_repaired = await with_vault_write_lock(async () => {
       const freshness = await sync_vault_with_server();
 
-      if (freshness.status === "unverified") return;
+      if (freshness.status === "unverified") return false;
 
       const vault =
         freshness.status === "adopted"
           ? freshness.vault
           : get_vault_from_memory();
 
-      if (vault) await upload_prekey_bundle_with_retry(vault);
+      return vault ? upload_prekey_bundle_with_retry(vault) : false;
     });
+
+    if (is_repaired) {
+      report_again_after(user_id, ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS);
+    }
   } catch {
     return;
   }
@@ -1082,6 +1095,20 @@ async function run_locked_with_vault(
       clear_states = true;
     }
 
+    const replaced_identity =
+      (await usable_private_key(vault.ratchet_identity_key)) ??
+      (kept_identity?.public_b64 === vault.ratchet_identity_public
+        ? kept_identity
+        : null);
+
+    next_vault.ratchet_previous_keys = retain_replaced_pq_secret(
+      {
+        ...vault,
+        ratchet_identity_key: replaced_identity?.jwk,
+        ratchet_identity_public: replaced_identity?.public_b64,
+      },
+      next_vault,
+    );
     next_vault.ratchet_regen_v4_done = true;
 
     const { encrypted_vault, vault_nonce } = await encrypt_vault(

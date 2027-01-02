@@ -98,6 +98,7 @@ import {
   publish_address_entries,
 } from "./address_identity_directory";
 import { derive_address_key } from "./address_sender_identity";
+import { were_address_rows_tried } from "./address_lane_keys";
 import {
   open_lane_key_private,
   verify_lane_key_record,
@@ -198,7 +199,11 @@ describe("address entries and lane keys together", () => {
   it("publishes no lane key for an alias whose entry is not active", async () => {
     server.active.add(ALIASES[0]);
 
-    await publish_address_entries(vault, [ALIASES[0], INACTIVE_ALIAS]);
+    expect(
+      await publish_address_entries(vault, [ALIASES[0], INACTIVE_ALIAS]),
+    ).toBe(true);
+    expect(were_address_rows_tried(vault, ALIASES[0])).toBe(true);
+    expect(were_address_rows_tried(vault, INACTIVE_ALIAS)).toBe(false);
 
     const account = account_key_set(vault)!;
     const inactive = derive_address_key_set(account, INACTIVE_ALIAS)!;
@@ -215,9 +220,9 @@ describe("address entries and lane keys together", () => {
     server.active.add(ALIASES[2]);
     server.lane_unavailable = true;
 
-    await expect(
-      publish_address_entries(vault, [ALIASES[2]]),
-    ).resolves.toBeUndefined();
+    await expect(publish_address_entries(vault, [ALIASES[2]])).resolves.toBe(
+      true,
+    );
     await publish_address_entries(vault, [ALIASES[2]]);
 
     expect(

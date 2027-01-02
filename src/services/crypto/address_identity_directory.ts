@@ -29,7 +29,10 @@ import {
   verify_address_entry,
   type AddressEntryKeys,
 } from "./address_identity_entry";
-import { ensure_address_lane_keys } from "./address_lane_keys";
+import {
+  ensure_address_lane_keys,
+  were_address_rows_tried,
+} from "./address_lane_keys";
 import {
   sign_entry_owner,
   verify_entry_owner,
@@ -385,36 +388,58 @@ async function refusal_hold_key(
 async function publish_unless_held(
   vault: EncryptedVault,
   address: string,
-): Promise<void> {
+): Promise<boolean> {
   const key = await refusal_hold_key(vault, address);
   const holds = read_refusal_holds();
 
-  if (holds[key]) return;
+  if (holds[key]) return true;
 
   await ensure_address_entry(vault, address);
 
-  if (published_states.get(address)?.rejected !== true) return;
+  if (published_states.get(address)?.rejected !== true) return false;
 
   const latest = read_refusal_holds();
 
   latest[key] = Date.now() + REFUSAL_HOLD_MS;
   write_refusal_holds(latest);
+
+  return true;
+}
+
+function has_settled_rows(
+  vault: EncryptedVault,
+  address: string,
+  is_held: boolean,
+): boolean {
+  const state = published_states.get(address)?.state;
+
+  return state === "active"
+    ? were_address_rows_tried(vault, address)
+    : state === "inactive" || is_held;
 }
 
 export async function publish_address_entries(
   vault: EncryptedVault,
   addresses: string[],
-): Promise<void> {
+): Promise<boolean> {
   const unique = new Set(
     addresses.map(normalize_identity_address).filter(Boolean),
   );
 
-  for (const address of unique) {
-    if (Date.now() < unsupported_until) return;
-    if (Date.now() < paused_until) return;
+  let are_rows_tried = true;
 
-    await publish_unless_held(vault, address).catch(() => undefined);
+  for (const address of unique) {
+    if (Date.now() < unsupported_until) return false;
+    if (Date.now() < paused_until) return false;
+
+    const is_held = await publish_unless_held(vault, address).catch(
+      () => false,
+    );
+
+    are_rows_tried &&= has_settled_rows(vault, address, is_held);
   }
+
+  return are_rows_tried && Date.now() >= unsupported_until;
 }
 
 export async function refresh_held_address_entry(

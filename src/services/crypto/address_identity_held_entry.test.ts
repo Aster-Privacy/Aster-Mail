@@ -41,6 +41,7 @@ vi.mock("./address_identity_entry", () => ({
 
 vi.mock("./address_lane_keys", () => ({
   ensure_address_lane_keys: async () => undefined,
+  were_address_rows_tried: () => true,
 }));
 
 vi.mock("./address_entry_owner_binding", () => ({

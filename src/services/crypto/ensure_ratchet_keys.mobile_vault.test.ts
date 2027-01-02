@@ -34,6 +34,8 @@ const h = vi.hoisted(() => ({
   put_calls: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
   identity_regenerations: 0,
   uploaded: [] as EncryptedVault[],
+  upload_works: true,
+  reports: 0,
   history: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
   history_reachable: true,
   published: null as Record<string, string> | null,
@@ -51,6 +53,8 @@ vi.mock("./memory_key_store", () => ({
   get_vault_owner_id: () => null,
   get_vault_from_memory: () => h.state.vault,
   get_passphrase_from_memory: () => h.state.passphrase,
+  get_passphrase_bytes: () => new Uint8Array(32).fill(1),
+  wait_for_keys_ready: async () => {},
   store_vault_in_memory: async (vault: EncryptedVault) => {
     h.state.vault = vault;
   },
@@ -76,12 +80,12 @@ vi.mock("./ratchet_manager", () => ({
     pq_identity_seed: "added-pq-seed",
   }),
   derive_pq_identity_from_seed: (seed: string) =>
-    seed === "existing-pq-seed"
-      ? {
-          pq_identity_secret: "existing-pq-secret",
-          pq_identity_public: "existing-pq-public",
-        }
-      : null,
+    ["existing", "other"]
+      .filter((name) => seed === `${name}-pq-seed`)
+      .map((name) => ({
+        pq_identity_secret: `${name}-pq-secret`,
+        pq_identity_public: `${name}-pq-public`,
+      }))[0] ?? null,
 }));
 
 vi.mock("../account_manager", () => ({
@@ -94,7 +98,7 @@ vi.mock("./ratchet_prekey_bundle", () => ({
   upload_prekey_bundle_result: async (vault: EncryptedVault) => {
     h.uploaded.push(vault);
 
-    return { ok: true };
+    return { ok: h.upload_works };
   },
 }));
 
@@ -111,7 +115,12 @@ vi.mock("../api/client", () => ({
 
       return {};
     },
-    post: async () => ({ data: {} }),
+    post: async (url: string) => {
+      if (!url.endsWith("/envelope-capability")) return { data: {} };
+      h.reports += 1;
+
+      return { data: { success: true, identity_verified: false } };
+    },
     get: async (url: string) => {
       if (url.endsWith("/keys/vault/history")) {
         return h.history_reachable
@@ -151,6 +160,9 @@ vi.mock("../api/client", () => ({
 }));
 
 import { ensure_ratchet_keys } from "./ensure_ratchet_keys";
+
+import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import vectors from "@/tests/fixtures/inbound_envelope_vectors.json";
 
 const PASSWORD = "account-password";
 
@@ -528,6 +540,99 @@ describe("sign-in with a vault that has no identity", () => {
     expect(saved.ratchet_pq_identity_public).toBe("existing-pq-public");
   });
 
+  it("keeps a post-quantum secret that has no identity when it creates one", async () => {
+    await seed_signed_in_vault({
+      ...without_identity(await complete_vault()),
+      ratchet_pq_identity_key: "held-pq-secret",
+      ratchet_pq_identity_public: "held-pq-public",
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+    expect(h.identity_regenerations).toBe(1);
+    expect((await server_vault()).ratchet_previous_keys).toContainEqual(
+      expect.objectContaining({ ratchet_pq_identity_key: "held-pq-secret" }),
+    );
+  });
+
+  it("keeps a seed-only post-quantum secret when it restores another set", async () => {
+    const first = await complete_vault();
+
+    await publish_from_first_client(first);
+    await seed_signed_in_vault({
+      ...first,
+      ratchet_identity_key: "{}",
+      ratchet_pq_identity_key: undefined,
+      ratchet_pq_identity_public: undefined,
+      ratchet_pq_identity_seed: "other-pq-seed",
+    });
+
+    expect(await ensure_ratchet_keys()).toBe(true);
+
+    const saved = await server_vault();
+
+    expect(saved.ratchet_identity_key).toBe(first.ratchet_identity_key);
+    expect(saved.ratchet_pq_identity_seed).toBe("existing-pq-seed");
+    expect(saved.ratchet_previous_keys).toContainEqual(
+      expect.objectContaining({ ratchet_pq_identity_seed: "other-pq-seed" }),
+    );
+  });
+
+  it("opens an earlier hybrid message after it replaces an incomplete set", async () => {
+    const identity_jwk = JSON.stringify({
+      kty: "EC",
+      crv: "P-256",
+      d: vectors.recipient_p256_private_scalar_b64
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, ""),
+    });
+
+    for (const identity_public of [
+      vectors.recipient_p256_public_sec1_b64,
+      undefined,
+    ]) {
+      reset_server();
+      await seed_signed_in_vault({
+        ...(await complete_vault()),
+        ratchet_identity_key: identity_jwk,
+        ratchet_identity_public: identity_public,
+        ratchet_signed_prekey: undefined,
+        ratchet_signed_prekey_public: undefined,
+        ratchet_pq_identity_key:
+          vectors.recipient_ml_kem768_decapsulation_key_b64,
+        ratchet_pq_identity_public: undefined,
+        ratchet_pq_identity_seed: undefined,
+      });
+
+      expect(await ensure_ratchet_keys()).toBe(true);
+
+      const saved = await server_vault();
+
+      expect(saved.ratchet_pq_identity_key).toBe("added-pq-secret");
+      expect(saved.ratchet_previous_keys).toContainEqual(
+        expect.objectContaining({
+          ratchet_identity_key: identity_jwk,
+          ratchet_identity_public: vectors.recipient_p256_public_sec1_b64,
+          ratchet_pq_identity_key:
+            vectors.recipient_ml_kem768_decapsulation_key_b64,
+        }),
+      );
+
+      h.state.vault = {
+        ...saved,
+        ...(await complete_vault()),
+        ratchet_previous_keys: saved.ratchet_previous_keys,
+      };
+
+      expect(
+        await decrypt_mail_envelope(
+          vectors.pq_hybrid.envelope_b64,
+          vectors.pq_hybrid.nonce_b64,
+        ),
+      ).toMatchObject(JSON.parse(vectors.plaintext_utf8));
+    }
+  });
+
   it("creates an identity when no saved copy matches", async () => {
     const unsaved = await complete_vault();
 
@@ -624,5 +729,42 @@ describe("a vault that lost the seed of its post-quantum key", () => {
       ratchet_identity_public: vault.ratchet_identity_public,
       ratchet_pq_identity_key: "existing-pq-secret",
     });
+  });
+});
+
+describe("a repair after a report the server could not verify", () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+  const sign_in = async (wait_ms: number) => {
+    vi.useFakeTimers({ now: Date.now() + wait_ms, toFake: ["Date"] });
+    try {
+      await ensure_ratchet_keys();
+      await settle();
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+
+  beforeEach(() => {
+    reset_server();
+    h.reports = 0;
+    h.upload_works = true;
+  });
+
+  it("repeats the repair after a wait when the upload failed", async () => {
+    await seed_signed_in_vault(await complete_vault());
+    await sign_in(0);
+
+    h.reports = 0;
+    localStorage.removeItem("astermail_envelope_capability_reported_user-A");
+    h.upload_works = false;
+    await sign_in(0);
+    await sign_in(60_000);
+    expect(h.reports).toBe(1);
+
+    h.upload_works = true;
+    await sign_in(11 * 60_000);
+    expect(h.reports).toBe(2);
+    await sign_in(30 * 60_000);
+    expect(h.reports).toBe(2);
   });
 });
