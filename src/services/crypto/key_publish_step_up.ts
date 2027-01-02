@@ -35,7 +35,7 @@ export type KeyPublishSubmit = (
 export type KeyPublishPrompt = (
   purpose: KeyPublishPurpose,
   submit: KeyPublishSubmit,
-) => Promise<void>;
+) => Promise<void | "replaced">;
 
 export type KeyPublishAttempt<T> =
   { status: "finished"; value: T } | { status: "step_up_refused" };
@@ -43,7 +43,8 @@ export type KeyPublishAttempt<T> =
 export type KeyPublishOutcome<T> =
   | { status: "finished"; value: T }
   | { status: "declined" }
-  | { status: "no_prompt" };
+  | { status: "no_prompt" }
+  | { status: "replaced" };
 
 export const KEY_PUBLISH_DECLINED = "KEY_PUBLISH_DECLINED";
 export const KEY_PUBLISH_NO_PROMPT = "KEY_PUBLISH_NO_PROMPT";
@@ -93,6 +94,10 @@ export function is_step_up_refusal(response: {
   );
 }
 
+function is_finished<T>(outcome: KeyPublishOutcome<T>): boolean {
+  return outcome.status === "finished";
+}
+
 export async function with_key_publish_proof<T>(
   purpose: KeyPublishPurpose,
   attempt: (proof?: ReauthProof) => Promise<KeyPublishAttempt<T>>,
@@ -112,7 +117,7 @@ export async function with_key_publish_proof<T>(
 
   let outcome: KeyPublishOutcome<T> = { status: "declined" };
 
-  await handler(purpose, async (credentials) => {
+  const closed = await handler(purpose, async (credentials) => {
     if (outcome.status === "finished") return true;
 
     const result = await attempt(to_reauth_proof(credentials));
@@ -122,6 +127,10 @@ export async function with_key_publish_proof<T>(
 
     return true;
   });
+
+  if (closed === "replaced" && !is_finished(outcome)) {
+    return { status: "replaced" };
+  }
 
   return outcome;
 }

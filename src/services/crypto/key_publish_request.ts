@@ -25,7 +25,9 @@ import {
   with_key_publish_proof,
   type KeyPublishAttempt,
 } from "@/services/crypto/key_publish_step_up";
+import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { publish_owner_is_current } from "@/services/crypto/publish_owner";
+import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
 
 const ASK_AGAIN_AFTER_MS = 24 * 60 * 60 * 1000;
 const DECLINED_AT_PREFIX = "aster_key_publish_declined_at:";
@@ -65,12 +67,41 @@ export function allow_key_publish_request(owner_user_id: string): void {
   }
 }
 
+export interface KeyToPublish {
+  pgp_key_data: Record<string, unknown>;
+  identity_key: string;
+  owner_user_id: string;
+}
+
+async function is_identity_key_current(identity_key: string): Promise<boolean> {
+  const { sync_vault_with_server } =
+    await import("@/services/crypto/ensure_ratchet_keys");
+  const freshness = await sync_vault_with_server();
+
+  if (freshness.status === "unverified") return false;
+
+  const vault =
+    freshness.status === "adopted" ? freshness.vault : get_vault_from_memory();
+
+  return vault?.identity_key === identity_key;
+}
+
 async function send_key(
-  pgp_key_data: Record<string, unknown>,
-  owner_user_id: string,
+  key: KeyToPublish,
   proof?: ReauthProof,
 ): Promise<KeyPublishAttempt<boolean>> {
-  if (!(await publish_owner_is_current(owner_user_id))) {
+  return with_vault_write_lock(() => send_key_under_lock(key, proof));
+}
+
+async function send_key_under_lock(
+  { pgp_key_data, identity_key, owner_user_id }: KeyToPublish,
+  proof?: ReauthProof,
+): Promise<KeyPublishAttempt<boolean>> {
+  if (
+    !(await publish_owner_is_current(owner_user_id)) ||
+    !(await is_identity_key_current(identity_key)) ||
+    !(await publish_owner_is_current(owner_user_id))
+  ) {
     return { status: "finished", value: false };
   }
 
@@ -90,11 +121,12 @@ async function send_key(
 }
 
 export async function publish_key_with_request(
-  pgp_key_data: Record<string, unknown>,
-  owner_user_id: string,
+  key: KeyToPublish,
 ): Promise<boolean> {
+  const { owner_user_id } = key;
+
   if (asked_owner_ids.has(owner_user_id) || declined_recently(owner_user_id)) {
-    const attempt = await send_key(pgp_key_data, owner_user_id);
+    const attempt = await send_key(key);
 
     return attempt.status === "finished" && attempt.value;
   }
@@ -102,7 +134,7 @@ export async function publish_key_with_request(
   const outcome = await with_key_publish_proof<boolean>(
     "identity_repair",
     async (proof) => {
-      const attempt = await send_key(pgp_key_data, owner_user_id, proof);
+      const attempt = await send_key(key, proof);
 
       if (attempt.status === "step_up_refused") {
         asked_owner_ids.add(owner_user_id);
@@ -123,7 +155,13 @@ export async function publish_key_with_request(
     },
   );
 
-  if (outcome.status === "declined") remember_decline(owner_user_id);
+  if (outcome.status === "replaced") asked_owner_ids.delete(owner_user_id);
+  if (
+    outcome.status === "declined" &&
+    (await publish_owner_is_current(owner_user_id))
+  ) {
+    remember_decline(owner_user_id);
+  }
 
   return outcome.status === "finished" && outcome.value;
 }

@@ -839,9 +839,9 @@ export async function set_external_key_published(
   return {
     ok: false,
     code:
-      outcome.status === "declined"
-        ? KEY_PUBLISH_DECLINED
-        : KEY_PUBLISH_NO_PROMPT,
+      outcome.status === "no_prompt"
+        ? KEY_PUBLISH_NO_PROMPT
+        : KEY_PUBLISH_DECLINED,
   };
 }
 

@@ -247,17 +247,25 @@ async function publish_installed_key(
 
   const { publish_key_with_request } =
     await import("@/services/crypto/key_publish_request");
-  const published = await publish_key_with_request(
-    pgp_key_data as unknown as Record<string, unknown>,
+  const published = await publish_key_with_request({
+    pgp_key_data: pgp_key_data as unknown as Record<string, unknown>,
+    identity_key: new_vault.identity_key,
     owner_user_id,
-  );
+  });
 
   if (!(await publish_owner_is_current(owner_user_id))) return false;
 
   const { upload_prekey_bundle } =
     await import("@/services/crypto/ratchet_manager");
+  const { get_vault_from_memory } =
+    await import("@/services/crypto/memory_key_store");
+  const current_vault = get_vault_from_memory();
 
-  await upload_prekey_bundle(new_vault, owner_user_id).catch((caught) =>
+  if (!current_vault || vault_lacks_identity_key(current_vault)) {
+    return published;
+  }
+
+  await upload_prekey_bundle(current_vault, owner_user_id).catch((caught) =>
     ignore_error(
       "services/crypto/install_missing_identity_key:prekeys",
       caught,

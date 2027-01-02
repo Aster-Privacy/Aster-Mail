@@ -33,6 +33,10 @@ const h = vi.hoisted(() => ({
   on_prepare: () => undefined as void,
 }));
 
+vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
+  sync_vault_with_server: async () => ({ status: "current" }),
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async () => {

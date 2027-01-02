@@ -433,7 +433,12 @@ async function heal_identity_key(
       armored_identity_key,
       passphrase,
       owner_user_id,
-      publish_key_with_request,
+      (pgp_key_data) =>
+        publish_key_with_request({
+          pgp_key_data,
+          identity_key: armored_identity_key,
+          owner_user_id,
+        }),
     );
   }
   if (state === "expired") {
@@ -472,10 +477,7 @@ async function identity_key_state(
     : "publishable";
 }
 
-type KeyPublisher = (
-  pgp_key_data: Record<string, unknown>,
-  owner_user_id: string,
-) => Promise<boolean>;
+type KeyPublisher = (pgp_key_data: Record<string, unknown>) => Promise<boolean>;
 
 async function publish_key_once(
   pgp_key_data: Record<string, unknown>,
@@ -513,10 +515,7 @@ export async function republish_identity_key(
 
     if (!(await publish_owner_is_current(owner_user_id))) return false;
 
-    return await publish(
-      pgp_key_data as unknown as Record<string, unknown>,
-      owner_user_id ?? "",
-    );
+    return await publish(pgp_key_data as unknown as Record<string, unknown>);
   } catch {
     return false;
   }
