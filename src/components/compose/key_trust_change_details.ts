@@ -111,6 +111,9 @@ export function key_trust_change_details(
       ...(change.unsigned
         ? [t("common.key_trust_unsigned_detail", { email: change.email })]
         : []),
+      ...(change.account_only
+        ? [t("common.key_trust_account_only_detail", { email: change.email })]
+        : []),
       change_detail(change, t),
       ...(change.undated
         ? [t("common.key_trust_undated_detail", { email: change.email })]

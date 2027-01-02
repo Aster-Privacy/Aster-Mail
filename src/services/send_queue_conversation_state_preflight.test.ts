@@ -162,10 +162,12 @@ vi.mock("./send_queue_recipients", () => ({
   assert_owner_key_trusted: async () => undefined,
   assert_pgp_fallback_allowed: async () => undefined,
   identity_pin_before_send: async () => "absent",
+  known_sender_refusal: async () => null,
   owner_key_pinned_before_send: async () => false,
   resolve_own_username_for_key_lookup: async () => "me",
   resolve_username_for_key_lookup: async (recipient: string) =>
     recipient.split("@")[0],
+  sender_history_before_send: async () => null,
 }));
 
 vi.mock("@/utils/email_crypto", () => ({

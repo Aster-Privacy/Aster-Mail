@@ -1254,6 +1254,8 @@ const common_id_additional = {
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
   key_trust_undated_detail:
     "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
+  key_trust_account_only_detail:
+    "{{email}} menggunakan enkripsi Aster dalam email yang Anda terima, tetapi sekarang hanya kunci akun yang dipublikasikan.",
   key_trust_unsigned_detail:
     "Kunci baru ini tidak dapat dikonfirmasi dengan kunci akun yang Anda simpan untuk {{email}}. Hal ini terjadi saat kontak mengatur ulang akunnya atau memperbarui kunci akunnya, tetapi mungkin juga orang lain yang menerbitkan kunci tersebut. Sebelum memercayainya, hubungi {{email}} dengan cara lain dan bandingkan kuncinya. Jika Anda memercayainya, pemeriksaan nomor keamanan sebelumnya tidak berlaku lagi.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
@@ -10163,6 +10165,8 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{email}}. Anda dapat mengonfirmasinya kapan saja.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_identity_unverifiable:
+      "Kunci yang dipublikasikan untuk {{email}} gagal dalam pemeriksaan tanda tangan, sehingga tidak dapat digunakan. Coba lagi nanti. Jika masalah berlanjut, hubungi orang tersebut dengan cara lain.",
     recipient_identity_retired:
       "Kunci enkripsi yang ditawarkan untuk {{email}} adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Untuk mengirim ke alamat ini, konfirmasikan kunci saat ini dengan cara lain.",
     sender_identity_retired:

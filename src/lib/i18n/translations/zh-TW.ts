@@ -2191,6 +2191,8 @@ export const zh_TW = {
     key_trust_unconfirmed_detail: "{{email}} 的目前指紋：{{current}}。",
     key_trust_undated_detail:
       "無法確認 {{email}} 的新金鑰的簽章日期，但你之前儲存的金鑰有簽章日期。",
+    key_trust_account_only_detail:
+      "在你收到的郵件中，{{email}} 使用了 Aster 加密，但現在只發布了帳號金鑰。",
     key_trust_unsigned_detail:
       "無法使用你為 {{email}} 儲存的帳戶金鑰確認這個新金鑰。聯絡人重設帳戶或更新帳戶金鑰時會發生這種情況，但金鑰也可能是由其他人發布的。信任它之前，請透過其他方式聯絡 {{email}} 並比較金鑰。如果你信任它，先前的安全碼驗證將不再有效。",
     key_trust_unconfirmed_confirm: "信任金鑰",
@@ -9977,6 +9979,8 @@ export const zh_TW = {
       "此裝置尚未確認 {{email}} 的加密金鑰。您可以隨時確認。",
     recipient_identity_untrusted:
       "{{email}} 的加密金鑰已更改，且無法確認新金鑰。要傳送到此地址，請透過其他方式與對方確認此更改，然後選擇「信任新金鑰」。",
+    recipient_identity_unverifiable:
+      "為 {{email}} 發布的金鑰未通過簽章檢查，因此無法使用。請稍後再試。如果問題持續發生，請透過其他方式聯絡對方。",
     recipient_identity_retired:
       "為 {{email}} 提供的加密金鑰是已被替換的舊金鑰，因此無法信任。要傳送到此地址，請透過其他方式確認其目前金鑰。",
     sender_identity_retired:

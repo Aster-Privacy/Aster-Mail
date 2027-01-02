@@ -2394,6 +2394,8 @@ export const pt = {
       "Impressão digital atual de {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que guardou antes tinha uma.",
+    key_trust_account_only_detail:
+      "{{email}} usou a encriptação Aster em emails que recebeu, mas agora só está publicada uma chave de conta.",
     key_trust_unsigned_detail:
       "Não foi possível confirmar esta nova chave com a chave da conta que guardou para {{email}}. Isto acontece quando um contacto repõe a conta ou renova as chaves da conta, mas outra pessoa também pode ter publicado a chave. Antes de confiar nela, contacte {{email}} por outro meio e compare a chave. Se confiar nela, uma verificação anterior do número de segurança deixa de ser válida.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
@@ -11397,6 +11399,8 @@ export const pt = {
       "Este dispositivo ainda não confirmou a chave de encriptação de {{email}}. Pode confirmá-la em qualquer altura.",
     recipient_identity_untrusted:
       "A chave de encriptação de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a alteração com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_identity_unverifiable:
+      "As chaves publicadas para {{email}} falharam a verificação da assinatura e não podem ser usadas. Tente novamente mais tarde. Se o problema continuar, contacte a pessoa por outro meio.",
     recipient_identity_retired:
       "A chave de encriptação oferecida para {{email}} é uma chave antiga que foi substituída, por isso não pode ser considerada fidedigna. Para enviar para este endereço, confirme a chave atual por outro meio.",
     sender_identity_retired:

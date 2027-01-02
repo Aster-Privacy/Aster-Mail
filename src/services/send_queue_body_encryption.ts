@@ -35,7 +35,12 @@ import {
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
 import { with_remembered_post_quantum } from "./crypto/post_quantum_floor_status";
-import type { IdentityPinPresence } from "./crypto/ratchet_identity_pin";
+import {
+  flag_recipient_untrusted,
+  type IdentityPinPresence,
+} from "./crypto/ratchet_identity_pin";
+import { clear_ratchet_lookup_misses } from "./crypto/ratchet_prekey_bundle";
+import { type SenderHistoryRefusal } from "./crypto/sender_history_refusal";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
   encrypt_message_multi,
@@ -60,6 +65,8 @@ import {
   assert_owner_key_trusted,
   assert_pgp_fallback_allowed,
   identity_pin_before_send,
+  known_sender_refusal,
+  sender_history_before_send,
   owner_key_pinned_before_send,
   resolve_own_username_for_key_lookup,
   resolve_username_for_key_lookup,
@@ -389,17 +396,40 @@ export async function check_post_quantum_status(
     }
 
     try {
-      const status = await with_remembered_post_quantum(
-        recipient,
-        await recipient_post_quantum_status(
-          ratchet_sender,
+      const read_status = async () =>
+        with_remembered_post_quantum(
           recipient,
-          username,
-          coverage.identities,
-        ),
-      );
+          await recipient_post_quantum_status(
+            ratchet_sender,
+            recipient,
+            username,
+            coverage.identities,
+          ),
+        );
+      const lacks_bundle = () =>
+        !coverage.identities?.[recipient.toLowerCase()];
+      let status = await read_status();
 
       if (status === "supported") continue;
+
+      if (status !== "untrusted" && lacks_bundle()) {
+        const refusal = await known_sender_refusal(recipient);
+
+        if (refusal === "unreadable") {
+          coverage.unreadable.push(recipient);
+          continue;
+        }
+        if (refusal === "drift") {
+          clear_ratchet_lookup_misses();
+          status = await read_status();
+
+          if (status === "supported") continue;
+          if (status !== "untrusted" && lacks_bundle()) {
+            await flag_recipient_untrusted(recipient.trim().toLowerCase());
+            status = "untrusted";
+          }
+        }
+      }
 
       if (status === "untrusted") {
         coverage.untrusted.push(recipient);
@@ -653,6 +683,7 @@ export async function encrypt_for_recipients(
 
   const pinned_before = new Map<string, boolean>();
   const identity_before = new Map<string, IdentityPinPresence>();
+  const history_before = new Map<string, SenderHistoryRefusal>();
 
   if (
     sender_email &&
@@ -667,6 +698,10 @@ export async function encrypt_for_recipients(
       identity_before.set(
         recipient.toLowerCase(),
         await identity_pin_before_send(recipient),
+      );
+      history_before.set(
+        recipient.toLowerCase(),
+        await sender_history_before_send(recipient),
       );
     }
 
@@ -713,8 +748,8 @@ export async function encrypt_for_recipients(
 
       let result: Awaited<ReturnType<typeof encrypt_for_ratchet_recipient>>;
 
-      try {
-        result = await with_key_review(recipient, ratchet_sender, () =>
+      const encrypt_once = () =>
+        with_key_review(recipient, ratchet_sender, () =>
           retry_on_ratchet_lock_timeout(() =>
             encrypt_for_ratchet_recipient(
               ratchet_sender,
@@ -732,6 +767,19 @@ export async function encrypt_for_recipients(
             ),
           ),
         );
+
+      try {
+        result = await encrypt_once();
+
+        if (
+          !result &&
+          history_before.get(recipient.toLowerCase()) === "drift" &&
+          identity_before.get(recipient.toLowerCase()) === "absent" &&
+          !pinned_before.get(recipient.toLowerCase())
+        ) {
+          clear_ratchet_lookup_misses();
+          result = await encrypt_once();
+        }
       } catch (err) {
         throw await ratchet_send_failure(err, internal_recipients);
       }
@@ -800,6 +848,7 @@ export async function encrypt_for_recipients(
           vault,
           pinned_before,
           identity_before,
+          history_before,
           grant: post_quantum_grant,
         });
       }
@@ -855,6 +904,7 @@ export async function encrypt_for_recipients(
       vault,
       pinned_before,
       identity_before,
+      history_before,
       grant: post_quantum_grant,
     }),
   );
@@ -865,6 +915,7 @@ interface PgpSealContext {
   vault: ReturnType<typeof get_vault_from_memory>;
   pinned_before: Map<string, boolean>;
   identity_before: Map<string, IdentityPinPresence>;
+  history_before: Map<string, SenderHistoryRefusal>;
   grant?: PostQuantumGrant;
 }
 
@@ -876,6 +927,7 @@ async function seal_with_pgp(
     vault,
     pinned_before,
     identity_before,
+    history_before,
     grant,
   }: PgpSealContext,
 ): Promise<string> {
@@ -924,6 +976,7 @@ async function seal_with_pgp(
       recipient,
       pinned_before.get(recipient.toLowerCase()),
       identity_before.get(recipient.toLowerCase()),
+      history_before.get(recipient.toLowerCase()),
     );
     await assert_owner_key_trusted(
       recipient,

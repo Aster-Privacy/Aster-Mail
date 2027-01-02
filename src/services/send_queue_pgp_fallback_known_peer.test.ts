@@ -89,6 +89,10 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   read_peer_downgrade_floor: vi.fn(async () => h.floor),
 }));
 
+vi.mock("@/services/crypto/sender_history_refusal", () => ({
+  unpinned_sender_refusal: vi.fn(async () => null),
+}));
+
 vi.mock("@/services/crypto/ratchet_manager", () => ({
   KeyPinUnavailableError: class extends Error {},
   RecipientPinUnreadableError: class extends Error {},

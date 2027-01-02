@@ -21,6 +21,7 @@
 import {
   note_accepted_pin_in_lock,
   type AccountSignature,
+  read_verification,
 } from "./safety_number_record";
 import {
   ACCEPTED_BUNDLE_PREFIX,
@@ -134,6 +135,9 @@ export interface RecipientPinSnapshot {
   change: IdentityChangeRecord | null;
   retired?: string[];
   owner_retired?: string[];
+  owner_unreadable?: boolean;
+  compared?: boolean;
+  known_from_mail?: boolean;
 }
 
 interface StoredUntrustedFlag {
@@ -167,12 +171,7 @@ type BundleKeys = Pick<
 > & { signed_prekey_signature?: string };
 
 export type IdentityPinStatus =
-  | "first"
-  | "ok"
-  | "rotated"
-  | "drift"
-  | "unreadable"
-  | "unknown";
+  "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
 
 export interface IdentityPinRecord {
   fingerprint: string;
@@ -185,10 +184,7 @@ export interface IdentityPinRecord {
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
 
 export type IdentityPinPresence =
-  | "absent"
-  | "present"
-  | "unreadable"
-  | "unavailable";
+  "absent" | "present" | "unreadable" | "unavailable";
 
 export interface IdentityChangeRecord {
   previous_fingerprint: string;
@@ -334,10 +330,7 @@ export async function note_first_contact_identity(
 }
 
 export type FirstContactStanding =
-  | "confirmed"
-  | "pending"
-  | "absent"
-  | "unreadable";
+  "confirmed" | "pending" | "absent" | "unreadable";
 
 export async function first_contact_standing(
   pin_id: string,
@@ -1103,6 +1096,7 @@ export async function read_recipient_pins(
     owner_fingerprint: null,
     flagged: true,
     change: null,
+    owner_unreadable: true,
   };
 
   try {
@@ -1135,9 +1129,14 @@ export async function read_recipient_pins(
         settled_value(change),
       ),
       owner_retired: owner_pin?.retired,
+      owner_unreadable: !is_settled(owner),
+      compared: (await read_verification(slot)) !== null,
+      known_from_mail:
+        identity.state === "absent" &&
+        (await unpinned_history_refusal(history, "", false, [])) === "drift",
     };
   } catch {
-    return unreadable;
+    return { ...unreadable, compared: await has_compared_number(pin_id) };
   }
 }
 
@@ -1510,6 +1509,16 @@ export async function identity_pin_presence(
     return read.state === "unreadable" ? "unreadable" : "unavailable";
   } catch {
     return "unreadable";
+  }
+}
+
+async function has_compared_number(pin_id: string): Promise<boolean> {
+  try {
+    const slot = await open_pins(pin_id);
+
+    return slot !== null && (await read_verification(slot)) !== null;
+  } catch {
+    return false;
   }
 }
 

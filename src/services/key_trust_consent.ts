@@ -69,6 +69,8 @@ export interface KeyFingerprintChange {
   retired?: boolean;
   undated?: boolean;
   unsigned?: boolean;
+  unverifiable?: boolean;
+  account_only?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -555,6 +557,10 @@ async function internal_key_change(
     ...(described?.retired ? { retired: true } : {}),
     ...(described?.undated ? { undated: true } : {}),
     ...(described?.unsigned ? { unsigned: true } : {}),
+    ...(described?.unverifiable ? { unverifiable: true } : {}),
+    ...(described?.account_only
+      ? { account_only: true, unconfirmed: true }
+      : {}),
     ...(described && described.fingerprints.length > 1
       ? { fingerprints: described.fingerprints }
       : {}),
@@ -590,7 +596,9 @@ export async function confirm_internal_key_trust(
     ),
   );
 
-  const offered = changes.filter((change) => !change.retired);
+  const offered = changes.filter(
+    (change) => !change.retired && !change.unverifiable,
+  );
   let refused = offered.length < changes.length;
 
   if (offered.length === 0) return "declined";

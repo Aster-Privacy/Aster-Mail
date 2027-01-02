@@ -28,6 +28,9 @@ const h = vi.hoisted(() => ({
   bundle: null as unknown,
   owner: "",
   sealed_for: [] as string[][],
+  hidden_lookups: 0,
+  lookup_code: "NOT_FOUND",
+  broken: "",
   store: new Map<string, unknown>(),
 }));
 
@@ -70,9 +73,13 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
   ...(
     await import("@/tests/fixtures/storage_name_support")
   ).storage_name_support(h.store),
-  encrypted_get: vi.fn(async (key: string) =>
-    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
-  ),
+  encrypted_get: vi.fn(async (key: string) => {
+    if (h.broken && key.startsWith(h.broken)) throw new Error("unreadable");
+
+    return h.store.has(key)
+      ? JSON.parse(JSON.stringify(h.store.get(key)))
+      : undefined;
+  }),
   encrypted_set: vi.fn(async (key: string, value: unknown) => {
     h.store.set(key, JSON.parse(JSON.stringify(value)));
   }),
@@ -105,11 +112,17 @@ vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: vi.fn(async (url: string) =>
-      /\/(prekey-bundle|identity)\/contact(\?|$)/.test(url)
-        ? { data: h.bundle }
-        : { code: "NOT_FOUND" },
-    ),
+    get: vi.fn(async (url: string) => {
+      if (!/\/(prekey-bundle|identity)\/contact(\?|$)/.test(url)) {
+        return { code: "NOT_FOUND", status: 404 };
+      }
+      if (h.lookup_code !== "NOT_FOUND") {
+        return { code: h.lookup_code, error: "failed", status: 503 };
+      }
+      if (h.bundle && h.hidden_lookups-- <= 0) return { data: h.bundle };
+
+      return { code: "NOT_FOUND", status: 404 };
+    }),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
     delete: vi.fn(async () => ({})),
@@ -126,19 +139,36 @@ import {
 } from "./key_trust_consent";
 import { check_scheduled_send } from "./scheduled_send_gate";
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
+import { fetch_internal_public_keys } from "./send_queue_recipients";
 
 import { en } from "@/lib/i18n/translations/en";
-import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  reset_contact_entry_state,
+  with_contact_lock,
+  write_contact_entry,
+} from "@/services/crypto/contact_entries";
 import { sign_ratchet_prekey_bundle } from "@/services/crypto/key_manager_pgp_signing";
 import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 import {
   check_and_pin_identity,
   check_owner_key_pin,
+  lookup_owner_key_pin,
+  open_pin_contact,
+  owner_key_fingerprint,
 } from "@/services/crypto/ratchet_identity_pin";
 import { generate_ratchet_keys } from "@/services/crypto/ratchet_manager";
+import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bundle";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
-import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
-import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
+import {
+  describe_recipient_identity_change,
+  get_recipient_identity_status,
+} from "@/services/crypto/recipient_identity_check";
+import {
+  OWNER_KEY_PIN_PREFIX,
+  SAFETY_NUMBER_VERIFIED_PREFIX,
+  SENDER_HISTORY_PREFIX,
+  reset_storage_name_state,
+} from "@/services/crypto/storage_key_names";
 
 const SENDER = "sender@astermail.org";
 const CONTACT = "contact@astermail.org";
@@ -177,6 +207,16 @@ async function publish(
     pq_kem_public_key: pq_identity,
     pq_capable: true,
   };
+}
+
+async function store_entry(prefix: string, value: unknown): Promise<void> {
+  const slot = (await open_pin_contact(CONTACT))!;
+
+  await with_contact_lock(slot, () => write_contact_entry(prefix, slot, value));
+}
+
+function receive_ratchet_mail(): Promise<void> {
+  return store_entry(SENDER_HISTORY_PREFIX, [keys.identity_public]);
 }
 
 function send_with_grant(): Promise<unknown> {
@@ -229,9 +269,13 @@ beforeEach(() => {
   h.bundle = null;
   h.owner = "";
   h.sealed_for = [];
+  h.hidden_lookups = 0;
+  h.lookup_code = "NOT_FOUND";
+  h.broken = "";
   h.store.clear();
   reset_storage_name_state();
   reset_contact_entry_state();
+  clear_ratchet_lookup_misses();
   clear_ratchet_verification_status();
   set_post_quantum_prompt_handler(async () => true);
   set_key_trust_prompt_handler(async () => true);
@@ -345,5 +389,222 @@ describe("account key fallback for a first contact", () => {
       is_encrypted: true,
     });
     expect(h.sealed_for).toEqual([[owner.publicKey]]);
+  });
+});
+
+describe("a contact already reached with the account key", () => {
+  const earlier_sends: [string, () => Promise<unknown>][] = [
+    ["by this release", () => send_with_grant()],
+    [
+      "by a release that kept no order",
+      async () =>
+        store_entry(OWNER_KEY_PIN_PREFIX, {
+          fingerprint: await owner_key_fingerprint(owner.publicKey),
+          pinned_at: Date.now() - 86_400_000,
+        }),
+    ],
+    [
+      "after the key prompt",
+      () => confirm_internal_key_trust([CONTACT], [], SENDER),
+    ],
+    [
+      "with a key saved from received mail",
+      () =>
+        check_owner_key_pin(
+          CONTACT,
+          owner.publicKey,
+          keys.identity_public,
+          true,
+          "mail",
+        ),
+    ],
+  ];
+
+  it.each(earlier_sends)(
+    "sees nothing new when reached %s",
+    async (_name, send_earlier) => {
+      h.owner = owner.publicKey;
+      await send_earlier();
+      await receive_ratchet_mail();
+
+      const prompt = vi.fn(async () => true);
+
+      set_key_trust_prompt_handler(prompt);
+      h.sealed_for = [];
+
+      const saved = await lookup_owner_key_pin(CONTACT);
+
+      expect(saved).toMatchObject({ conflict: false });
+      expect(saved).not.toHaveProperty("late");
+      await expect(compose_and_send()).resolves.toMatchObject({
+        is_encrypted: true,
+      });
+      expect(h.sealed_for).toEqual([[owner.publicKey]]);
+      expect(prompt).not.toHaveBeenCalled();
+      expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    },
+  );
+});
+
+describe("a contact known only from received mail", () => {
+  beforeEach(async () => {
+    h.owner = owner.publicKey;
+    await receive_ratchet_mail();
+  });
+
+  it("waits for the user when only an account key is published", async () => {
+    await expect(send_with_grant()).rejects.toThrow(
+      en.errors.recipient_key_untrusted,
+    );
+    expect(h.sealed_for).toEqual([]);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("untrusted");
+  });
+
+  it("asks once, then sends this message and the next", async () => {
+    const prompt = vi.fn(async () => true);
+
+    await expect(send_with_grant()).rejects.toThrow();
+    set_key_trust_prompt_handler(prompt);
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(prompt).toHaveBeenCalledWith([
+      expect.objectContaining({ account_only: true, unconfirmed: true }),
+    ]);
+    expect(h.sealed_for).toEqual([[owner.publicKey], [owner.publicKey]]);
+  });
+
+  it("holds a scheduled send until the key is accepted", async () => {
+    const schedule = () =>
+      check_scheduled_send(
+        [CONTACT],
+        SENDER,
+        new Date(Date.now() + 3_600_000),
+        false,
+      );
+
+    await expect(send_with_grant()).rejects.toThrow();
+    set_key_trust_prompt_handler(async () => false);
+    expect(await schedule()).toMatchObject({ proceed: false });
+    set_key_trust_prompt_handler(async () => true);
+    expect(await schedule()).toMatchObject({ proceed: true });
+    await send_with_grant();
+    expect(h.sealed_for).toEqual([[owner.publicKey]]);
+  });
+
+  it("gets a second lookup when the first finds no bundle", async () => {
+    await publish("signed", true);
+    h.hidden_lookups = 1;
+
+    await expect(send_with_grant()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(h.sealed_for).toEqual([]);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+  });
+
+  it("gets a second lookup before the key prompt", async () => {
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    await publish("signed", true);
+    h.hidden_lookups = 1;
+
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(prompt).not.toHaveBeenCalled();
+    expect(h.sealed_for).toEqual([]);
+  });
+
+  it("isn't flagged when the lookup fails", async () => {
+    h.lookup_code = "SERVER_ERROR";
+
+    await expect(send_with_grant()).rejects.toThrow();
+    h.lookup_code = "NOT_FOUND";
+    expect(h.sealed_for).toEqual([]);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+  });
+
+  it("stops when the saved history can't be read", async () => {
+    h.broken = SENDER_HISTORY_PREFIX;
+
+    await expect(send_with_grant()).rejects.toThrow(
+      en.errors.recipient_key_unreadable,
+    );
+    expect(h.sealed_for).toEqual([]);
+  });
+
+  it("has no attachment key until the account key is accepted", async () => {
+    await expect(
+      fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
+    ).rejects.toThrow(en.errors.recipient_key_untrusted);
+    expect(await confirm_internal_key_trust([CONTACT], [], SENDER)).toBe(
+      "trusted",
+    );
+    expect(
+      await fetch_internal_public_keys([CONTACT], new Set([CONTACT])),
+    ).toEqual([owner.publicKey]);
+  });
+});
+
+describe("saved keys published with a signature that fails", () => {
+  beforeEach(async () => {
+    await publish("signed", true);
+    await send_with_grant();
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    h.bundle = {
+      ...(h.bundle as object),
+      signed_prekey: keys.identity_public,
+    };
+  });
+
+  it("can't be trusted", async () => {
+    const prompt = vi.fn(async () => true);
+
+    set_key_trust_prompt_handler(prompt);
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unverifiable");
+    expect(await confirm_internal_key_trust([CONTACT], [], SENDER)).toBe(
+      "declined",
+    );
+    expect(prompt).not.toHaveBeenCalled();
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unverifiable");
+    expect(h.sealed_for).toEqual([]);
+  });
+
+  it("work again once the signature is valid", async () => {
+    await publish("signed", true);
+
+    expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
+    await expect(compose_and_send()).resolves.toMatchObject({
+      is_encrypted: true,
+    });
+    expect(h.sealed_for).toEqual([]);
+  });
+});
+
+describe("a saved account key that can't be read", () => {
+  it.each([
+    [true, true],
+    [false, undefined],
+  ])("with a compared safety number %s", async (compared, unsigned) => {
+    h.owner = owner.publicKey;
+    if (compared) {
+      await store_entry(SAFETY_NUMBER_VERIFIED_PREFIX, {
+        own_fingerprint: "own",
+        contact_fingerprint: "contact",
+        verified_at: Date.now(),
+      });
+    }
+    await check_owner_key_pin(CONTACT, owner.publicKey);
+    h.broken = OWNER_KEY_PIN_PREFIX;
+
+    const change = await describe_recipient_identity_change(CONTACT);
+
+    expect(change.unsigned).toBe(unsigned);
   });
 });

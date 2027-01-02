@@ -38,6 +38,10 @@ import {
   type IdentityPinPresence,
 } from "./crypto/ratchet_identity_pin";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
+import {
+  unpinned_sender_refusal,
+  type SenderHistoryRefusal,
+} from "./crypto/sender_history_refusal";
 import { get_peer_identity_event } from "./crypto/ratchet_verification_status";
 
 import {
@@ -95,10 +99,43 @@ export function identity_pin_before_send(
   return identity_pin_presence(recipient.trim().toLowerCase());
 }
 
+export function sender_history_before_send(
+  recipient: string,
+): Promise<SenderHistoryRefusal> {
+  return unpinned_sender_refusal(recipient.trim().toLowerCase());
+}
+
+async function refuse_known_sender(
+  recipient: string,
+  refusal: SenderHistoryRefusal,
+): Promise<void> {
+  if (refusal === null) return;
+
+  const errors = get_active_translations().errors;
+
+  if (refusal === "unreadable") {
+    throw create_error("encryption_failed", errors.recipient_key_unreadable);
+  }
+
+  await flag_recipient_untrusted(recipient.trim().toLowerCase());
+
+  throw create_error("encryption_failed", errors.recipient_key_untrusted);
+}
+
+export async function known_sender_refusal(
+  recipient: string,
+): Promise<SenderHistoryRefusal> {
+  if (await owner_key_pinned_before_send(recipient)) return null;
+  if ((await identity_pin_before_send(recipient)) !== "absent") return null;
+
+  return sender_history_before_send(recipient);
+}
+
 export async function assert_pgp_fallback_allowed(
   recipient: string,
   owner_pinned_before_send: boolean | undefined,
   identity_before_send: IdentityPinPresence | undefined,
+  history_before_send?: SenderHistoryRefusal,
 ): Promise<void> {
   const owner_pinned =
     owner_pinned_before_send ?? (await owner_key_pinned_before_send(recipient));
@@ -108,7 +145,14 @@ export async function assert_pgp_fallback_allowed(
   const presence =
     identity_before_send ?? (await identity_pin_before_send(recipient));
 
-  if (presence === "absent") return;
+  if (presence === "absent") {
+    return refuse_known_sender(
+      recipient,
+      history_before_send === undefined
+        ? await sender_history_before_send(recipient)
+        : history_before_send,
+    );
+  }
 
   const errors = get_active_translations().errors;
   const message =
@@ -201,6 +245,8 @@ async function fetch_recipient_public_key(
 
     throw missing_recipient_key_error(recipient, key_response);
   }
+
+  await refuse_known_sender(recipient, await known_sender_refusal(recipient));
 
   await assert_owner_key_trusted(recipient, key_response.data.public_key);
 

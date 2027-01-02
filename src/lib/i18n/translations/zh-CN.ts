@@ -2193,6 +2193,8 @@ export const zh_CN = {
     key_trust_unconfirmed_detail: "{{email}} 的当前指纹：{{current}}。",
     key_trust_undated_detail:
       "无法确认 {{email}} 的新密钥的签名日期，但你之前保存的密钥有签名日期。",
+    key_trust_account_only_detail:
+      "在你收到的邮件中，{{email}} 使用了 Aster 加密，但现在只发布了账户密钥。",
     key_trust_unsigned_detail:
       "无法使用你为 {{email}} 保存的账户密钥确认这个新密钥。联系人重置账户或更新账户密钥时会出现这种情况，但密钥也可能是由其他人发布的。信任它之前，请通过其他方式联系 {{email}} 并比较密钥。如果你信任它，之前的安全码验证将不再有效。",
     key_trust_unconfirmed_confirm: "信任密钥",
@@ -9952,6 +9954,8 @@ export const zh_CN = {
       "此设备尚未确认 {{email}} 的加密密钥。您可以随时确认。",
     recipient_identity_untrusted:
       "{{email}} 的加密密钥已更改，且无法确认新密钥。要发送到此地址，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    recipient_identity_unverifiable:
+      "为 {{email}} 发布的密钥未通过签名检查，因此无法使用。请稍后重试。如果问题仍然存在，请通过其他方式联系对方。",
     recipient_identity_retired:
       "为 {{email}} 提供的加密密钥是已被替换的旧密钥，因此无法信任。要发送到此地址，请通过其他方式确认其当前密钥。",
     sender_identity_retired:

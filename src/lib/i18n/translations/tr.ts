@@ -2337,6 +2337,8 @@ export const tr = {
       "{{email}} için geçerli parmak izi: {{current}}.",
     key_trust_undated_detail:
       "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak daha önce kaydettiğiniz bir anahtarın imza tarihi vardı.",
+    key_trust_account_only_detail:
+      "{{email}}, aldığınız e-postalarda Aster şifrelemesini kullandı, ancak şu anda yalnızca bir hesap anahtarı yayımlanmış.",
     key_trust_unsigned_detail:
       "Bu yeni anahtar, {{email}} için kaydettiğiniz hesap anahtarıyla doğrulanamadı. Bu, bir kişi hesabını sıfırladığında veya hesap anahtarlarını yenilediğinde olur, ancak anahtarı başka biri de yayımlamış olabilir. Anahtara güvenmeden önce {{email}} ile başka bir yoldan iletişime geçin ve anahtarı karşılaştırın. Anahtara güvenirseniz önceki güvenlik numarası kontrolü artık geçerli olmaz.",
     key_trust_unconfirmed_confirm: "Anahtara güven",
@@ -11132,6 +11134,8 @@ export const tr = {
       "Bu cihaz, {{email}} için şifreleme anahtarını henüz onaylamadı. Bunu istediğiniz zaman onaylayabilirsiniz.",
     recipient_identity_untrusted:
       "{{email}} için şifreleme anahtarı değişti ve yeni anahtar doğrulanamıyor. Bu adrese göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_identity_unverifiable:
+      "{{email}} için yayımlanan anahtarlar imza denetiminden geçemedi, bu yüzden kullanılamaz. Daha sonra tekrar deneyin. Sorun devam ederse bu kişiyle başka bir yoldan iletişime geçin.",
     recipient_identity_retired:
       "{{email}} için sunulan şifreleme anahtarı değiştirilmiş eski bir anahtar olduğundan güvenilemez. Bu adrese göndermek için güncel anahtarı başka bir yolla doğrulayın.",
     sender_identity_retired:
