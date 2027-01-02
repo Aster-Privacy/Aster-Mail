@@ -65,6 +65,17 @@ vi.mock("./legacy_keks", async () => ({
     data: Uint8Array,
     iv: Uint8Array,
   ) => (await import("./reseal_mark")).open_resealed_or_legacy(aes, iv, data),
+  open_aes_gcm_with_fallback: async (
+    aes: CryptoKey,
+    data: Uint8Array,
+    iv: Uint8Array,
+  ) => ({
+    plaintext: await (
+      await import("./reseal_mark")
+    ).open_resealed_or_legacy(aes, iv, data),
+    fallback_key: null,
+  }),
+  open_with_stored_data_fallback: async () => null,
   get_legacy_crypto_keys: () => [],
 }));
 
@@ -312,8 +323,10 @@ it("discards an earlier read that finishes after the format changes", async () =
     finish = resolve;
   });
   const fallback = vi
-    .spyOn(legacy, "decrypt_aes_gcm_with_fallback")
-    .mockReturnValueOnce(deferred);
+    .spyOn(legacy, "open_aes_gcm_with_fallback")
+    .mockReturnValueOnce(
+      deferred.then((plaintext) => ({ plaintext, fallback_key: null })),
+    );
 
   try {
     const pending = read_account_field(

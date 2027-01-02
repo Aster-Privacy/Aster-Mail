@@ -36,6 +36,7 @@ import {
 import { base64_to_array } from "@/services/crypto/base64";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { get_legacy_crypto_keys } from "@/services/crypto/legacy_keks";
+import { load_fallback_storage_keys } from "@/services/crypto/stored_data_fallback";
 import { get_storage_write_crypto_key } from "@/services/crypto/storage_write_key";
 import { server_known_kek_id } from "@/services/crypto/server_known_keys";
 import { is_format_refused } from "@/services/format_retirement/record";
@@ -318,6 +319,19 @@ async function try_decrypt(
   return (await try_decrypt_keyed(keys, ciphertext, nonce))?.plaintext ?? null;
 }
 
+async function open_with_fallback_keys(
+  ciphertext: Uint8Array,
+  nonce: Uint8Array,
+): Promise<ArrayBuffer | null> {
+  const fallback = await load_fallback_storage_keys();
+
+  return try_decrypt(
+    fallback.map(({ aes }) => aes),
+    ciphertext,
+    nonce,
+  );
+}
+
 function is_gcm_input(ciphertext: Uint8Array, nonce: Uint8Array): boolean {
   return (
     nonce.length === LEGACY_NONCE_LENGTH &&
@@ -331,7 +345,13 @@ export async function decrypt_with_ios_storage_keys(
 ): Promise<ArrayBuffer | null> {
   if (!is_gcm_input(ciphertext, nonce)) return null;
 
-  return try_decrypt(await get_storage_read_crypto_keys(), ciphertext, nonce);
+  return (
+    (await try_decrypt(
+      await get_storage_read_crypto_keys(),
+      ciphertext,
+      nonce,
+    )) ?? (await open_with_fallback_keys(ciphertext, nonce))
+  );
 }
 
 export async function decrypt_legacy_ios_mail_envelope(
@@ -371,6 +391,10 @@ export async function decrypt_legacy_ios_envelope(
         from_storage.key,
       );
     }
+
+    const from_fallback = await open_with_fallback_keys(ciphertext, nonce);
+
+    if (from_fallback) return from_fallback;
 
     const from_login_hash = await try_decrypt(
       await login_hash_keys(),

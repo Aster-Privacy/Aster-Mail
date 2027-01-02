@@ -25,6 +25,10 @@ import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
 import { prepend_keks_keeping_all } from "./legacy_keks";
 import {
+  load_fallback_storage_keys,
+  type FallbackStorageKey,
+} from "./stored_data_fallback";
+import {
   is_public_mail_kek,
   is_server_known_encoded,
 } from "./server_known_keys";
@@ -74,6 +78,10 @@ const write_crypto_keys = new WeakMap<
 const write_hmac_keys = new WeakMap<object, Map<string, Promise<CryptoKey>>>();
 const lookup_hmac_keys = new WeakMap<
   object,
+  Map<string, Promise<CryptoKey[]>>
+>();
+const fallback_hmac_keys = new WeakMap<
+  FallbackStorageKey[],
   Map<string, Promise<CryptoKey[]>>
 >();
 
@@ -440,6 +448,28 @@ export async function sign_with_storage_lookup_keys(
   return tokens;
 }
 
+async function load_fallback_hmac_keys(info: string): Promise<CryptoKey[]> {
+  const fallback = await load_fallback_storage_keys();
+  let per_label = fallback_hmac_keys.get(fallback);
+
+  if (!per_label) {
+    per_label = new Map();
+    fallback_hmac_keys.set(fallback, per_label);
+  }
+
+  const cached = per_label.get(info);
+
+  if (cached) return cached;
+
+  const pending = Promise.all(
+    fallback.map(({ raw }) => derive_storage_hmac_key(raw, info)),
+  );
+
+  per_label.set(info, pending);
+
+  return pending;
+}
+
 export async function verify_with_storage_lookup_keys(
   info: string,
   signature: Uint8Array,
@@ -448,6 +478,12 @@ export async function verify_with_storage_lookup_keys(
   const keys = await get_storage_lookup_hmac_keys(info, "all");
 
   for (const key of keys) {
+    if (await crypto.subtle.verify("HMAC", key, signature, data)) {
+      return true;
+    }
+  }
+
+  for (const key of await load_fallback_hmac_keys(info)) {
     if (await crypto.subtle.verify("HMAC", key, signature, data)) {
       return true;
     }

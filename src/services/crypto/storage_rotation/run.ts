@@ -29,6 +29,7 @@ import type {
   StepCounts,
 } from "./reseal_io";
 import type { StorageRekeyFinish } from "./vault_step";
+import type { FallbackVault } from "../stored_data_fallback";
 
 import { build_reseal_keys } from "./reseal_keys";
 import { ResealInterrupted, default_sleep, empty_counts } from "./reseal_io";
@@ -115,7 +116,8 @@ export interface ResealRunOptions {
   vault: Pick<
     EncryptedVault,
     "data_kek" | "legacy_keks" | "storage_rekey" | "data_kek_random"
-  >;
+  > &
+    FallbackVault;
   api: ResealApi;
   store: ProgressStore;
   finish(expected_data_kek: string): Promise<StorageRekeyFinish>;
@@ -157,7 +159,10 @@ export async function run_reseal_steps(
     return { status: "not_needed", counts };
   }
 
-  const keys = await build_reseal_keys(options.vault, options.key_options);
+  const keys = await build_reseal_keys(options.vault, {
+    ...options.key_options,
+    owner_id: options.owner_id,
+  });
 
   if (!keys) return { status: "failed", counts, reason: "keys_unavailable" };
 
