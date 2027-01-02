@@ -236,12 +236,11 @@ describe("keeping copies of a post-quantum secret", () => {
     work.derived = 0;
     work.validated = 0;
 
-    for (const merge of merges) {
-      const merged = merge(sets, sets);
+    const [capped, combined] = merges.map((merge) => merge(sets, sets).length);
 
-      expect(merged.length).toBeGreaterThanOrEqual(100);
-      expect(merged.length).toBeLessThan(200);
-    }
+    expect(capped).toBeGreaterThanOrEqual(100);
+    expect(capped).toBeLessThan(200);
+    expect(combined).toBe(200);
 
     expect(work).toEqual({ derived: 0, validated: 0 });
   });

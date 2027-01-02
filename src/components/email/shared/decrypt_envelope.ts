@@ -38,8 +38,6 @@ import { register_envelope_attachment_keys } from "@/services/crypto/inbound_att
 import { record_sent_file_list } from "@/services/crypto/sent_file_list";
 import { with_cached_envelope_key } from "@/services/crypto/envelope_key_cache";
 import { array_to_base64 } from "@/services/crypto/base64";
-import { derive_pq_identity_from_seed } from "@/services/crypto/ratchet_manager";
-import { resolve_pq_identity_secret } from "@/services/crypto/ratchet_keys";
 import {
   get_passphrase_bytes,
   get_passphrase_from_memory,
@@ -489,25 +487,38 @@ interface InboundRatchetKeySet {
   pq_seed?: string;
 }
 
-async function resolve_inbound_pq(
-  key_set: InboundRatchetKeySet,
-): Promise<string | undefined> {
-  const seed = key_set.pq_seed;
-
-  if (!seed) return key_set.pq_secret;
-  if (key_set.pq_secret) {
-    return resolve_pq_identity_secret(key_set.pq_secret, seed) ?? undefined;
-  }
-
+async function secret_from_seed(seed: string): Promise<string | undefined> {
   const cache_id = await inbound_key_cache_id("inbound-pq-seed", seed);
 
   return with_cached_envelope_key(cache_id, async () => {
-    const derived = derive_pq_identity_from_seed(seed)?.pq_identity_secret;
+    const seed_bytes = base64_to_array(seed);
 
-    if (!derived) throw new Error("pq identity seed is invalid");
+    try {
+      return ml_kem768.keygen(seed_bytes).secretKey;
+    } finally {
+      zero_uint8_array(seed_bytes);
+    }
+  })
+    .then((secret) => {
+      const text = array_to_base64(secret);
 
-    return derived;
-  }).catch(() => undefined);
+      zero_uint8_array(secret);
+
+      return text;
+    })
+    .catch(() => undefined);
+}
+
+async function resolve_inbound_pq(
+  key_set: InboundRatchetKeySet,
+): Promise<string[]> {
+  const derived = key_set.pq_seed
+    ? await secret_from_seed(key_set.pq_seed)
+    : undefined;
+
+  return [...new Set([key_set.pq_secret, derived])].filter(
+    (secret): secret is string => !!secret,
+  );
 }
 
 function collect_inbound_ratchet_key_sets(
@@ -550,24 +561,49 @@ async function decrypt_inbound_with_key_sets(
   nonce_bytes: Uint8Array,
   owner: Uint8Array | null,
 ): Promise<Uint8Array | null> {
-  const is_pq = is_inbound_pq_marker(marker);
   const opened: OpenedPqSecrets = new Map();
+
+  try {
+    return await try_inbound_key_sets(
+      key_sets,
+      marker,
+      enc_bytes,
+      nonce_bytes,
+      owner,
+      opened,
+    );
+  } finally {
+    opened.forEach(zero_uint8_array);
+    opened.clear();
+  }
+}
+
+async function try_inbound_key_sets(
+  key_sets: InboundRatchetKeySet[],
+  marker: number,
+  enc_bytes: Uint8Array,
+  nonce_bytes: Uint8Array,
+  owner: Uint8Array | null,
+  opened: OpenedPqSecrets,
+): Promise<Uint8Array | null> {
+  const is_pq = is_inbound_pq_marker(marker);
 
   for (const key_set of key_sets) {
     if (!key_set.ecdh) continue;
 
     let plain: Uint8Array | null = null;
-    const pq = is_pq ? await resolve_inbound_pq(key_set) : undefined;
 
-    if (is_pq && pq) {
-      plain = await decrypt_inbound_pq_hybrid(
-        enc_bytes,
-        nonce_bytes,
-        key_set.ecdh,
-        pq,
-        owner,
-        opened,
-      );
+    if (is_pq) {
+      for (const pq of await resolve_inbound_pq(key_set)) {
+        plain ??= await decrypt_inbound_pq_hybrid(
+          enc_bytes,
+          nonce_bytes,
+          key_set.ecdh,
+          pq,
+          owner,
+          opened,
+        );
+      }
     } else if (
       marker === INBOUND_ECIES_COMPRESSED_MARKER ||
       marker === INBOUND_ECIES_BOUND_MARKER ||
@@ -610,26 +646,18 @@ async function decrypt_inbound_hybrid_across_key_sets(
   owner: Uint8Array | null,
   opened: OpenedPqSecrets,
 ): Promise<Uint8Array | null> {
-  const pq_secrets: Array<string | undefined> = [];
-
-  for (const key_set of key_sets) {
-    pq_secrets.push(await resolve_inbound_pq(key_set));
-  }
+  const own_secrets = await Promise.all(key_sets.map(resolve_inbound_pq));
 
   const tried = new Set<string>();
 
   key_sets.forEach((key_set, index) => {
-    const own = pq_secrets[index];
-
-    if (own) tried.add(`${key_set.ecdh}|${own}`);
+    own_secrets[index].forEach((own) => tried.add(`${key_set.ecdh}|${own}`));
   });
 
   for (const key_set of key_sets) {
     if (!key_set.ecdh) continue;
 
-    for (const pq of pq_secrets) {
-      if (!pq) continue;
-
+    for (const pq of own_secrets.flat()) {
       const pair = `${key_set.ecdh}|${pq}`;
 
       if (tried.has(pair)) continue;

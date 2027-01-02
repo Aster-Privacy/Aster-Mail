@@ -56,6 +56,7 @@ import { type PrekeyBundle } from "./x3dh";
 const ADDRESS_BUNDLE_PATH = "/crypto/v1/ratchet/address-bundle";
 const IDENTITY_LOOKUP_PATH = "/crypto/v1/ratchet/identity";
 const INACTIVE_RETRY_MS = 10 * 60 * 1000;
+const ROW_RETRY_MS = 10 * 60 * 1000;
 const DEFAULT_PAUSE_SECS = 60;
 const ACTIVE_REFRESH_MS = 6 * 60 * 60 * 1000;
 const REFUSAL_HOLD_MS = 6 * 60 * 60 * 1000;
@@ -107,6 +108,7 @@ interface PublishedState {
   state: AddressEntryState;
   retry_at: number;
   rejected: boolean;
+  rows_tried_at: number;
 }
 
 interface UploadOutcome {
@@ -231,6 +233,7 @@ async function publish_address_forms(
     state: result.state,
     retry_at: Date.now() + result.retry_ms,
     rejected: result.rejected === true,
+    rows_tried_at: Date.now(),
   });
 
   return result.state;
@@ -385,6 +388,21 @@ async function refusal_hold_key(
   );
 }
 
+async function retry_unlisted_rows(
+  vault: EncryptedVault,
+  address: string,
+): Promise<void> {
+  const known = published_states.get(address);
+
+  if (known?.state !== "active" || were_address_rows_tried(vault, address)) {
+    return;
+  }
+  if (Date.now() - known.rows_tried_at < ROW_RETRY_MS) return;
+
+  known.rows_tried_at = Date.now();
+  await ensure_address_lane_keys(vault, address);
+}
+
 async function publish_unless_held(
   vault: EncryptedVault,
   address: string,
@@ -395,6 +413,7 @@ async function publish_unless_held(
   if (holds[key]) return true;
 
   await ensure_address_entry(vault, address);
+  await retry_unlisted_rows(vault, address);
 
   if (published_states.get(address)?.rejected !== true) return false;
 

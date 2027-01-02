@@ -63,6 +63,7 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account: () => get_current_account(),
 }));
 
+import { clear_ignored_errors, ignored_errors } from "@/lib/ignore_error";
 import {
   recover_ratchet_keys_from_history,
   recover_ratchet_keys_from_history_locked,
@@ -99,6 +100,7 @@ let archived_vault: SavedVault;
 describe("recover_ratchet_keys_from_history", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clear_ignored_errors();
     localStorage.clear();
     reset_ratchet_key_recovery_state();
 
@@ -150,14 +152,14 @@ describe("recover_ratchet_keys_from_history", () => {
       (set) => set.ratchet_identity_public,
     );
 
-    expect(publics?.[0]).toBe("lost-published");
+    expect(publics?.slice(32)).toEqual(["lost-published", "older"]);
     expect(publics).toEqual(
       expect.arrayContaining(Array.from({ length: 32 }, (_, i) => `full-${i}`)),
     );
     expect(publics?.length).toBeGreaterThan(32);
   });
 
-  it("keeps the replaced post-quantum secret of the current identity", async () => {
+  it("leaves a history over the limit as it is", async () => {
     const only_copy = {
       ...key_set("current"),
       ratchet_signed_prekey_public: "earlier-spk-pub",
@@ -173,10 +175,11 @@ describe("recover_ratchet_keys_from_history", () => {
       only_copy,
     ];
 
-    const recovered = await recover_ratchet_keys_from_history();
+    const held = [...memory_vault.ratchet_previous_keys];
 
-    expect(recovered?.ratchet_previous_keys).toHaveLength(32);
-    expect(recovered?.ratchet_previous_keys).toContainEqual(only_copy);
+    expect(await recover_ratchet_keys_from_history()).toBeNull();
+    expect(update_vault).not.toHaveBeenCalled();
+    expect(memory_vault.ratchet_previous_keys).toEqual(held);
   });
 
   it("restores an identity without a signed prekey", async () => {
@@ -242,28 +245,6 @@ describe("recover_ratchet_keys_from_history", () => {
     reset_ratchet_key_recovery_state();
     expect(await recover_ratchet_keys_from_history()).toBeNull();
     expect(get_vault_history).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps the replaced post-quantum secret of the current identity", async () => {
-    const only_copy = {
-      ...key_set("current"),
-      ratchet_signed_prekey_public: "earlier-spk-pub",
-      ratchet_pq_identity_key: "replaced-pq-secret",
-    };
-
-    memory_vault = vault_with("current", []);
-    memory_vault.ratchet_previous_keys = [
-      ...Array.from({ length: 40 }, (_, i) => ({
-        ...key_set(`large-${i}`),
-        ratchet_identity_key: "x".repeat(20 * 1024),
-      })),
-      only_copy,
-    ];
-
-    const recovered = await recover_ratchet_keys_from_history();
-
-    expect(recovered?.ratchet_previous_keys).toHaveLength(32);
-    expect(recovered?.ratchet_previous_keys).toContainEqual(only_copy);
   });
 
   it("restores a post-quantum secret that only an archived vault holds", async () => {
@@ -380,20 +361,98 @@ describe("recover_ratchet_keys_from_history", () => {
     ).toContain("older");
   });
 
-  it("downloads the history again a day after the last scan", async () => {
+  it("waits a week before it downloads an unchanged history again", async () => {
     archived_vault = vault_with("older", []);
     await recover_ratchet_keys_from_history();
     reset_ratchet_key_recovery_state();
 
-    const now = vi
-      .spyOn(Date, "now")
-      .mockReturnValue(Date.now() + 25 * 60 * 60 * 1000);
+    const day_ms = 24 * 60 * 60 * 1000;
+    const start = Date.now();
+    const now = vi.spyOn(Date, "now").mockReturnValue(start + 6 * day_ms);
 
+    await recover_ratchet_keys_from_history();
+    expect(get_vault_history).toHaveBeenCalledTimes(1);
+
+    reset_ratchet_key_recovery_state();
+    now.mockReturnValue(start + 8 * day_ms);
     await recover_ratchet_keys_from_history();
     now.mockRestore();
 
     expect(get_vault_history).toHaveBeenCalledTimes(2);
   });
+
+  it("looks again after a day when a newer message doesn't open", async () => {
+    archived_vault = vault_with("older", []);
+    await recover_ratchet_keys_from_history();
+    reset_ratchet_key_recovery_state();
+
+    const hour_ms = 60 * 60 * 1000;
+    const start = Date.now();
+    const now = vi.spyOn(Date, "now").mockReturnValue(start + 23 * hour_ms);
+
+    await recover_ratchet_keys_from_history(start + 22 * hour_ms);
+    now.mockReturnValue(start + 25 * hour_ms);
+    await recover_ratchet_keys_from_history(start - hour_ms);
+    expect(get_vault_history).toHaveBeenCalledTimes(1);
+
+    await recover_ratchet_keys_from_history(start + 24 * hour_ms);
+    now.mockRestore();
+    expect(get_vault_history).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    { held: 87, added: 0 },
+    { held: 84, added: 3 },
+  ])(
+    "keeps $held held sets in place and adds $added of 5 archived ones",
+    async ({ held, added }) => {
+      const sized = (name: string) => ({
+        ...key_set(name),
+        ratchet_identity_key: `private-${name}`.padEnd(5500, "."),
+      });
+      const names = Array.from({ length: held }, (_, i) => `held-${i}`);
+
+      memory_vault = {
+        ...vault_with("current", []),
+        ratchet_previous_keys: names.map(sized),
+      };
+      archived_vault = {
+        ...vault_with("current", []),
+        ratchet_previous_keys: [0, 1, 2, 3, 4].map((i) => sized(`lost-${i}`)),
+      };
+      update_vault.mockImplementation(async (...args: unknown[]) => {
+        memory_vault = args[5] as SavedVault;
+
+        return { success: true };
+      });
+
+      const recovered = await recover_ratchet_keys_from_history();
+      const publics = memory_vault.ratchet_previous_keys.map(
+        (set) => set.ratchet_identity_public,
+      );
+
+      expect(publics.slice(0, held)).toEqual(names);
+      expect(publics.slice(held)).toEqual(
+        ["lost-0", "lost-1", "lost-2"].slice(0, added),
+      );
+      expect(recovered !== null).toBe(added > 0);
+      expect(update_vault).toHaveBeenCalledTimes(added > 0 ? 1 : 0);
+      expect(ignored_errors().map((error) => error.context)).toEqual([
+        "services/crypto/vault_key_recovery:history_full",
+      ]);
+
+      reset_ratchet_key_recovery_state();
+      expect(await recover_ratchet_keys_from_history()).toBeNull();
+      expect(get_vault_history).toHaveBeenCalledTimes(1);
+      expect(update_vault).toHaveBeenCalledTimes(added > 0 ? 1 : 0);
+
+      reset_ratchet_key_recovery_state();
+      expect(
+        await recover_ratchet_keys_from_history_locked(undefined, true),
+      ).toBeNull();
+      expect(update_vault).toHaveBeenCalledTimes(added > 0 ? 1 : 0);
+    },
+  );
 
   it("scans again when some of the history could not be opened", async () => {
     archived_vault = vault_with("older", []);

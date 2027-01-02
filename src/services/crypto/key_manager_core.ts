@@ -79,6 +79,13 @@ export function ratchet_history_bytes(sets: RatchetKeySet[]): number {
   return sets.reduce((total, set) => total + ratchet_key_set_bytes(set), 0);
 }
 
+export function fits_ratchet_history(sets: RatchetKeySet[]): boolean {
+  return (
+    sets.length <= RATCHET_PREVIOUS_KEYS_LIMIT ||
+    ratchet_history_bytes(sets) <= RATCHET_HISTORY_MAX_BYTES
+  );
+}
+
 export function is_only_pq_copy(
   set: RatchetKeySet,
   others: RatchetKeySet[],

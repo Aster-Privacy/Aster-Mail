@@ -65,7 +65,7 @@ function vault_with(
 }
 
 describe("merge_ratchet_key_history", () => {
-  it("keeps the replaced post-quantum secret of the current identity past the cap", () => {
+  it("keeps the replaced post-quantum secret of the current identity in a large history", () => {
     const only_copy = {
       ...large_key_set("now"),
       ratchet_pq_identity_public: "pqpub-replaced",
@@ -77,7 +77,7 @@ describe("merge_ratchet_key_history", () => {
       only_copy,
     ]);
 
-    expect(merged).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT);
+    expect(merged).toHaveLength(RATCHET_PREVIOUS_KEYS_LIMIT + 21);
     expect(merged.at(-1)).toEqual(only_copy);
   });
 
@@ -167,15 +167,13 @@ describe("merge_ratchet_key_history", () => {
     ]);
   });
 
-  it("caps a history that exceeds the byte budget", () => {
+  it("keeps every set of a large history", () => {
     const many = Array.from(
       { length: RATCHET_PREVIOUS_KEYS_LIMIT + 20 },
       (_, i) => large_key_set(`k${i}`),
     );
 
-    expect(merge_ratchet_key_history(null, many)).toHaveLength(
-      RATCHET_PREVIOUS_KEYS_LIMIT,
-    );
+    expect(merge_ratchet_key_history(null, many)).toEqual(many);
   });
 });
 
@@ -235,7 +233,7 @@ describe("carry_displaced_ratchet_keys", () => {
     ).toEqual(["ipub-shared", "ipub-memory", "ipub-memory-only"]);
   });
 
-  it("keeps the target history ahead of displaced keys when the cap is hit", () => {
+  it("keeps displaced keys after a large target history", () => {
     const target_history = Array.from(
       { length: RATCHET_PREVIOUS_KEYS_LIMIT },
       (_, i) => large_key_set(`target-${i}`),
@@ -245,7 +243,7 @@ describe("carry_displaced_ratchet_keys", () => {
 
     expect(
       carry_displaced_ratchet_keys(server, memory).ratchet_previous_keys,
-    ).toEqual(target_history);
+    ).toEqual([...target_history, key_set("memory")]);
   });
 
   it("changes nothing when the vaults hold the same keys", () => {

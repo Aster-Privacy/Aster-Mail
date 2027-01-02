@@ -33,7 +33,7 @@ import {
 } from "./address_sender_identity";
 import { array_to_base64, base64_to_array } from "./base64";
 import { type RatchetKeySet } from "./key_manager_core";
-import { resolve_pq_identity_secret } from "./ratchet_keys";
+import { resolve_pq_identity_secret, split_pq_pair } from "./ratchet_keys";
 
 const ADDRESS_PQ_IDENTITY_SALT = new TextEncoder().encode(
   "aster/ratchet/address-pq-identity/v1",
@@ -279,7 +279,7 @@ export function address_receiver_key_sets(
         previous.ratchet_signed_prekey &&
         previous.ratchet_signed_prekey_public,
     ),
-  ];
+  ].flatMap(split_pq_pair);
   const sets: AddressKeySet[] = [];
 
   for (const source of sources) {

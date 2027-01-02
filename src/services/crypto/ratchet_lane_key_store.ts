@@ -98,6 +98,7 @@ const unopened_rows = new Set<string>();
 const unreadable_rows = new Map<string, string>();
 const unanswered_rows = new Map<string, string>();
 const tried_identities = new Set<string>();
+let account_identity: string | null = null;
 let address_round = 0;
 let are_address_rows_tried = false;
 let account_state: "unknown" | "lacking" | "read" = "unknown";
@@ -111,7 +112,7 @@ function now_seconds(): number {
   return Math.floor(Date.now() / 1000);
 }
 
-function wipe_lane_key_cache(): void {
+function wipe_lane_secrets(): void {
   for (const secret of own_secrets.values()) {
     secret.ec_private.fill(0);
     secret.pq_secret.fill(0);
@@ -120,6 +121,9 @@ function wipe_lane_key_cache(): void {
   recipient_cache.clear();
   own_rows.clear();
   unopened_rows.clear();
+}
+
+function forget_row_results(): void {
   unreadable_rows.clear();
   unanswered_rows.clear();
   tried_identities.clear();
@@ -129,7 +133,25 @@ function wipe_lane_key_cache(): void {
   row_state = "unknown";
 }
 
+function wipe_lane_key_cache(event?: { same_owner: boolean }): void {
+  wipe_lane_secrets();
+  if (event?.same_owner) return;
+
+  account_identity = null;
+  forget_row_results();
+}
+
+function follow_account_identity(): void {
+  const identity = get_vault_from_memory()?.ratchet_identity_public;
+
+  if (!identity || identity === account_identity) return;
+
+  if (account_identity) forget_row_results();
+  account_identity = identity;
+}
+
 function read_row_state(): typeof row_state {
+  follow_account_identity();
   if (unreadable_rows.size > 0) return "unreadable";
 
   return are_address_rows_tried && unanswered_rows.size === 0
@@ -212,15 +234,22 @@ export async function fetch_recipient_lane_key(
 
 export function begin_address_round(): number {
   arm_vault_listener();
+  follow_account_identity();
 
   return address_round;
 }
 
 export function were_own_rows_tried(identity_public: string): boolean {
-  return tried_identities.has(identity_public);
+  return (
+    tried_identities.has(identity_public) &&
+    ![...unreadable_rows.values(), ...unanswered_rows.values()].includes(
+      identity_public,
+    )
+  );
 }
 
 export function note_address_rows_tried(round: number): void {
+  follow_account_identity();
   if (round !== address_round) return;
 
   are_address_rows_tried = true;
@@ -365,6 +394,8 @@ async function open_own_row(
     );
   }
 
+  follow_account_identity();
+
   const round = address_round;
   let held = await open_with_vault(own, row, get_vault_from_memory());
   let is_answered = true;
@@ -399,6 +430,7 @@ async function open_own_row(
 export async function readable_lane_version(): Promise<number> {
   const vault = get_vault_from_memory();
 
+  follow_account_identity();
   account_state = vault ? "lacking" : "unknown";
 
   if (
@@ -503,6 +535,7 @@ export async function ensure_lane_key_current(
   address_form: string | null = null,
 ): Promise<boolean> {
   arm_vault_listener();
+  follow_account_identity();
 
   const owner_user_id = capture_publish_owner();
   const own = { identity_jwk, identity_public, address_form };

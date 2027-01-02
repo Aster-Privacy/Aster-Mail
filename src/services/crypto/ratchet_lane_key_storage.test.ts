@@ -76,7 +76,7 @@ const state = vi.hoisted(() => ({
   refreshes: 0,
   refresh_fails: false,
   derivations: 0,
-  cleared: [] as (() => void)[],
+  cleared: [] as ((event?: { same_owner: boolean }) => void)[],
   version_changes: 0,
 }));
 
@@ -99,7 +99,8 @@ vi.mock("@/services/api/client", () => ({
 vi.mock("./memory_key_store", async (import_original) => ({
   ...(await import_original<typeof import("./memory_key_store")>()),
   get_vault_from_memory: () => state.held,
-  on_vault_cleared: (listener: () => void) => state.cleared.push(listener),
+  on_vault_cleared: (listener: (event?: { same_owner: boolean }) => void) =>
+    state.cleared.push(listener),
 }));
 
 vi.mock("./lane_version_change", () => ({
@@ -667,6 +668,30 @@ describe("a stored row that changes the reported version", () => {
     expect(state.version_changes).toBe(1);
     expect(await readable_lane_version()).toBe(3);
     expect(is_lane_version_known()).toBe(true);
+  });
+
+  it("keeps the version over a vault save and starts again for another identity", async () => {
+    const vault = vault_of(account_case);
+
+    serve(account_case, vault);
+    note_address_rows_tried(begin_address_round());
+    expect(await readable_lane_version()).toBe(3);
+
+    state.cleared.forEach((wipe) => wipe({ same_owner: true }));
+    state.held = { ...vault };
+    expect(await readable_lane_version()).toBe(3);
+    expect(is_lane_version_known()).toBe(true);
+
+    state.held = { ...vault, ratchet_identity_public: "another identity" };
+    state.rows = [];
+    expect(await readable_lane_version()).toBe(2);
+    expect(is_lane_version_known()).toBe(false);
+
+    note_address_rows_tried(begin_address_round());
+    expect(await readable_lane_version()).toBe(3);
+
+    state.cleared.forEach((wipe) => wipe({ same_owner: false }));
+    expect(await readable_lane_version()).toBe(2);
   });
 
   it("doesn't count a row as unreadable when the vault can't be reloaded", async () => {

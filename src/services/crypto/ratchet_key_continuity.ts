@@ -21,7 +21,6 @@
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import {
-  cap_ratchet_history,
   merge_ratchet_key_sets,
   stored_ratchet_key_set,
 } from "./key_manager_core";
@@ -190,13 +189,9 @@ export function merge_ratchet_key_history(
     sets.push({ id, set });
   }
 
-  return cap_ratchet_history(
-    without_redundant_sets(
-      current,
-      merge_ratchet_key_sets(sets, fill_missing_fields),
-    ),
-    null,
-    current ? with_pq_public(current) : null,
+  return without_redundant_sets(
+    current,
+    merge_ratchet_key_sets(sets, fill_missing_fields),
   );
 }
 

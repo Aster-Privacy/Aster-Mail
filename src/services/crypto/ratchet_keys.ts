@@ -99,6 +99,40 @@ export function resolve_pq_identity_secret(
   return pq_identity_secret_works(secret_base64) ? secret_base64 : derived;
 }
 
+export function split_pq_pair<
+  T extends {
+    ratchet_pq_identity_key?: string;
+    ratchet_pq_identity_public?: string;
+    ratchet_pq_identity_seed?: string;
+  },
+>(source: T): T[] {
+  const stored = source.ratchet_pq_identity_key;
+  const seed = source.ratchet_pq_identity_seed;
+  const derived = stored && seed ? derive_pq_identity_from_seed(seed) : null;
+
+  if (
+    !stored ||
+    !derived ||
+    derived.pq_identity_secret === stored ||
+    !pq_identity_secret_works(stored)
+  ) {
+    return [source];
+  }
+
+  return [
+    {
+      ...source,
+      ratchet_pq_identity_public: embedded_pq_public(stored) ?? undefined,
+      ratchet_pq_identity_seed: undefined,
+    },
+    {
+      ...source,
+      ratchet_pq_identity_key: derived.pq_identity_secret,
+      ratchet_pq_identity_public: derived.pq_identity_public,
+    },
+  ];
+}
+
 const PQ_SECRET_BYTES = 2400;
 const PQ_PUBLIC_OFFSET = 1152;
 const PQ_PUBLIC_BYTES = 1184;

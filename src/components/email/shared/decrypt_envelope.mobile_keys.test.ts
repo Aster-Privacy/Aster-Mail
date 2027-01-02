@@ -65,6 +65,7 @@ vi.mock("@/services/api/client", () => ({
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
+import { receiver_key_sets } from "@/services/crypto/ratchet_receiver_key_sets";
 import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
 import {
   import_ke_public_key,
@@ -400,6 +401,30 @@ describe("inbound envelopes sealed to keys written by a mobile app", () => {
     });
 
     expect(await open(await seal_pq_hybrid("seed", identity))).toBe("seed");
+  });
+
+  it("opens a hybrid envelope sealed to either of two working post-quantum keys", async () => {
+    const [stored, seeded] = await Promise.all([1, 2].map(generate_identity));
+
+    h.vault = vault_of({
+      ratchet_identity_key: stored.private_jwk_str,
+      ratchet_pq_identity_key: stored.pq_secret_b64,
+      ratchet_pq_identity_seed: seeded.pq_seed_b64,
+    });
+
+    for (const pq_public of [stored.pq_public, seeded.pq_public]) {
+      const sealed = await seal_pq_hybrid("either", { ...stored, pq_public });
+
+      expect(await open(sealed)).toBe("either");
+    }
+    expect(
+      receiver_key_sets({
+        ...(h.vault as EncryptedVault),
+        ratchet_identity_public: "public",
+        ratchet_signed_prekey: "prekey",
+        ratchet_signed_prekey_public: "prekey public",
+      }).map((set) => set.ratchet_pq_identity_key),
+    ).toEqual([stored.pq_secret_b64, seeded.pq_secret_b64]);
   });
 
   it("uses each post-quantum secret once for a message", async () => {

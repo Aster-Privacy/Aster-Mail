@@ -23,6 +23,11 @@ import type { EncryptedVault } from "./key_manager";
 import type { ApiResponse } from "@/services/api/client/helpers";
 
 import { decrypt_vault, encrypt_vault } from "./key_manager";
+import {
+  fits_ratchet_history,
+  ratchet_history_bytes,
+  stored_ratchet_key_set,
+} from "./key_manager_core";
 import { is_retired_kek } from "./retired_identity_keks";
 import {
   merge_retired_storage_hashes,
@@ -102,6 +107,7 @@ import { merge_format_retirements } from "@/services/format_retirement/record";
 
 export const VAULT_PATH = "/crypto/v1/keys/vault";
 export const MAX_VAULT_CONFLICT_RETRIES = 3;
+export const KEY_HISTORY_FULL = "key_history_full";
 
 export const STORAGE_KEY_FIELDS = [
   "data_kek",
@@ -341,6 +347,56 @@ const FIELDS_WRITTEN_WITHOUT_BASE: ReadonlySet<string> = new Set<
   "kdf_version",
 ]);
 
+const HISTORY_FIELDS: ReadonlySet<string> = new Set<keyof EncryptedVault>([
+  "previous_keys",
+  "legacy_identity_keys",
+  "ratchet_previous_keys",
+]);
+
+const CURRENT_KEY_FIELDS: readonly (readonly (keyof EncryptedVault)[])[] = [
+  ["identity_key", "signed_prekey", "signed_prekey_private"],
+  [
+    "ratchet_identity_key",
+    "ratchet_identity_public",
+    "ratchet_signed_prekey",
+    "ratchet_signed_prekey_public",
+    "ratchet_pq_identity_key",
+    "ratchet_pq_identity_public",
+    "ratchet_pq_identity_seed",
+  ],
+];
+
+function held_current_fields(server: EncryptedVault): ReadonlySet<string> {
+  return new Set(
+    CURRENT_KEY_FIELDS.filter(([private_key]) => server[private_key]).flat(),
+  );
+}
+
+function keep_unused_keys(merged: VaultRecord, next: EncryptedVault): void {
+  const vault = merged as unknown as EncryptedVault;
+  const previous = vault.previous_keys ?? [];
+
+  if (
+    next.identity_key &&
+    next.identity_key !== vault.identity_key &&
+    !previous.includes(next.identity_key)
+  ) {
+    merged.previous_keys = [next.identity_key, ...previous];
+  }
+
+  const unused = stored_ratchet_key_set(next);
+
+  if (!unused) return;
+
+  const history = merge_ratchet_key_history(
+    current_ratchet_key_set(vault),
+    vault.ratchet_previous_keys,
+    [unused],
+  );
+
+  if (history.length > 0) merged.ratchet_previous_keys = history;
+}
+
 function keep_replaced_identity(
   merged: VaultRecord,
   server: EncryptedVault,
@@ -370,6 +426,7 @@ export function merge_vault_for_write(
     ...Object.keys(next_record),
     ...Object.keys(base_record ?? {}),
   ]);
+  const held_fields = base ? null : held_current_fields(server);
 
   for (const key of keys) {
     if (
@@ -386,6 +443,7 @@ export function merge_vault_for_write(
       continue;
     }
     if (is_storage_key_field(key) && !owns_storage_key) continue;
+    if (held_fields?.has(key)) continue;
     if (!base && key in merged && !FIELDS_WRITTEN_WITHOUT_BASE.has(key)) {
       continue;
     }
@@ -395,6 +453,7 @@ export function merge_vault_for_write(
       : key in next_record;
 
     if (!changed) continue;
+    if (!base && !next_record[key] && HISTORY_FIELDS.has(key)) continue;
 
     if (next_record[key] === undefined) {
       delete merged[key];
@@ -453,6 +512,7 @@ export function merge_vault_for_write(
   }
 
   keep_replaced_identity(merged, server, base);
+  if (!base) keep_unused_keys(merged, next);
 
   const legacy_keks = merge_legacy_keks(
     server.legacy_keks,
@@ -835,6 +895,19 @@ function loaded_account_changed(
   return owner_id !== user_id && owner_id !== loaded_owner_id;
 }
 
+function outgrows_history(
+  merged: EncryptedVault,
+  server: EncryptedVault,
+): boolean {
+  const sets = merged.ratchet_previous_keys ?? [];
+
+  return (
+    !fits_ratchet_history(sets) &&
+    ratchet_history_bytes(sets) >
+      ratchet_history_bytes(server.ratchet_previous_keys ?? [])
+  );
+}
+
 async function write_once(
   request: VaultWriteRequest,
   base: EncryptedVault | null,
@@ -908,6 +981,11 @@ async function write_once(
       await missing_same_key_texts(combined, [server, base]),
     ),
   );
+
+  if (server && outgrows_history(merged, server)) {
+    return { status: "failed", error: KEY_HISTORY_FULL };
+  }
+
   const refused_before_generation = account_changed();
 
   if (refused_before_generation) return refused_before_generation;
