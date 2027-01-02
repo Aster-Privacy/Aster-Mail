@@ -95,6 +95,8 @@ import {
   is_owner_pin_only_from_mail,
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
+  is_opening_origin,
+  is_session_origin,
 } from "./owner_pin_order";
 import { first_owner_key_proof } from "./owner_key_evidence";
 import { type SavedKeyLookup } from "./saved_key_lookup";
@@ -855,7 +857,10 @@ async function pin_owner_key_in_lock(
   if (proof === "conflict" && origin !== "mail") return "changed";
   if (!commit) return "first";
 
-  const held = proof === "unproven" || proof === "conflict";
+  const held =
+    proof === "unproven" ||
+    proof === "conflict" ||
+    (proof === "new" && is_session_origin(origin));
   let created: boolean;
 
   try {
@@ -864,8 +869,8 @@ async function pin_owner_key_in_lock(
       pinned_at: Date.now(),
       ...hosted_field(slot),
       saved_late:
-        follows_identity && !(identity_key && origin === "first_contact"),
-      ...(origin === "mail" || (held && !follows_identity)
+        follows_identity && !(identity_key && is_opening_origin(origin)),
+      ...(origin === "mail" || (held && proof !== "new" && !follows_identity)
         ? { from_mail: true as const }
         : {}),
       ...(held ? { held_back: true } : {}),

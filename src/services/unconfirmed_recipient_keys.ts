@@ -28,15 +28,26 @@ import {
   own_address_lists,
   own_address_lists_generation,
 } from "./own_address_lists";
-import { next_body_lists_files } from "./listed_file_support";
+import { has_session, next_body_lists_files } from "./listed_file_support";
 import { is_internal_recipient } from "./recipient_classification";
 import { learn_own_addresses, own_address_forms } from "./send_private_bcc";
+import { sender_history_before_send } from "./send_queue_recipients";
 import { create_error } from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { get_recipient_public_key } from "@/services/api/keys";
 
 type OwnerKeyState = "first_contact" | "unconfirmed" | "other";
+
+async function is_known_contact(
+  address: string,
+  sender_email: string,
+): Promise<boolean> {
+  return (
+    (await sender_history_before_send(address)) !== null ||
+    has_session(address, sender_email)
+  );
+}
 
 async function owner_key_state(
   address: string,
@@ -58,8 +69,17 @@ async function owner_key_state(
   const identity = await identity_pin_presence(address);
 
   if (identity === "present") return "unconfirmed";
+  if (identity !== "absent") return "other";
+  if (
+    sender_email === null ||
+    !(await is_known_contact(address, sender_email))
+  ) {
+    return "first_contact";
+  }
 
-  return identity === "absent" ? "first_contact" : "other";
+  return (await next_body_lists_files(address, sender_email))
+    ? "other"
+    : "unconfirmed";
 }
 
 function unique_addresses(addresses: string[]): string[] {

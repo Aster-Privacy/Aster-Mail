@@ -631,6 +631,17 @@ async function earlier_names(
   return names;
 }
 
+export async function scoped_entry_exists(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+): Promise<boolean> {
+  return (
+    (await encrypted_has(await scoped_storage_name(prefix, uid, rest))) ||
+    (await encrypted_has(plain_name(prefix, uid, rest)))
+  );
+}
+
 export async function scoped_get<T>(
   prefix: string,
   uid: string | null,

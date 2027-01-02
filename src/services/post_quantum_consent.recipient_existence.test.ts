@@ -27,6 +27,13 @@ const h = vi.hoisted(() => ({
   post_quantum: new Set<string>(),
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/services/api/client/api_client", () => ({
   api_client: {
     get: vi.fn(async (path: string) => {

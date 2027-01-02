@@ -27,6 +27,13 @@ const h = vi.hoisted(() => ({
   toasts: [] as { message: string; kind: string }[],
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/components/toast/simple_toast", () => ({
   show_toast: (message: string, kind: string) => {
     h.toasts.push({ message, kind });

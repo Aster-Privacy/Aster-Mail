@@ -24,6 +24,13 @@ const h = vi.hoisted(() => ({
   status: new Map<string, string>(),
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/services/crypto/ratchet_manager", async (import_original) => {
   const actual = await import_original<Record<string, unknown>>();
 

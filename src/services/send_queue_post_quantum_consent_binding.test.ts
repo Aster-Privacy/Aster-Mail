@@ -81,6 +81,7 @@ vi.mock("./crypto/address_identity_entry", () => ({
 }));
 
 vi.mock("./crypto/ratchet_state_store", () => ({
+  has_ratchet_state: async () => true,
   load_ratchet_state: async () => ({
     get_bootstrap: () => ({ recipient_identity_key: h.session_identity }),
     get_remote_identity_key: () => null,

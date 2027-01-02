@@ -52,6 +52,18 @@ const h = vi.hoisted(() => ({
 const FIRST = "first@astermail.org";
 const SECOND = "second@astermail.org";
 
+vi.mock("./crypto/ratchet_conversation", async (import_original) => ({
+  ...(await import_original<typeof import("./crypto/ratchet_conversation")>()),
+  derive_conversation_id: async () => "conversation",
+}));
+
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("./crypto/ratchet_send_io", () => ({
   preflight_server_state: async (sender: string, recipients: string[]) => {
     h.preflight_calls.push([sender, ...recipients]);

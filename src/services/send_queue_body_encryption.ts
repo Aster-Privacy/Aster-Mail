@@ -70,6 +70,8 @@ import {
   resolve_own_username_for_key_lookup,
   resolve_username_for_key_lookup,
 } from "./send_queue_recipients";
+import { derive_conversation_id } from "./crypto/ratchet_conversation";
+import { has_ratchet_state } from "./crypto/ratchet_state_store";
 import { is_internal_recipient } from "./recipient_classification";
 import {
   RatchetArchiveUnavailableError,
@@ -347,6 +349,18 @@ async function without_own_addresses(
   }
 }
 
+async function has_open_session(
+  ratchet_sender: string,
+  recipient: string,
+): Promise<boolean> {
+  return has_ratchet_state(
+    await derive_conversation_id(
+      ratchet_sender,
+      recipient.trim().toLowerCase(),
+    ),
+  );
+}
+
 export async function check_post_quantum_status(
   recipients: string[],
   sender_email?: string,
@@ -415,7 +429,10 @@ export async function check_post_quantum_status(
       if (status === "supported") continue;
 
       if (status !== "untrusted" && lacks_bundle()) {
-        const refusal = await known_sender_refusal(recipient);
+        const refusal = await known_sender_refusal(
+          recipient,
+          await has_open_session(ratchet_sender, recipient),
+        );
 
         if (refusal === "unreadable") {
           coverage.unreadable.push(recipient);
@@ -721,6 +738,16 @@ export async function encrypt_for_recipients(
     } catch (err) {
       throw await ratchet_send_failure(err, internal_recipients);
     }
+
+    for (const [recipient, history] of history_before) {
+      if (
+        history === null &&
+        (await has_open_session(ratchet_sender, recipient))
+      ) {
+        history_before.set(recipient, "drift");
+      }
+    }
+
     const sender_identity = await resolve_sender_identity(
       ratchet_sender,
       vault,
@@ -778,7 +805,10 @@ export async function encrypt_for_recipients(
         if (
           !result &&
           history_before.get(recipient.toLowerCase()) === "drift" &&
-          (await known_sender_refusal(recipient)) === "drift"
+          (await known_sender_refusal(
+            recipient,
+            await has_open_session(ratchet_sender, recipient),
+          )) === "drift"
         ) {
           clear_ratchet_lookup_misses();
           result = await encrypt_once();

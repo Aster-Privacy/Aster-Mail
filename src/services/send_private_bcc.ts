@@ -26,8 +26,11 @@ import {
 } from "./send_queue_body_encryption";
 import { capture_session_owner } from "./crypto/ratchet_session_owner";
 import { canonical_address_form } from "./crypto/address_identity_entry";
-import { sent_body_lists_files } from "./listed_file_support";
-import { is_account_key_unproven } from "./account_key_standing";
+import { has_session, sent_body_lists_files } from "./listed_file_support";
+import {
+  is_account_key_awaiting_proof,
+  is_account_key_unproven,
+} from "./account_key_standing";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import {
   learned_own_forms_for,
@@ -437,7 +440,15 @@ async function recipient_keys_for_attachments(
   }
 
   for (const address of others) {
-    const found = await fetch_internal_public_keys([address], first_contacts);
+    const found = await fetch_internal_public_keys(
+      [address],
+      first_contacts,
+      !first_contacts.has(address.trim().toLowerCase()) &&
+        (await has_session(address, sender_email).catch(() => true))
+        ? "reused_session"
+        : "later",
+      await sent_body_lists_files(address, sender_email).catch(() => false),
+    );
 
     if (found.length > 0 && (await is_account_key_unproven(address))) {
       if (!(await sent_body_lists_files(address, sender_email))) {
@@ -447,6 +458,12 @@ async function recipient_keys_for_attachments(
         );
       }
 
+      listed_only[address.trim()] = found[0];
+    } else if (
+      found.length > 0 &&
+      (await is_account_key_awaiting_proof(address)) &&
+      (await sent_body_lists_files(address, sender_email))
+    ) {
       listed_only[address.trim()] = found[0];
     } else {
       keys.push(...found);

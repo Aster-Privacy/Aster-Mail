@@ -43,7 +43,16 @@ import {
   RecipientPinUnreadableError,
 } from "./ratchet_types";
 
-export type OwnerPinOrigin = "later" | "first_contact" | "mail";
+export type OwnerPinOrigin =
+  "later" | "first_contact" | "reused_session" | "renewed_session" | "mail";
+
+export function is_session_origin(origin: OwnerPinOrigin): boolean {
+  return origin === "reused_session" || origin === "renewed_session";
+}
+
+export function is_opening_origin(origin: OwnerPinOrigin): boolean {
+  return origin === "first_contact" || origin === "renewed_session";
+}
 
 export interface OwnerPinRecord {
   fingerprint: string;

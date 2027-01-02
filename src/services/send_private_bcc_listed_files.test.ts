@@ -64,9 +64,11 @@ vi.mock("./send_queue_recipients", () => ({
 
 vi.mock("./account_key_standing", () => ({
   is_account_key_unproven: async (address: string) => h.unproven.has(address),
+  is_account_key_awaiting_proof: async () => false,
 }));
 
 vi.mock("./listed_file_support", () => ({
+  has_session: async () => false,
   sent_body_lists_files: async () => true,
 }));
 

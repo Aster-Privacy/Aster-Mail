@@ -24,6 +24,7 @@ import {
   get_recipient_public_key,
 } from "./api/keys";
 import { is_account_key_unproven } from "./account_key_standing";
+import type { OwnerPinOrigin } from "./crypto/owner_pin_order";
 import { is_internal_recipient } from "./recipient_classification";
 import {
   create_error,
@@ -147,13 +148,15 @@ async function account_key_refusal(
 
 export async function known_sender_refusal(
   recipient: string,
+  has_session = false,
 ): Promise<SenderHistoryRefusal> {
   if ((await identity_pin_before_send(recipient)) !== "absent") return null;
 
   return account_key_refusal(
     recipient,
     await owner_key_pinned_before_send(recipient),
-    await sender_history_before_send(recipient),
+    (await sender_history_before_send(recipient)) ??
+      (has_session ? "drift" : null),
   );
 }
 
@@ -189,10 +192,16 @@ export async function assert_pgp_fallback_allowed(
         ? await sender_history_before_send(recipient)
         : history_before_send;
 
-    return refuse_known_sender(
-      recipient,
-      await account_key_refusal(recipient, owner_pinned, history),
-    );
+    const refusal = await account_key_refusal(recipient, owner_pinned, history);
+
+    if (
+      refusal === "drift" &&
+      (await sender_history_before_send(recipient)) === null
+    ) {
+      await flag_recipient_untrusted(recipient.trim().toLowerCase());
+    }
+
+    return refuse_known_sender(recipient, refusal);
   }
 
   const pin_id = recipient.trim().toLowerCase();
@@ -219,19 +228,24 @@ export async function assert_owner_key_trusted(
   recipient: string,
   armored_public_key: string,
   pinned_before_send?: boolean,
+  origin: OwnerPinOrigin = "later",
 ): Promise<void> {
   const pin_id = recipient.trim().toLowerCase();
 
-  const status = await check_owner_key_pin(pin_id, armored_public_key).catch(
-    (caught) => {
-      if (!(caught instanceof RecipientPinUnreadableError)) throw caught;
+  const status = await check_owner_key_pin(
+    pin_id,
+    armored_public_key,
+    undefined,
+    true,
+    origin,
+  ).catch((caught) => {
+    if (!(caught instanceof RecipientPinUnreadableError)) throw caught;
 
-      throw create_error(
-        "encryption_failed",
-        get_active_translations().errors.recipient_key_unreadable,
-      );
-    },
-  );
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unreadable,
+    );
+  });
 
   if (status === "ok" && pinned_before_send === false) {
     throw create_error(
@@ -268,6 +282,8 @@ export async function assert_owner_key_confirmed(
 async function fetch_recipient_public_key(
   recipient: string,
   first_contact: boolean,
+  origin: OwnerPinOrigin,
+  body_lists_files: boolean,
 ): Promise<string> {
   const username = await resolve_username_for_key_lookup(recipient);
 
@@ -288,9 +304,19 @@ async function fetch_recipient_public_key(
     throw missing_recipient_key_error(recipient, key_response);
   }
 
-  await refuse_known_sender(recipient, await known_sender_refusal(recipient));
+  if (!body_lists_files) {
+    await refuse_known_sender(
+      recipient,
+      await known_sender_refusal(recipient, origin === "reused_session"),
+    );
+  }
 
-  await assert_owner_key_trusted(recipient, key_response.data.public_key);
+  await assert_owner_key_trusted(
+    recipient,
+    key_response.data.public_key,
+    undefined,
+    origin,
+  );
 
   if (!first_contact) await assert_owner_key_confirmed(recipient);
 
@@ -300,6 +326,8 @@ async function fetch_recipient_public_key(
 export async function fetch_internal_public_keys(
   recipients: string[],
   first_contacts: ReadonlySet<string> = new Set(),
+  origin: OwnerPinOrigin = "later",
+  body_lists_files = false,
 ): Promise<string[]> {
   const internal_recipients = recipients.filter(is_internal_recipient);
   const public_keys: string[] = [];
@@ -309,6 +337,8 @@ export async function fetch_internal_public_keys(
       await fetch_recipient_public_key(
         recipient,
         first_contacts.has(recipient.trim().toLowerCase()),
+        origin,
+        body_lists_files,
       ),
     );
   }

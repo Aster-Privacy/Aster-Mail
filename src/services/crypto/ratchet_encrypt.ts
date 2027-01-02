@@ -69,6 +69,7 @@ import {
 } from "./ratchet_send_io";
 import {
   archive_ratchet_state,
+  has_ratchet_state,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
@@ -461,6 +462,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
     );
 
     const stored_ratchet = await load_ratchet_state(conversation_id);
+    const had_session =
+      stored_ratchet !== null || (await has_ratchet_state(conversation_id));
     let ratchet = identity_superseded ? null : stored_ratchet;
 
     if (
@@ -763,7 +766,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
         bundle_verification,
         bundle.kem_identity_key,
         recipient_email,
-        identity_pin_status === "first",
+        identity_pin_status !== "first"
+          ? "later"
+          : had_session
+            ? "renewed_session"
+            : "first_contact",
       );
 
       let started: StartedSenderSession;

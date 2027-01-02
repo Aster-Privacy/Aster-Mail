@@ -20,19 +20,29 @@
 //
 import { derive_conversation_id } from "./crypto/ratchet_conversation";
 import { read_peer_downgrade_floor } from "./crypto/ratchet_identity_pin";
-import { load_ratchet_state } from "./crypto/ratchet_state_store";
+import {
+  has_ratchet_state,
+  load_ratchet_state,
+} from "./crypto/ratchet_state_store";
 import { X3DH_VERSION_KEY_BOUND, X3DH_VERSION_LEGACY } from "./crypto/x3dh";
 import { resolve_ratchet_sender } from "./send_queue_body_encryption";
+
+async function conversation_with(
+  address: string,
+  sender_email: string,
+): Promise<string> {
+  return derive_conversation_id(
+    await resolve_ratchet_sender(sender_email),
+    address.trim().toLowerCase(),
+  );
+}
 
 async function session_version(
   address: string,
   sender_email: string,
 ): Promise<number | null> {
   const session = await load_ratchet_state(
-    await derive_conversation_id(
-      await resolve_ratchet_sender(sender_email),
-      address.trim().toLowerCase(),
-    ),
+    await conversation_with(address, sender_email),
   );
 
   if (!session) return null;
@@ -42,6 +52,13 @@ async function session_version(
     session.get_bootstrap()?.x3dh_version ??
     X3DH_VERSION_LEGACY
   );
+}
+
+export async function has_session(
+  address: string,
+  sender_email: string,
+): Promise<boolean> {
+  return has_ratchet_state(await conversation_with(address, sender_email));
 }
 
 export async function sent_body_lists_files(
@@ -57,13 +74,14 @@ export async function next_body_lists_files(
   address: string,
   sender_email: string,
 ): Promise<boolean> {
+  const version = await session_version(address, sender_email).catch(
+    () => "unreadable" as const,
+  );
+
+  if (version === "unreadable") return false;
+  if (version === null || version >= X3DH_VERSION_KEY_BOUND) return true;
+
   const seen = await read_peer_downgrade_floor(address.trim().toLowerCase());
 
-  if (seen !== "unreadable" && seen.x3dh_version >= X3DH_VERSION_KEY_BOUND) {
-    return true;
-  }
-
-  const version = await session_version(address, sender_email);
-
-  return version === null || version >= X3DH_VERSION_KEY_BOUND;
+  return seen !== "unreadable" && seen.x3dh_version >= X3DH_VERSION_KEY_BOUND;
 }

@@ -36,6 +36,13 @@ const h = vi.hoisted(() => ({
   aliases: [] as string[],
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/services/account_manager", () => ({
   get_current_account: async () =>
     h.primary ? { user: { email: h.primary } } : null,
