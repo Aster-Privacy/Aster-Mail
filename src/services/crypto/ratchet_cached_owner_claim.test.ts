@@ -292,6 +292,8 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { open_contact } from "@/services/crypto/contact_entries";
+import { first_owner_key_proof } from "@/services/crypto/owner_key_evidence";
 import { build_dedupe_key } from "@/services/crypto/ratchet_recipient_data";
 import { replace_owner_key_pin } from "@/services/crypto/ratchet_identity_pin";
 import { reset_ratchet_sync_memory } from "@/services/crypto/ratchet_sync";
@@ -610,10 +612,59 @@ describe("reopening a saved message after the sender changed account key", () =>
 
     message_ids.set(envelope, message_id_of(first.envelope));
 
-    await expect(
-      open(replier_device, writer, envelope),
-    ).rejects.toThrow();
+    await expect(open(replier_device, writer, envelope)).rejects.toThrow();
   });
+});
+
+describe("the account key a received message names", () => {
+  it.each(["when it arrives", "when a saved copy is opened again"])(
+    "is remembered for its sender %s",
+    async (moment) => {
+      h.current = null;
+      h.people.clear();
+      h.store.clear();
+      h.server.clear();
+      h.one_time_secrets.clear();
+      h.opening_unreadable = false;
+      localStorage.clear();
+      clear_prekey_consumed_memory();
+      reload_page();
+
+      const writer = await make_person("writer");
+      const replier = await make_person("replier");
+      const replier_device = new_device(replier);
+      const named = await account_key_of(writer);
+      const { envelope } = await send(new_device(writer), replier, "first");
+
+      reload_page();
+      expect(await open(replier_device, writer, envelope)).toBe("first");
+
+      if (moment !== "when it arrives") {
+        for (const key of [...replier_device.store.keys()]) {
+          if (key.includes("owner_key_evidence")) {
+            replier_device.store.delete(key);
+          }
+        }
+        reload_page();
+        expect(await open(replier_device, writer, envelope)).toBe("first");
+      }
+
+      await on_device(replier_device, async () => {
+        const slot = (await open_contact(writer.email))!;
+        const proof = (owner: string) =>
+          first_owner_key_proof(
+            slot,
+            { state: "found", value: [], conflict: false },
+            writer.vault.ratchet_identity_public!,
+            owner,
+          );
+
+        expect(await proof(named)).toBe("matched");
+        expect(await proof(named.toUpperCase())).toBe("matched");
+        expect(await proof("a".repeat(40))).toBe("conflict");
+      });
+    },
+  );
 });
 
 describe("a later message in a session that is already open", () => {

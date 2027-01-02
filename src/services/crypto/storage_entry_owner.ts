@@ -24,6 +24,7 @@ export const WEAK_BOOTSTRAP_FLOOR_PREFIX = "ratchet_weak_bootstrap_floor_";
 export const IDENTITY_PIN_PREFIX = "ratchet_identity_pin_";
 export const IDENTITY_CHANGE_PREFIX = "ratchet_identity_change_";
 export const OWNER_KEY_PIN_PREFIX = "ratchet_owner_key_pin_";
+export const OWNER_KEY_EVIDENCE_PREFIX = "ratchet_owner_key_evidence_";
 export const IDENTITY_UNTRUSTED_PREFIX = "ratchet_identity_untrusted_";
 export const ACCEPTED_BUNDLE_PREFIX = "ratchet_accepted_bundle_";
 export const FIRST_CONTACT_PREFIX = "ratchet_first_contact_";
@@ -53,6 +54,7 @@ export const CONTACT_KEY_PREFIXES: readonly string[] = [
   IDENTITY_PIN_PREFIX,
   IDENTITY_CHANGE_PREFIX,
   OWNER_KEY_PIN_PREFIX,
+  OWNER_KEY_EVIDENCE_PREFIX,
   IDENTITY_UNTRUSTED_PREFIX,
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,

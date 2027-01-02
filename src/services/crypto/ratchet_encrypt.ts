@@ -51,6 +51,7 @@ import {
   check_and_pin_identity,
   flag_recipient_untrusted,
   is_recipient_flagged_untrusted,
+  lookup_owner_key_pin,
   read_peer_downgrade_floor,
   identity_pin_presence,
 } from "./ratchet_identity_pin";
@@ -222,6 +223,13 @@ async function refuse_missing_entry_for_pinned_peer(
 
   if (presence === "absent") return;
   if (presence === "unreadable") throw new RecipientPinUnreadableError(pin_id);
+
+  const owner = await lookup_owner_key_pin(pin_id);
+
+  if (owner && owner !== "unreadable") {
+    if (owner.account_only) return;
+    if (owner.held) throw new RecipientKeyUntrustedError(pin_id);
+  }
 
   throw new PublishedEntryMissingError(pin_id);
 }

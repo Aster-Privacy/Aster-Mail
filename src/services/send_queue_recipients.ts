@@ -23,6 +23,7 @@ import {
   extract_username_from_email,
   get_recipient_public_key,
 } from "./api/keys";
+import { is_account_key_unproven } from "./account_key_standing";
 import { is_internal_recipient } from "./recipient_classification";
 import {
   create_error,
@@ -40,7 +41,6 @@ import {
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
 import {
   is_account_key_only_from_mail,
-  note_account_key_used,
   unpinned_sender_refusal,
   type SenderHistoryRefusal,
 } from "./crypto/sender_history_refusal";
@@ -157,6 +157,21 @@ export async function known_sender_refusal(
   );
 }
 
+export async function assert_account_key_proven(
+  recipient: string,
+): Promise<void> {
+  if (!(await is_account_key_unproven(recipient))) return;
+
+  const pin_id = recipient.trim().toLowerCase();
+
+  await flag_recipient_untrusted(pin_id);
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.recipient_key_untrusted,
+  );
+}
+
 export async function assert_pgp_fallback_allowed(
   recipient: string,
   owner_pinned_before_send: boolean | undefined,
@@ -180,6 +195,9 @@ export async function assert_pgp_fallback_allowed(
     );
   }
 
+  const pin_id = recipient.trim().toLowerCase();
+  const downgraded = get_peer_identity_event(pin_id)?.event === "downgraded";
+
   if (owner_pinned) return;
 
   const errors = get_active_translations().errors;
@@ -189,12 +207,8 @@ export async function assert_pgp_fallback_allowed(
       : presence === "unreadable"
         ? errors.recipient_key_unreadable
         : errors.key_trust_check_failed;
-  const pin_id = recipient.trim().toLowerCase();
 
-  if (
-    presence === "present" &&
-    get_peer_identity_event(pin_id)?.event === "downgraded"
-  ) {
+  if (presence === "present" && downgraded) {
     await flag_recipient_untrusted(pin_id);
   }
 
@@ -229,8 +243,6 @@ export async function assert_owner_key_trusted(
   const owner_changed = status === "changed";
 
   if (!owner_changed && !(await is_recipient_flagged_untrusted(pin_id))) {
-    if (status === "ok") await note_account_key_used(pin_id);
-
     return;
   }
 

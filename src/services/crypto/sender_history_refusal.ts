@@ -19,11 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { read_sender_history } from "./ratchet_identity_pin";
-import { with_contact_lock } from "./contact_entries";
+import { with_contact_lock, type ContactSlot } from "./contact_entries";
 import {
   is_owner_pin_only_from_mail,
   note_owner_pin_used_in_lock,
 } from "./owner_pin_order";
+import { load_owner_pin } from "./ratchet_pin_records";
 import { open_pin_contact, unpinned_history_refusal } from "./saved_pin_lookup";
 
 export type SenderHistoryRefusal = Awaited<
@@ -57,12 +58,31 @@ export async function is_account_key_only_from_mail(
   return !slot || is_owner_pin_only_from_mail(slot).catch(() => true);
 }
 
-export async function note_account_key_used(pin_id: string): Promise<void> {
-  const slot = await open_pin_contact(pin_id).catch(() => null);
+export interface AccountKeyInUse {
+  slot: ContactSlot;
+  fingerprint: string;
+}
 
-  if (!slot) return;
+export async function find_account_key_in_use(
+  pin_id: string,
+): Promise<AccountKeyInUse | null> {
+  const slot = await open_pin_contact(pin_id);
+  const owner = slot && (await load_owner_pin(slot));
 
+  if (owner?.state !== "found" || owner.conflict) return null;
+
+  return { slot: slot!, fingerprint: owner.value.fingerprint };
+}
+
+export async function note_account_key_used({
+  slot,
+  fingerprint,
+}: AccountKeyInUse): Promise<void> {
   await with_contact_lock(slot, async () =>
-    note_owner_pin_used_in_lock(slot, await read_sender_history(slot)),
-  ).catch(() => undefined);
+    note_owner_pin_used_in_lock(
+      slot,
+      await read_sender_history(slot),
+      fingerprint,
+    ),
+  );
 }

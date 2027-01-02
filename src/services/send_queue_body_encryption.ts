@@ -60,6 +60,7 @@ import {
   recipient_post_quantum_status,
 } from "./crypto/ratchet_manager";
 import {
+  assert_account_key_proven,
   assert_owner_key_trusted,
   assert_pgp_fallback_allowed,
   identity_pin_before_send,
@@ -131,7 +132,10 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
-  if (err instanceof BundleUnreadableError) {
+  if (
+    err instanceof BundleUnreadableError ||
+    err instanceof PublishedEntryMissingError
+  ) {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.recipient_bundle_unreadable,
@@ -499,7 +503,9 @@ export async function check_post_quantum_coverage(
   return coverage.missing;
 }
 
-async function resolve_ratchet_sender(sender_email: string): Promise<string> {
+export async function resolve_ratchet_sender(
+  sender_email: string,
+): Promise<string> {
   const { get_current_account } = await import("@/services/account_manager");
   const account = await get_current_account().catch(() => null);
   const primary_email = account?.user?.email;
@@ -980,6 +986,7 @@ async function seal_with_pgp(
       key_response.data.public_key,
       pinned_before.get(recipient.toLowerCase()),
     );
+    await assert_account_key_proven(recipient);
     public_keys.push(key_response.data.public_key);
   }
 

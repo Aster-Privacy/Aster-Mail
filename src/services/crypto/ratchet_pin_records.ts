@@ -18,10 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  IDENTITY_PIN_PREFIX,
-  OWNER_KEY_PIN_PREFIX,
-} from "./storage_key_names";
+import { IDENTITY_PIN_PREFIX, OWNER_KEY_PIN_PREFIX } from "./storage_key_names";
 import { canonical_address_form } from "./address_identity_entry";
 import { is_dated_key_entry_required } from "./crypto_enforcement_policy";
 import {
@@ -39,6 +36,8 @@ export interface StoredOwnerKeyPin {
   saved_late?: boolean;
   from_mail?: true;
   held_back?: boolean;
+  used?: true;
+  account_only?: true;
   confirmed?: boolean;
   retired?: string[];
 }
@@ -64,7 +63,9 @@ export function confirmed_field(confirmed: boolean): { confirmed?: true } {
   return confirmed ? { confirmed: true } : {};
 }
 
-export function rooted_field(address_rooted: boolean): { address_rooted?: true } {
+export function rooted_field(address_rooted: boolean): {
+  address_rooted?: true;
+} {
   return address_rooted ? { address_rooted: true } : {};
 }
 
@@ -93,7 +94,9 @@ export function signed_pq_field(signed: boolean | undefined): {
   return signed ? { pq_signed_seen: true } : {};
 }
 
-export function x3dh_field(x3dh_seen: number | undefined): { x3dh_seen?: number } {
+export function x3dh_field(x3dh_seen: number | undefined): {
+  x3dh_seen?: number;
+} {
   return x3dh_seen !== undefined && x3dh_seen > 1 ? { x3dh_seen } : {};
 }
 
@@ -231,10 +234,14 @@ function merge_owner_states(
   right: StoredOwnerKeyPin,
 ): StoredOwnerKeyPin {
   const ordered = merge_owner_order(left, right);
-  const merged: StoredOwnerKeyPin =
-    left.from_mail || right.from_mail
+  const used = left.used || right.used;
+  const merged: StoredOwnerKeyPin = used
+    ? { ...ordered, used: true }
+    : left.from_mail || right.from_mail
       ? { ...ordered, from_mail: true }
       : ordered;
+
+  if (used) delete merged.from_mail;
 
   return left.held_back || right.held_back
     ? { ...merged, held_back: true }
@@ -269,8 +276,7 @@ export function load_owner_pin(
 export function is_settled<T>(
   read: ContactRead<T>,
 ): read is
-  | { state: "found"; value: T; conflict: boolean }
-  | { state: "absent" } {
+  { state: "found"; value: T; conflict: boolean } | { state: "absent" } {
   return read.state === "found" || read.state === "absent";
 }
 

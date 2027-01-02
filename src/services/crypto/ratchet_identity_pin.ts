@@ -96,6 +96,7 @@ import {
   settle_owner_pin_order_in_lock,
   type OwnerPinOrigin,
 } from "./owner_pin_order";
+import { first_owner_key_proof } from "./owner_key_evidence";
 import { type SavedKeyLookup } from "./saved_key_lookup";
 import {
   lookup_identity_pin_record,
@@ -844,8 +845,17 @@ async function pin_owner_key_in_lock(
 
   if (shadow) return shadow;
 
+  const proof = await first_owner_key_proof(
+    slot,
+    await read_sender_history(slot),
+    identity_key,
+    fingerprint,
+  );
+
+  if (proof === "conflict" && origin !== "mail") return "changed";
   if (!commit) return "first";
 
+  const held = proof === "unproven" || proof === "conflict";
   let created: boolean;
 
   try {
@@ -855,7 +865,10 @@ async function pin_owner_key_in_lock(
       ...hosted_field(slot),
       saved_late:
         follows_identity && !(identity_key && origin === "first_contact"),
-      ...(origin === "mail" ? { from_mail: true as const } : {}),
+      ...(origin === "mail" || (held && !follows_identity)
+        ? { from_mail: true as const }
+        : {}),
+      ...(held ? { held_back: true } : {}),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);
@@ -1255,6 +1268,9 @@ export async function trust_recipient_keys(
           ...hosted_field(slot),
           saved_late: false,
           ...confirmed_field(confirmed_by_user),
+          ...(confirmed_by_user && !fingerprint && known_pin
+            ? { account_only: true as const }
+            : {}),
           ...replaced_pin_field(owner_pin, owner_fingerprint),
         }
       : null;

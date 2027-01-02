@@ -42,6 +42,10 @@ import {
   SelfCopyRequiredError,
 } from "./send_private_bcc";
 import { assert_encryption_setting_known } from "./send_encryption_setting";
+import {
+  account_keys_in_use,
+  note_account_keys_reached,
+} from "./account_key_standing";
 import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
@@ -405,6 +409,7 @@ async function execute_send_with_plans(
   assert_send_owner(email);
   assert_expiry_not_passed(email);
 
+  const keys_in_use = await account_keys_in_use(all_recipients);
   const result = await send_simple_email(request);
 
   if (!result.data?.success) {
@@ -423,6 +428,8 @@ async function execute_send_with_plans(
       result.status,
     );
   }
+
+  await note_account_keys_reached(keys_in_use);
 
   if (effective_thread_id) {
     mark_thread_read(effective_thread_id).catch((caught) =>
