@@ -68,6 +68,7 @@ import {
   is_signed_after_pin,
   is_signed_before_pin,
   is_stale_trust_offer,
+  kept_digest,
   keys_digest_field,
   load_identity_pin,
   load_owner_pin,
@@ -1246,7 +1247,6 @@ export async function trust_recipient_keys(
     }
 
     const same_key = known_pin?.fingerprint === fingerprint;
-    const is_undated_offer = accepted_bundle !== null && signed_at === null;
     const identity_pin: StoredIdentityPin | null = fingerprint
       ? {
           fingerprint,
@@ -1260,11 +1260,7 @@ export async function trust_recipient_keys(
             address_rooted || (same_key && known_pin?.address_rooted === true),
           ),
           ...signed_at_field(known_pin?.signed_at, signed_at),
-          ...(same_key &&
-          !is_undated_offer &&
-          !is_signed_before_pin(known_pin?.signed_at, signed_at)
-            ? keys_digest_field(known_pin, null, null)
-            : {}),
+          ...kept_digest(same_key && known_pin, signed_at, !!accepted_bundle),
           ...replaced_pin_field(known_pin, fingerprint),
           ...confirmed_field(
             confirmed_by_user || (same_key && known_pin?.confirmed === true),

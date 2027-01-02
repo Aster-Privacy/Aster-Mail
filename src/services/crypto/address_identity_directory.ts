@@ -156,7 +156,7 @@ async function signature_wait(
 ): Promise<number | null> {
   const [username] = entry.address.split("@");
 
-  if (!username) return null;
+  if (!username || !vault.identity_key) return null;
 
   const own = await lookup_own_address_entry(username, entry.address);
 

@@ -99,6 +99,7 @@ vi.mock("@/services/crypto/ratchet_prekey_bundle", () => ({
 
 const ADDRESS = "alias@example.com";
 const VAULT = {
+  identity_key: "account",
   ratchet_identity_key: "secret",
   ratchet_identity_public: "public",
   ratchet_signed_prekey_public: "prekey",
@@ -135,6 +136,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("changed keys without an account signature", () => {
@@ -194,14 +196,14 @@ describe("changed keys without an account signature", () => {
   });
 
   it("publishes at once when waits can't be saved", async () => {
-    const saving = vi
-      .spyOn(Storage.prototype, "setItem")
-      .mockImplementation(() => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
         throw new Error("full");
-      });
+      },
+    });
 
     expect(await publish()).toBe("active");
-    saving.mockRestore();
     expect(h.puts).toHaveLength(1);
   });
 });

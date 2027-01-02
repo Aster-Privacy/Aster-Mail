@@ -118,7 +118,6 @@ import {
   sign_ratchet_prekey_bundle,
 } from "@/services/crypto/key_manager_pgp_signing";
 import { is_owner_pin_satisfied } from "@/services/crypto/owner_pin_gate";
-import { SAFETY_NUMBER_VERIFIED_PREFIX } from "@/services/crypto/storage_entry_owner";
 import { read_verification } from "@/services/crypto/safety_number_record";
 import {
   check_and_pin_identity,

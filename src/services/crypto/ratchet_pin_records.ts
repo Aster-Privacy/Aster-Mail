@@ -378,6 +378,17 @@ export function is_signed_before_pin(
   );
 }
 
+export function kept_digest(
+  pin: StoredIdentityPin | null | false,
+  signed_at: number | null,
+  has_bundle: boolean,
+): { keys_digest?: string } {
+  if (!pin || (has_bundle && signed_at === null)) return {};
+  if (is_signed_before_pin(pin.signed_at, signed_at)) return {};
+
+  return keys_digest_field(pin, null, null);
+}
+
 export function is_stale_trust_offer(
   identity: StoredIdentityPin | null,
   signed_at: number | null,

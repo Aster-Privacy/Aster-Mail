@@ -27,6 +27,8 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => "acct-1",
+  get_vault_from_memory: () => null,
+  on_vault_cleared: () => () => undefined,
   get_derived_encryption_key: () => (h.key ? new Uint8Array(h.key) : null),
 }));
 
