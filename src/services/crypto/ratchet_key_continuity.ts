@@ -21,10 +21,11 @@
 import type { EncryptedVault, RatchetKeySet } from "./key_manager_core";
 
 import {
-  cap_ratchet_history,
   merge_ratchet_key_sets,
+  stored_ratchet_key_set,
 } from "./key_manager_core";
 import { pq_texts_are_held } from "./pq_secret_copies";
+import { private_keys_are_held } from "./private_key_copies";
 
 export function current_ratchet_key_set(
   vault: EncryptedVault | null | undefined,
@@ -47,6 +48,22 @@ export function current_ratchet_key_set(
     ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
     ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
   };
+}
+
+export function retain_replaced_pq_secret(
+  replaced: EncryptedVault,
+  next: EncryptedVault,
+): RatchetKeySet[] | undefined {
+  const held = stored_ratchet_key_set(replaced);
+  const previous = next.ratchet_previous_keys;
+
+  if (!held || pq_texts_are_held(held, [next, ...(previous ?? [])])) {
+    return previous;
+  }
+
+  return merge_ratchet_key_history(current_ratchet_key_set(next), previous, [
+    held,
+  ]);
 }
 
 function key_set_id(set: {
@@ -101,6 +118,13 @@ function has_prekey(set: RatchetKeySet): boolean {
   return Boolean(set.ratchet_signed_prekey && set.ratchet_signed_prekey_public);
 }
 
+function secrets_are_held(
+  set: RatchetKeySet,
+  holders: RatchetKeySet[],
+): boolean {
+  return private_keys_are_held(set, holders) && pq_texts_are_held(set, holders);
+}
+
 function without_redundant_sets(
   current: RatchetKeySet | null,
   sets: RatchetKeySet[],
@@ -120,7 +144,7 @@ function without_redundant_sets(
       (other) => other.ratchet_identity_public === set.ratchet_identity_public,
     );
 
-    if (pq_texts_are_held(set, same_identity)) return false;
+    if (secrets_are_held(set, same_identity)) return false;
 
     held.push(set);
 
@@ -166,20 +190,16 @@ export function merge_ratchet_key_history(
 
     const id = key_set_id(set);
 
-    if (current && id === current_id && pq_texts_are_held(set, [current])) {
+    if (current && id === current_id && secrets_are_held(set, [current])) {
       continue;
     }
 
     sets.push({ id, set });
   }
 
-  return cap_ratchet_history(
-    without_redundant_sets(
-      current,
-      merge_ratchet_key_sets(sets, fill_missing_fields),
-    ),
-    null,
-    current ? with_pq_public(current) : null,
+  return without_redundant_sets(
+    current,
+    merge_ratchet_key_sets(sets, fill_missing_fields),
   );
 }
 

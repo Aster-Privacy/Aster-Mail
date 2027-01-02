@@ -1699,6 +1699,61 @@ describe("files for a contact whose account key was saved by an earlier version"
     await expect_listed_only();
   });
 
+  async function send_first_file(text: () => Promise<unknown>) {
+    const first_contacts = await attachment_first_contacts([CONTACT], SENDER);
+
+    expect([...first_contacts]).toEqual([CONTACT]);
+    await expect(text()).resolves.toMatchObject({ is_encrypted: true });
+
+    return encrypt_attachments_with_private_bcc(
+      [FILE],
+      { to: [CONTACT] },
+      true,
+      false,
+      [file_key],
+      SENDER,
+      first_contacts,
+    );
+  }
+
+  it("stop getting their own key once the contact replies", async () => {
+    await publish("signed", true, owner);
+    h.bundle = { ...(h.bundle as object), x3dh_max_version: 3 };
+    await send_first_file(send_with_grant);
+    expect(copies_for(owner.publicKey)).toEqual([
+      expect.objectContaining({ session_key: key_text }),
+    ]);
+
+    await receive_ratchet_mail();
+    h.sealed_texts = [];
+    await expect_listed_only();
+  });
+
+  it("aren't sealed to another key when no keys are published", async () => {
+    h.owner = owner.publicKey;
+    h.bundle = null;
+    await send_first_file(send_with_grant);
+    h.sealed_texts = h.sealed_texts.filter(({ text }) => text !== "body");
+    expect(copies_for(owner.publicKey)).toEqual([
+      expect.objectContaining({ session_key: key_text }),
+    ]);
+
+    h.owner = other_owner.publicKey;
+    clear_ratchet_lookup_misses();
+    await expect(
+      encrypt_attachments_with_private_bcc(
+        [FILE],
+        { to: [CONTACT] },
+        true,
+        false,
+        [file_key],
+        SENDER,
+        new Set([CONTACT]),
+      ),
+    ).rejects.toThrow();
+    expect(copies_for(other_owner.publicKey)).toEqual([]);
+  });
+
   it("go out unasked with their own key below 3", async () => {
     await save_without_mark(2);
     await expect_full_copy();

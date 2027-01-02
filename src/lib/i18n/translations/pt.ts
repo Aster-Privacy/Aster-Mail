@@ -1611,6 +1611,8 @@ export const pt = {
       "Esse código não desbloqueou nenhum dado. Introduza um código que guardou antes da reposição.",
     recover_data_partial:
       "Parte do seu correio anterior está desbloqueada. Para desbloquear o resto, introduza a sua palavra-passe anterior.",
+    recover_data_no_room:
+      "Parte dos seus dados antigos está desbloqueada. A sua conta não tem espaço para as restantes chaves antigas, por isso continuam guardadas, mas bloqueadas.",
     recover_data_password_partial:
       "Parte dos seus dados antigos está desbloqueada. Para desbloquear o resto, experimente outra palavra-passe anterior, um código de recuperação ou um ficheiro de chave.",
     recover_data_rate_limited:

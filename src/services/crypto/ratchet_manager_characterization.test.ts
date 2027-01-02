@@ -378,9 +378,14 @@ describe("resolve_pq_identity_secret", () => {
   it("prefers a stored secret over the seed", async () => {
     const keys = await generate_pq_identity_keys();
 
-    expect(resolve_pq_identity_secret("stored", keys.pq_identity_seed)).toBe(
-      "stored",
-    );
+    const other = await generate_pq_identity_keys();
+
+    expect(
+      resolve_pq_identity_secret(
+        other.pq_identity_secret,
+        keys.pq_identity_seed,
+      ),
+    ).toBe(other.pq_identity_secret);
   });
 
   it("derives the secret from the seed when none is stored", async () => {

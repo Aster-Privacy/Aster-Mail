@@ -190,9 +190,9 @@ describe("post-quantum downgrade consent", () => {
 
     expect(coverage.untrusted).toEqual([classical]);
     expect(coverage.missing).toEqual([]);
-    expect(vi.mocked(recipient_post_quantum_status).mock.lastCall?.[4]).not.toBe(
-      false,
-    );
+    expect(
+      vi.mocked(recipient_post_quantum_status).mock.lastCall?.[4],
+    ).not.toBe(false);
     expect(consent).toEqual({
       proceed: false,
       post_quantum_grant: undefined,

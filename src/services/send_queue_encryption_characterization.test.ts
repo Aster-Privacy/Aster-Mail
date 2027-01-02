@@ -94,7 +94,10 @@ vi.mock("@/services/crypto/hosted_contact_route", () => ({
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
   find_saved_recipient_key: vi.fn(async () => h.saved_key),
-  lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
+  lookup_owner_key_pin: vi.fn(async () => ({
+    fingerprint: "pinned",
+    conflict: false,
+  })),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   flag_recipient_untrusted: vi.fn(async () => undefined),
   identity_pin_presence: vi.fn(async () => "absent"),
@@ -666,17 +669,15 @@ describe("execute_send", () => {
   it("asks the server for a text-only message when the draft is plain text", async () => {
     await execute_send(queued({ body: "Plain body", is_plain_text: true }));
 
-    expect(vi.mocked(send_simple_email).mock.calls[0][0].plain_text).toBe(
-      true,
-    );
+    expect(vi.mocked(send_simple_email).mock.calls[0][0].plain_text).toBe(true);
   });
 
   it("leaves the plain text flag off for a rich draft", async () => {
     await execute_send(queued({ body: "<p>Rich body</p>" }));
 
-    expect(
-      vi.mocked(send_simple_email).mock.calls[0][0],
-    ).not.toHaveProperty("plain_text");
+    expect(vi.mocked(send_simple_email).mock.calls[0][0]).not.toHaveProperty(
+      "plain_text",
+    );
   });
 
   it("tags the send with the queue id so a retry is not delivered twice", async () => {
@@ -1029,8 +1030,7 @@ describe("execute_external_send", () => {
 
     await expect(execute_external_send(email)).rejects.toMatchObject({
       type: "encryption_failed",
-      message:
-        get_active_translations().common.offline_settings_unavailable,
+      message: get_active_translations().common.offline_settings_unavailable,
     });
     expect(vi.mocked(send_external_email)).not.toHaveBeenCalled();
 

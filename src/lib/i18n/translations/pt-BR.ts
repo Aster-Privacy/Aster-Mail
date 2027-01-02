@@ -1600,6 +1600,8 @@ export const pt_br = {
       "Esse código não desbloqueou nenhum dado. Digite um código que você salvou antes da redefinição.",
     recover_data_partial:
       "Parte dos seus e-mails anteriores está desbloqueada. Para desbloquear o restante, digite sua senha anterior.",
+    recover_data_no_room:
+      "Parte dos seus dados antigos está desbloqueada. Sua conta não tem espaço para o restante das chaves antigas, então elas continuam salvas, mas bloqueadas.",
     recover_data_password_partial:
       "Parte dos seus dados antigos está desbloqueada. Para desbloquear o restante, tente outra senha anterior, um código de recuperação ou um arquivo de chave.",
     recover_data_rate_limited:

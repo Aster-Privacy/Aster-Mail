@@ -103,6 +103,27 @@ describe("envelope key cache", () => {
     expect(attempts).toBe(2);
   });
 
+  it("wipes stored bytes when an entry is evicted or the cache is cleared", async () => {
+    const evicted = new Uint8Array(4).fill(5);
+    const cleared = new Uint8Array(4).fill(6);
+    const copy = await with_cached_envelope_key("bytes-a", async () => evicted);
+
+    expect(
+      await with_cached_envelope_key("bytes-a", async () => cleared),
+    ).toEqual(new Uint8Array(4).fill(5));
+    for (let i = 0; i < 512; i++) {
+      await with_cached_envelope_key(`filler-${i}`, fake_key);
+    }
+    await with_cached_envelope_key("bytes-b", async () => cleared);
+    clear_envelope_key_cache();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(evicted).toEqual(new Uint8Array(4));
+    expect(cleared).toEqual(new Uint8Array(4));
+    expect(copy).toEqual(new Uint8Array(4).fill(5));
+  });
+
   it("evicts the oldest entry past the bound", async () => {
     const ids = Array.from({ length: 520 }, (_, i) => `bulk-${i}`);
 

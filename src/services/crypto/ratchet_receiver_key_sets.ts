@@ -26,6 +26,7 @@ import {
 import { base64_to_array } from "./base64";
 import { type EncryptedVault } from "./key_manager";
 import { type RatchetKeySet } from "./key_manager_core";
+import { split_pq_pair } from "./ratchet_keys";
 import { compute_signed_prekey_id, X3DH_VERSION_ONE_TIME_BOUND } from "./x3dh";
 
 export function receiver_key_sets(
@@ -33,7 +34,7 @@ export function receiver_key_sets(
   address = "",
 ): RatchetKeySet[] {
   const current = account_key_set(vault);
-  const sets: RatchetKeySet[] = current ? [current] : [];
+  const sets: RatchetKeySet[] = current ? split_pq_pair(current) : [];
 
   for (const previous of vault.ratchet_previous_keys ?? []) {
     if (
@@ -42,7 +43,7 @@ export function receiver_key_sets(
       previous.ratchet_signed_prekey &&
       previous.ratchet_signed_prekey_public
     ) {
-      sets.push(previous);
+      sets.push(...split_pq_pair(previous));
     }
   }
 

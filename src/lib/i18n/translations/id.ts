@@ -1531,6 +1531,8 @@ const common_id_additional = {
     "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
   recover_data_partial:
     "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
+  recover_data_no_room:
+    "Sebagian data lama Anda berhasil dibuka. Akun Anda tidak memiliki ruang untuk kunci lama lainnya, jadi kunci tersebut tetap tersimpan tetapi terkunci.",
   recover_data_password_partial:
     "Sebagian data lama Anda berhasil dibuka. Untuk membuka sisanya, coba kata sandi sebelumnya yang lain, kode pemulihan, atau file kunci.",
   recover_data_rate_limited:

@@ -47,7 +47,11 @@ import {
 } from "./device_recovery_store";
 import { merge_identity_keys_with } from "./identity_key_materials";
 import { decrypt_vault } from "./key_manager";
-import { retain_previous_ratchet_keys } from "./key_manager_core";
+import {
+  fits_ratchet_history,
+  ratchet_history_bytes,
+} from "./key_manager_core";
+import { restorable_key_sets } from "./recovered_key_sets";
 import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
 import { merge_set_aside_keks } from "./retired_storage_keks";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
@@ -224,6 +228,7 @@ export interface DeviceSnapshotPayload {
   ratchet_keys: RatchetKeySet[];
   set_aside_keks?: LegacyDerivedKek[];
   unswept_keks?: string[];
+  full_history?: boolean;
 }
 
 function snapshot_aad(
@@ -400,6 +405,16 @@ export async function open_device_snapshot(
   }
 }
 
+function carries_full_history(payload: DeviceSnapshotPayload): boolean {
+  if (payload.full_history) return true;
+
+  const [largest] = [...payload.ratchet_keys].sort(
+    (a, b) => ratchet_history_bytes([b]) - ratchet_history_bytes([a]),
+  );
+
+  return !largest || fits_ratchet_history([...payload.ratchet_keys, largest]);
+}
+
 async function build_payload(
   vault: EncryptedVault,
   passphrase: string,
@@ -436,9 +451,10 @@ async function build_payload(
     legacy_identity_keys: [...(vault.legacy_identity_keys ?? [])],
     unlocked_keys,
     storage_keys,
-    ratchet_keys: retain_previous_ratchet_keys(vault),
+    ratchet_keys: restorable_key_sets(vault),
     set_aside_keks: [...(vault.set_aside_storage_keks ?? [])],
     unswept_keks: [...(vault.unswept_server_known_keks ?? [])],
+    full_history: true,
   };
 }
 
@@ -721,6 +737,11 @@ async function recover_from_snapshots(
       return outcome;
     }
     if (!committed.written) return outcome;
+    if (committed.unchanged) {
+      record_attempts(user_id, opened_ids);
+
+      return outcome;
+    }
 
     for (const { record } of opened) saved_hashes.add(record.source_hash);
     if (committed.unreadable) return outcome;
@@ -732,7 +753,9 @@ async function recover_from_snapshots(
 
     const complete = opened.map(
       ({ payload }, index) =>
-        identity_keys.absorbed[index] && payload.set_aside_keks !== undefined,
+        identity_keys.absorbed[index] &&
+        payload.set_aside_keks !== undefined &&
+        carries_full_history(payload),
     );
 
     opened.forEach(({ record }, index) => {

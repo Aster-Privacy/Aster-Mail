@@ -1479,6 +1479,8 @@ export const zh_CN = {
       "该代码未解锁任何数据。请输入您在重置前保存的代码。",
     recover_data_partial:
       "您之前的部分邮件已解锁。要解锁其余邮件，请输入先前的密码。",
+    recover_data_no_room:
+      "你的部分较早数据已解锁。你的账户没有空间容纳其余较早的密钥，因此这些密钥会继续保存，但保持锁定。",
     recover_data_password_partial:
       "你的部分较早数据已解锁。要解锁其余数据，请尝试其他以前的密码、恢复代码或密钥文件。",
     recover_data_rate_limited: "尝试次数过多。请等待 30 分钟后重试。",

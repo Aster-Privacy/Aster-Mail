@@ -1722,6 +1722,8 @@ export const it = {
       "Quel codice non ha sbloccato alcun dato. Inserisci un codice che hai salvato prima della reimpostazione.",
     recover_data_partial:
       "Una parte delle tue email precedenti è sbloccata. Per sbloccare il resto, inserisci la password precedente.",
+    recover_data_no_room:
+      "Una parte dei tuoi dati meno recenti è sbloccata. Nel tuo account non c'è spazio per le altre chiavi meno recenti, che restano salvate ma bloccate.",
     recover_data_password_partial:
       "Una parte dei tuoi dati meno recenti è sbloccata. Per sbloccare il resto, prova un'altra password precedente, un codice di recupero o un file di chiave.",
     recover_data_rate_limited: "Troppi tentativi. Attendi 30 minuti e riprova.",

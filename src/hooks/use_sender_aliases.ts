@@ -169,6 +169,7 @@ let cached_ghost_options: SenderOption[] = [];
 let cached_user: User | null = null;
 let cached_domain_routing_tokens: Map<string, string> = new Map();
 let cache_populated = false;
+let are_addresses_complete = false;
 let cache_loaded_at = 0;
 let pending_cache_load: Promise<void> | null = null;
 
@@ -219,6 +220,7 @@ export function clear_sender_aliases_cache(): void {
   cached_user = null;
   cached_domain_routing_tokens = new Map();
   cache_populated = false;
+  are_addresses_complete = false;
   reset_sending_blocks();
   cache_loaded_at = 0;
   clear_sender_trust_context();
@@ -416,6 +418,8 @@ async function load_sender_alias_caches(
   }
 
   cache_populated = true;
+  are_addresses_complete =
+    !alias_result.error && !domain_fetch_failed && !ghost_response.error;
   cache_loaded_at = Date.now();
   set_catch_all_context(cached_catch_all_domains, [
     cached_user?.email,
@@ -472,10 +476,21 @@ function publish_own_address_entries(): void {
       Boolean(address) && !is_primary_address(address, primary),
   );
 
-  void import("@/services/crypto/address_identity_directory")
-    .then(async (directory) => {
-      if (addresses.length > 0) {
-        await directory.publish_address_entries(vault, addresses);
+  const is_complete = are_addresses_complete;
+
+  void Promise.all([
+    import("@/services/crypto/address_identity_directory"),
+    import("@/services/crypto/ratchet_lane_key_store"),
+  ])
+    .then(async ([directory, lane_keys]) => {
+      const is_same_vault = get_vault_from_memory() === vault;
+      const round = lane_keys.begin_address_round();
+      const are_tried =
+        addresses.length === 0 ||
+        (await directory.publish_address_entries(vault, addresses));
+
+      if (is_complete && is_same_vault && are_tried) {
+        lane_keys.note_address_rows_tried(round);
       }
       await directory.refresh_held_address_entry(vault, primary);
     })

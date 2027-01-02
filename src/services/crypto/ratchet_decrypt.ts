@@ -51,6 +51,7 @@ import {
 import {
   jwk_to_ratchet_keypair,
   resolve_pq_identity_secret,
+  split_pq_pair,
 } from "./ratchet_keys";
 import {
   get_cached_ratchet_sender_key,
@@ -1101,10 +1102,8 @@ function recovery_lane_key_candidates(
     }
   };
 
-  push(vault);
-
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    push(previous);
+  for (const source of [vault, ...(vault.ratchet_previous_keys ?? [])]) {
+    split_pq_pair(source).forEach(push);
   }
 
   if (address) {
@@ -1978,7 +1977,7 @@ async function open_ratchet_for_recipient(
     }
 
     if ((plaintext === null || !ratchet) && may_bootstrap_again) {
-      const recovered_vault = await recover_ratchet_keys_from_history();
+      const recovered_vault = await recover_ratchet_keys_from_history(sent_at);
 
       if (recovered_vault) {
         const recovered_open = await open_single_bootstrap(
