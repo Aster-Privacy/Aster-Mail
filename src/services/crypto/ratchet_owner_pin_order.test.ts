@@ -118,6 +118,7 @@ import {
   sign_ratchet_prekey_bundle,
 } from "@/services/crypto/key_manager_pgp_signing";
 import { is_owner_pin_satisfied } from "@/services/crypto/owner_pin_gate";
+import { read_verification } from "@/services/crypto/safety_number_record";
 import {
   check_and_pin_identity,
   check_owner_key_pin,
@@ -409,6 +410,27 @@ describe("contact known only from received mail", () => {
     expect(await send("two")).not.toBeNull();
     await publish(later_owner, third_keys);
     expect(await send("three")).not.toBeNull();
+  });
+
+  it("marks a compared contact when another owner key is confirmed", async () => {
+    const slot = (await open_pin_contact(CONTACT))!;
+    const compared = await owner_key_fingerprint(first_owner.publicKey);
+    const accepted = await owner_key_fingerprint(later_owner.publicKey);
+
+    await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
+      own_fingerprint: "own",
+      contact_fingerprint: compared,
+      verified_at: 1,
+    });
+    await replace_owner_key_pin(CONTACT, first_owner.publicKey);
+    expect(await read_verification(slot)).not.toHaveProperty(
+      "unsigned_pin_fingerprint",
+    );
+    await replace_owner_key_pin(CONTACT, later_owner.publicKey);
+    expect(await read_verification(slot)).toMatchObject({
+      contact_fingerprint: compared,
+      unsigned_pin_fingerprint: accepted,
+    });
   });
 
   it("follows a confirmed owner key after the first send", async () => {

@@ -328,6 +328,23 @@ export function local_address_bundle(
   }
 }
 
+export function holds_address_keys(
+  vault: EncryptedVault,
+  address: string,
+  entry: Pick<
+    AddressEntryKeys,
+    "kem_identity_key" | "signed_prekey" | "pq_kem_public_key"
+  >,
+): boolean {
+  return address_receiver_key_sets(vault, address).some(
+    (held) =>
+      held.ratchet_identity_public === entry.kem_identity_key &&
+      held.ratchet_signed_prekey_public === entry.signed_prekey &&
+      (held.ratchet_pq_identity_public ?? null) ===
+        (entry.pq_kem_public_key ?? null),
+  );
+}
+
 export function matches_local_address_keys(
   vault: EncryptedVault,
   address: string,

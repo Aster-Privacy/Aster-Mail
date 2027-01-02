@@ -24,11 +24,14 @@ import { api_client } from "../api/client";
 
 import {
   address_entry_forms,
+  holds_address_keys,
   matches_local_address_keys,
   sign_address_entry,
   verify_address_entry,
   type AddressEntryKeys,
+  type SignedAddressEntry,
 } from "./address_identity_entry";
+import { next_signature_wait } from "./entry_signature_wait";
 import {
   ensure_address_lane_keys,
   were_address_rows_tried,
@@ -95,12 +98,16 @@ export type AddressSendState =
   "active" | "inactive" | "mismatch" | "unavailable";
 
 export type OwnAddressEntryLookup =
-  | { status: "active"; entry: AddressEntryKeys }
+  | {
+      status: "active";
+      entry: AddressEntryKeys & { owner_signature?: string | null };
+    }
   | { status: "none" }
   | { status: "unavailable" };
 
 interface OwnIdentityResponse extends AddressEntryKeys {
   address_scoped?: boolean | null;
+  owner_signature?: string | null;
 }
 
 interface PublishedState {
@@ -143,6 +150,26 @@ function vault_fingerprint(vault: EncryptedVault): string {
   ].join("|");
 }
 
+async function signature_wait(
+  vault: EncryptedVault,
+  entry: SignedAddressEntry,
+): Promise<number | null> {
+  const [username] = entry.address.split("@");
+
+  if (!username) return null;
+
+  const own = await lookup_own_address_entry(username, entry.address);
+
+  if (own.status !== "active" || !own.entry.owner_signature) return null;
+  if (own.entry.kem_identity_key !== entry.kem_identity_key) return null;
+  if (matches_local_address_keys(vault, entry.address, own.entry)) {
+    return ACTIVE_REFRESH_MS;
+  }
+  if (!holds_address_keys(vault, entry.address, own.entry)) return null;
+
+  return next_signature_wait(await refusal_hold_key(vault, entry.address));
+}
+
 async function upload_address_entry(
   vault: EncryptedVault,
   form: string,
@@ -150,6 +177,13 @@ async function upload_address_entry(
   const entry = sign_address_entry(vault, form);
 
   if (!entry) return { state: "failed", retry_ms: 0 };
+
+  const owner_signature = await sign_entry_owner(vault, entry);
+  const wait_ms = owner_signature
+    ? null
+    : await signature_wait(vault, entry).catch(() => null);
+
+  if (wait_ms !== null) return { state: "active", retry_ms: wait_ms };
 
   const response = await api_client.put<AddressBundleUploadResult>(
     ADDRESS_BUNDLE_PATH,
@@ -159,7 +193,7 @@ async function upload_address_entry(
       signed_prekey: entry.signed_prekey,
       signed_prekey_signature: entry.signed_prekey_signature,
       pq_kem_public_key: entry.pq_kem_public_key ?? null,
-      owner_signature: await sign_entry_owner(vault, entry),
+      owner_signature,
     },
   );
 
@@ -247,7 +281,7 @@ export async function address_entry_state(
 
   if (!exact || !vault.ratchet_identity_key) return "failed";
 
-  const fingerprint = vault_fingerprint(vault);
+  const fingerprint = `${vault_fingerprint(vault)}|${!!vault.identity_key}`;
   const known = published_states.get(exact);
 
   if (

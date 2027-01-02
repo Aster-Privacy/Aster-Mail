@@ -27,6 +27,8 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => "acct-1",
+  get_vault_from_memory: () => null,
+  on_vault_cleared: () => () => undefined,
   get_derived_encryption_key: () => (h.key ? new Uint8Array(h.key) : null),
 }));
 
@@ -49,7 +51,10 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
 }));
 
-import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
+import {
+  check_and_pin_identity,
+  trust_recipient_keys,
+} from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
   canonical_storage_name,
@@ -151,10 +156,15 @@ describe("ratchet identity pin signing time", () => {
     ).toBe("rotated");
   });
 
-  function pin_keys(peer: string, prekey: string, signed_at: number | null) {
+  function pin_keys(
+    peer: string,
+    prekey: string,
+    signed_at: number | null,
+    key = KEY_A,
+  ) {
     return check_and_pin_identity(
       peer,
-      KEY_A,
+      key,
       true,
       true,
       true,
@@ -179,6 +189,58 @@ describe("ratchet identity pin signing time", () => {
     expect(await pin_keys("kai", "prekey-old", null)).toBe("drift");
     expect(await pin_keys("kai", "prekey-next", T0 + HOUR_MS)).toBe("ok");
   });
+
+  it("doesn't stop again for undated keys the user accepted", async () => {
+    vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
+    await pin_keys("nia", "prekey-new", T0);
+    expect(await pin_keys("nia", "prekey-old", null)).toBe("drift");
+    expect(
+      await trust_recipient_keys(
+        "nia",
+        KEY_A,
+        null,
+        {
+          kem_identity_key: KEY_A,
+          signed_prekey: btoa("prekey-old"),
+          signed_prekey_signature: "",
+        },
+        false,
+        true,
+      ),
+    ).toBe("trusted");
+    expect(await pin_keys("nia", "prekey-old", null)).toBe("ok");
+    expect(await stored_signed_at("nia")).toBe(T0);
+  });
+
+  it.each([
+    ["the same identity", KEY_A],
+    ["a new identity", KEY_B],
+  ])(
+    "remembers which undated keys were accepted for %s",
+    async (_name, key) => {
+      vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
+      await pin_keys("omar", "prekey-new", T0);
+      expect(
+        await trust_recipient_keys(
+          "omar",
+          key,
+          null,
+          {
+            kem_identity_key: key,
+            signed_prekey: btoa("prekey-old"),
+            signed_prekey_signature: "",
+          },
+          false,
+          true,
+        ),
+      ).toBe("trusted");
+      expect(await pin_keys("omar", "prekey-other", null, key)).toBe("drift");
+      expect(await pin_keys("omar", "prekey-old", null, key)).toBe("ok");
+      expect(await pin_keys("omar", "prekey-next", T0 + HOUR_MS, key)).toBe(
+        "ok",
+      );
+    },
+  );
 
   it("accepts changed keys for a pin that never had a signing time", async () => {
     vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
