@@ -14898,7 +14898,7 @@ export const es = {
       "Abre Aster Mail en un dispositivo que ya tenga la sesión iniciada y aprueba esta solicitud.",
     sign_in_number_label: "Tu número",
     sign_in_match_number:
-      "Cuando tu otro dispositivo lo pida, introduce este número para aprobar.",
+      "Abre Aster Mail en tu teléfono o en otro dispositivo aprobado e introduce este número.",
     sign_in_starting: "Iniciando la solicitud…",
     sign_in_completing:
       "Tu inicio de sesión está aprobado y Aster te está conectando…",
@@ -15213,7 +15213,6 @@ export const es = {
       "Si no lo iniciaste tú, cancélalo ahora y protege tu cuenta.",
     held_progress_label: "Periodo de espera",
     setup_hold_scopes_title: "Cambios que se retienen",
-    sign_in_waiting_chip: "Esperando aprobación",
     panic_will_sign_out: "Cierra cada sesión más nueva o sin aprobar",
     panic_will_remove_devices: "Quita los aprobadores añadidos después de este",
     panic_will_cancel_changes: "Cancela cada cambio en espera",
@@ -15327,8 +15326,6 @@ export const es = {
       "Ya no puedes detener este rescate porque ya terminó o ya se detuvo.",
     error_offline:
       "No tienes conexión. Comprueba tu conexión y vuelve a intentarlo.",
-    sign_in_where_to_approve:
-      "La solicitud aparece en Aster Mail en tus dispositivos aprobados, como tu teléfono. Abre Aster Mail allí para aprobarla.",
     sign_in_paused_until:
       "Hubo demasiados intentos, así que esta solicitud está en pausa hasta las {{time}}.",
     sign_in_again: "Volver a iniciar sesión",

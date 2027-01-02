@@ -24,7 +24,6 @@ import type {
 } from "@/services/guard/guard_sign_in";
 
 import { useState } from "react";
-import { ClockIcon } from "@heroicons/react/24/solid";
 
 import { GuardCodeEntry } from "@/components/guard/guard_code_entry";
 import {
@@ -33,7 +32,6 @@ import {
 } from "@/components/guard/guard_error_text";
 import {
   format_guard_countdown,
-  GuardChip,
   GuardLogo,
   GuardResultView,
   use_guard_now,
@@ -145,7 +143,7 @@ interface GuardWaitingScreenProps {
   on_back: () => void;
 }
 
-function NumberCard({
+function SignInNumber({
   number,
   expires_at,
 }: {
@@ -155,47 +153,23 @@ function NumberCard({
   const { t } = use_i18n();
   const now = use_guard_now();
   const left = expires_at ? Date.parse(expires_at) - now : Number.NaN;
-  const digits = String(number).padStart(2, "0").split("");
 
   return (
-    <div className="rounded-2xl border border-edge-primary bg-surf-primary px-6 py-6 text-center shadow-sm">
-      <p className="text-[12px] font-medium text-txt-muted">
-        {t("guard.sign_in_number_label")}
-      </p>
+    <div className="text-center">
+      <p className="sr-only">{t("guard.sign_in_number_label")}</p>
       <p
-        aria-label={t("guard.sign_in_number_label")}
-        className="mt-3 flex justify-center gap-3"
+        className="text-4xl font-semibold leading-none tabular-nums text-txt-primary"
         data-testid="guard_number"
       >
-        {digits.map((digit, index) => (
-          <span
-            key={index}
-            className="flex h-[76px] w-16 items-center justify-center rounded-2xl border-2 border-brand/40 bg-brand/5 text-4xl font-semibold tabular-nums text-txt-primary"
-          >
-            {digit}
-          </span>
-        ))}
+        {String(number).padStart(2, "0")}
       </p>
-      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1">
-        <GuardChip
-          icon={
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-            </span>
-          }
-          tone="brand"
-        >
-          {t("guard.sign_in_waiting_chip")}
-        </GuardChip>
-        {!Number.isNaN(left) && left > 0 && (
-          <GuardChip icon={<ClockIcon aria-hidden className="h-3.5 w-3.5" />}>
-            {t("guard.approve_expires_in", {
-              time: format_guard_countdown(left),
-            })}
-          </GuardChip>
-        )}
-      </div>
+      {!Number.isNaN(left) && left > 0 && (
+        <p className="mt-3 text-xs tabular-nums text-txt-muted">
+          {t("guard.approve_expires_in", {
+            time: format_guard_countdown(left),
+          })}
+        </p>
+      )}
     </div>
   );
 }
@@ -270,7 +244,7 @@ export function GuardWaitingScreen({
   const header = (
     <div className="text-center mb-6">
       <GuardLogo className="mb-6" />
-      <h2 className="text-xl font-semibold mb-2 text-txt-primary">
+      <h2 className="text-base font-semibold mb-2 text-txt-primary">
         {t(
           can_approve
             ? "guard.sign_in_waiting_title"
@@ -279,7 +253,7 @@ export function GuardWaitingScreen({
       </h2>
       {can_approve && (
         <p className="text-sm text-txt-muted">
-          {t("guard.sign_in_where_to_approve")}
+          {t("guard.sign_in_match_number")}
         </p>
       )}
     </div>
@@ -423,13 +397,13 @@ export function GuardWaitingScreen({
   } else {
     body = (
       <div className="space-y-5">
-        <NumberCard expires_at={state.expires_at} number={state.number} />
-        <p className="text-sm text-center text-txt-muted">
-          {t("guard.sign_in_match_number")}
-        </p>
+        <SignInNumber expires_at={state.expires_at} number={state.number} />
         {state.device_fingerprint && (
-          <div className="text-center text-sm">
-            <p className="text-txt-muted">{t("auth.device_fingerprint")}</p>
+          <div
+            className="text-center text-xs text-txt-muted"
+            data-testid="guard_device_fingerprint"
+          >
+            <p>{t("auth.device_fingerprint")}</p>
             <code className="select-all break-words" dir="ltr">
               {state.device_fingerprint}
             </code>

@@ -70,7 +70,7 @@ vi.mock("@/services/api/step_up", () => ({
 type PromptHandler = (
   purpose: string,
   submit: (credentials: unknown) => Promise<boolean>,
-) => Promise<void>;
+) => Promise<void | "replaced">;
 
 const prompt: { handler: PromptHandler | null } = { handler: null };
 
@@ -146,5 +146,16 @@ describe("KeyPublishPrompt", () => {
     ask("identity_renewal");
 
     expect(password_input().value).toBe("");
+  });
+
+  it("tells a replaced request apart from a canceled one", async () => {
+    let first: Promise<void | "replaced"> | undefined;
+
+    act(() => {
+      first = prompt.handler?.("identity_repair", async () => false);
+    });
+    ask("identity_renewal");
+
+    expect(await first).toBe("replaced");
   });
 });

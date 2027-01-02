@@ -37,6 +37,7 @@ import {
 } from "./vault_generation";
 
 import { get_all_accounts } from "@/services/account_manager";
+import { password_forms } from "@/services/sign_in_password_forms";
 
 export class RecoveryPreviousPasswordIncorrect extends Error {
   constructor() {
@@ -81,6 +82,17 @@ export async function recovery_needs_previous_password(
   unlocked_keys: Map<string, string>,
 ): Promise<boolean> {
   return (await recovery_locked_identity_key(vault, unlocked_keys)) !== null;
+}
+
+async function unlocking_password_form(
+  armored: string,
+  typed: string,
+): Promise<string> {
+  for (const form of password_forms(typed)) {
+    if (await private_key_unlocks(armored, form)) return form;
+  }
+
+  throw new RecoveryPreviousPasswordIncorrect();
 }
 
 async function relock_from_backup(
@@ -160,19 +172,15 @@ export async function reseal_recovery_vault(
   server_write_count: number | null = null,
   account_address: string | null = null,
 ): Promise<RecoveryVaultReseal> {
-  const usable_previous = previous_password ? previous_password : null;
   const locked_identity = await recovery_locked_identity_key(
     source,
     unlocked_keys,
   );
 
-  if (
-    locked_identity &&
-    usable_previous &&
-    !(await private_key_unlocks(locked_identity, usable_previous))
-  ) {
-    throw new RecoveryPreviousPasswordIncorrect();
-  }
+  const usable_previous =
+    locked_identity && previous_password
+      ? await unlocking_password_form(locked_identity, previous_password)
+      : previous_password || null;
 
   const vault: EncryptedVault = { ...source };
   const retained = await retained_identity_key_materials(source);

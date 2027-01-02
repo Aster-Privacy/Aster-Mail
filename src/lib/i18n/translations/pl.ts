@@ -15097,7 +15097,7 @@ export const pl = {
       "Otwórz Aster Mail na urządzeniu, na którym już się zalogowano, i zatwierdź tę prośbę.",
     sign_in_number_label: "Twoja liczba",
     sign_in_match_number:
-      "Gdy drugie urządzenie o to poprosi, wpisz tę liczbę, aby zatwierdzić.",
+      "Otwórz Aster Mail na telefonie lub innym zatwierdzonym urządzeniu i wpisz tę liczbę.",
     sign_in_starting: "Rozpoczynanie prośby…",
     sign_in_completing:
       "Twoje logowanie zostało zatwierdzone i Aster właśnie Cię loguje…",
@@ -15403,7 +15403,6 @@ export const pl = {
     held_urgent_body: "Jeśli to nie Ty, anuluj teraz i zabezpiecz konto.",
     held_progress_label: "Okres oczekiwania",
     setup_hold_scopes_title: "Zmiany do wstrzymania",
-    sign_in_waiting_chip: "Oczekiwanie na zatwierdzenie",
     panic_will_sign_out: "Wylogowuje każdą nowszą lub niezatwierdzoną sesję",
     panic_will_remove_devices: "Usuwa zatwierdzające dodane po tym urządzeniu",
     panic_will_cancel_changes: "Anuluje każdą wstrzymaną zmianę",
@@ -15522,8 +15521,6 @@ export const pl = {
     error_veto_invalid:
       "Nie możesz już zatrzymać tego odzyskiwania, ponieważ zostało zakończone lub już zatrzymane.",
     error_offline: "Jesteś offline. Sprawdź połączenie i spróbuj ponownie.",
-    sign_in_where_to_approve:
-      "Żądanie pojawia się w Aster Mail na Twoich zatwierdzonych urządzeniach, na przykład na telefonie. Otwórz tam Aster Mail, aby je zatwierdzić.",
     sign_in_paused_until:
       "Było zbyt wiele prób, więc to żądanie jest wstrzymane do {{time}}.",
     sign_in_again: "Zaloguj się ponownie",
