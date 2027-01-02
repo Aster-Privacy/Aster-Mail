@@ -377,7 +377,7 @@ function was_checked_today(user_id: string, id: string): boolean {
     stored.id === id &&
     typeof stored.at === "number" &&
     !is_listing_due(stored.at, stored.storage_ready === true) &&
-    (!was_storage_ready() ||
+    ((!was_storage_ready() && stored.storage_ready !== true) ||
       is_recent(read_progress(user_id).done_at, RESCAN_MS))
   );
 }

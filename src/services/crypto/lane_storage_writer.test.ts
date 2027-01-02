@@ -822,7 +822,7 @@ describe("the list of all own rows", () => {
       await ensure();
       await move();
 
-      expect(s.rows.map(is_sealed)).toEqual([true, false, true]);
+      expect(s.rows.map(is_sealed)).toEqual([true, true, true]);
     });
 
     it("again after a restart when a row didn't open", async () => {

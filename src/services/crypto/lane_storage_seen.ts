@@ -18,6 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { sha256 } from "@noble/hashes/sha2.js";
+
+import { array_to_base64, base64_to_array } from "./base64";
 import { get_vault_owner_id } from "./memory_key_store";
 
 const SEEN_PREFIX = "aster_lane_storage_seen:";
@@ -45,6 +48,10 @@ function read_seen(key: string | null): string[] {
   }
 }
 
+function mark_of(identity_public: string): string {
+  return array_to_base64(sha256(base64_to_array(identity_public)));
+}
+
 export function note_sealed_identity(identity_public: string): void {
   if (seen_identities.has(identity_public)) return;
 
@@ -54,12 +61,13 @@ export function note_sealed_identity(identity_public: string): void {
 
   if (!key) return;
 
-  const kept = read_seen(key).filter((entry) => entry !== identity_public);
+  const mark = mark_of(identity_public);
+  const kept = read_seen(key).filter((entry) => entry !== mark);
 
   try {
     localStorage.setItem(
       key,
-      JSON.stringify([identity_public, ...kept].slice(0, SEEN_LIMIT)),
+      JSON.stringify([mark, ...kept].slice(0, SEEN_LIMIT)),
     );
   } catch {
     return;
@@ -69,7 +77,7 @@ export function note_sealed_identity(identity_public: string): void {
 export function has_sealed_identity(identity_public: string): boolean {
   return (
     seen_identities.has(identity_public) ||
-    read_seen(seen_key()).includes(identity_public)
+    read_seen(seen_key()).includes(mark_of(identity_public))
   );
 }
 
