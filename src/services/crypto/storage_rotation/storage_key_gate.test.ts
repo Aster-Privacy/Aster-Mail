@@ -54,10 +54,15 @@ async function sha_of(value: string): Promise<string> {
     .join("");
 }
 
+const account = vi.hoisted(() => ({
+  id: "11111111-2222-4333-8444-555555555555" as string | null,
+}));
+
 vi.mock("@/services/account_manager", () => ({
-  get_current_account: async () => ({
-    user: { id: "11111111-2222-4333-8444-555555555555" },
-  }),
+  accounts_storage_unreadable: () => false,
+  get_current_account_id: async () => account.id,
+  get_current_account: async () =>
+    account.id ? { user: { id: account.id } } : null,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -120,6 +125,7 @@ import {
   derive_encryption_key_from_passphrase,
   store_vault_in_memory,
 } from "../memory_key_store";
+import { clear_all_ratchet_states } from "../ratchet_state_store";
 import { load_storage_write_key_bytes } from "../storage_write_key";
 import {
   is_first_storage_step_pending,
@@ -129,6 +135,7 @@ import {
 
 import {
   STORAGE_KEY_PENDING_RETRY_DELAYS_MS,
+  hold_vault_step,
   is_storage_key_rotation_pending,
   prepare_storage_key_gate,
   retry_storage_key_step,
@@ -142,6 +149,7 @@ import {
 
 const PASSWORD = "Gate-Step-Passw0rd-31";
 const USER_ID = "11111111-2222-4333-8444-555555555555";
+const OTHER_USER_ID = "22222222-2222-4333-8444-555555555555";
 const LONG_TEST = { timeout: 180000 };
 
 let password_key_b64: string;
@@ -233,6 +241,7 @@ describe("storage key gate", () => {
     server.online = true;
     server.conflicts = 0;
     server.legacy = false;
+    account.id = USER_ID;
     clear_vault_from_memory();
   });
 
@@ -425,6 +434,79 @@ describe("storage key gate", () => {
     expect(outcome.status).toBe("skipped");
     expect(is_first_storage_step_pending()).toBe(false);
     expect(waiting_copies.sent).toHaveBeenCalled();
+  });
+
+  it("waits for the sign-in to finish and then completes a held save", LONG_TEST, async () => {
+    const release = hold_vault_step();
+
+    account.id = null;
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    await settle();
+    expect(writer.done).toBe(false);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+
+    account.id = USER_ID;
+    release();
+    await writer.promise;
+
+    const stored = await read_server_vault();
+
+    expect(stored.data_kek_random).toBe(true);
+    expect(array_to_base64(writer.bytes!)).toBe(stored.data_kek);
+  });
+
+  it("clears saved chats without waiting for the step", LONG_TEST, async () => {
+    const release = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const finished = await Promise.race([
+      clear_all_ratchet_states().then(() => "cleared"),
+      new Promise((resolve) => setTimeout(() => resolve("waiting"), 3000)),
+    ]);
+
+    release();
+    expect(finished).toBe("cleared");
+  });
+
+  it("changes nothing while another account is the saved one", LONG_TEST, async () => {
+    await unlock_weak_session();
+    account.id = OTHER_USER_ID;
+
+    const outcome = await run_vault_step(PASSWORD);
+
+    expect(outcome).toEqual({ status: "skipped", reason: "no_account" });
+    expect(is_first_storage_step_pending()).toBe(true);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+
+    account.id = USER_ID;
+    expect((await run_vault_step(PASSWORD)).status).toBe("rotated");
+    expect(is_first_storage_step_pending()).toBe(false);
+  });
+
+  it("checks the next account after the step of the previous one", LONG_TEST, async () => {
+    await unlock_weak_session();
+
+    const previous = run_vault_step(PASSWORD);
+
+    clear_vault_from_memory();
+    account.id = OTHER_USER_ID;
+    await put_server_vault(weak_vault());
+    prepare_storage_key_gate();
+    await store_vault_in_memory(weak_vault(), PASSWORD, OTHER_USER_ID);
+
+    const next = run_vault_step(PASSWORD);
+
+    await previous;
+    expect(is_first_storage_step_pending()).toBe(true);
+
+    const outcome = await next;
+
+    expect(outcome.status).toBe("rotated");
+    expect(is_first_storage_step_pending()).toBe(false);
   });
 
   it("does not hold saves when no unlock registered the step", LONG_TEST, async () => {

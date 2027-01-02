@@ -41,6 +41,10 @@ import {
   record_password_strength_from_input,
 } from "./vault_decryption";
 import {
+  prepare_sign_in_key_step,
+  type SignInKeyStep,
+} from "./storage_key_jobs";
+import {
   obtain_sibling_session,
   resume_sibling_auto_sign_in,
   should_attempt_boot_handoff,
@@ -1287,6 +1291,7 @@ export function use_auth_account_state() {
 
       if (shared_sign_in) begin_shared_sign_in(user.id, shared_sign_in.mark);
 
+      let key_step: SignInKeyStep | null = null;
       let shared_sign_in_open = shared_sign_in !== null;
       const close_shared_sign_in = (): void => {
         end_account_transition();
@@ -1332,6 +1337,7 @@ export function use_auth_account_state() {
             () => show_toast(t("errors.vault_rolled_back"), "error"),
             vault_recovered_write_count,
           );
+          key_step = prepare_sign_in_key_step(user.id, passphrase);
           await store_vault_in_memory(vault, passphrase, user.id);
           api_client.set_expected_user_id(user.id);
           ensure_level2_storage(user.id);
@@ -1402,6 +1408,7 @@ export function use_auth_account_state() {
           }
         }
 
+        key_step.start();
         check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
         );
@@ -1484,6 +1491,7 @@ export function use_auth_account_state() {
             ),
           );
       } finally {
+        key_step?.release();
         close_shared_sign_in();
       }
     },
@@ -1512,147 +1520,154 @@ export function use_auth_account_state() {
         () => show_toast(t("errors.vault_rolled_back"), "error"),
         vault_recovered_write_count,
       );
-      await store_vault_in_memory(vault, passphrase, user.id);
-      api_client.set_expected_user_id(user.id);
-      ensure_level2_storage(user.id);
-      forget_reported_capability(user.id);
-      record_password_strength_from_input(passphrase, user.id);
+      const key_step = prepare_sign_in_key_step(user.id, passphrase);
 
       try {
-        await Promise.race([
-          store_session_passphrase(user.id, passphrase, remember_on_device),
-          new Promise<void>((_, reject) =>
-            setTimeout(
-              () => reject(new Error("session passphrase timeout")),
-              8000,
+        await store_vault_in_memory(vault, passphrase, user.id);
+        api_client.set_expected_user_id(user.id);
+        ensure_level2_storage(user.id);
+        forget_reported_capability(user.id);
+        record_password_strength_from_input(passphrase, user.id);
+
+        try {
+          await Promise.race([
+            store_session_passphrase(user.id, passphrase, remember_on_device),
+            new Promise<void>((_, reject) =>
+              setTimeout(
+                () => reject(new Error("session passphrase timeout")),
+                8000,
+              ),
             ),
-          ),
-        ]);
-      } catch (caught) {
-        ignore_error("contexts/auth/use_auth_account_state:init", caught);
-      }
-
-      if (encrypted_vault && vault_nonce) {
-        store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
-      }
-
-      const already_on_device = await get_all_accounts()
-        .then((existing) => existing.some((account) => account.id === user.id))
-        .catch(() => false);
-
-      const result = await storage_add_account(user);
-
-      if (!result.success) {
-        clear_vault_from_memory();
-        set_is_adding_account(false);
-
-        return result;
-      }
-
-      note_signed_in_address(user.id, user.email);
-
-      const link_result = await link_account_device().catch(() => null);
-
-      if (
-        link_result?.server_code === "PLAN_LIMIT_EXCEEDED" &&
-        !already_on_device
-      ) {
-        const limit_result = await get_account_limit().catch(() => null);
-        const device_max = limit_result?.data?.max_accounts;
-
-        await storage_remove_account(user.id, { keep_vault_open_floor: true });
-        clear_vault_from_memory();
-        set_is_adding_account(false);
-
-        return {
-          success: false,
-          error:
-            device_max !== undefined && device_max > 0
-              ? t("auth.account_limit_for_plan", { max: device_max })
-              : t("settings.plan_limit_reached"),
-        };
-      }
-
-      if (result.success) {
-        await clear_account_scoped_caches();
-
-        const active_token = api_client.get_access_token();
-
-        if (active_token) {
-          await update_account_tokens(
-            user.id,
-            active_token,
-            api_client.get_active_refresh_token(),
-          );
+          ]);
+        } catch (caught) {
+          ignore_error("contexts/auth/use_auth_account_state:init", caught);
         }
-        api_client.set_authenticated(true);
-        begin_lockdown_check(user.id);
-        flush_pending_login_enrollment(user.id).catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        ensure_ratchet_keys()
-          .catch(() => false)
-          .then(() => check_recovery_backup_coverage())
-          .catch((caught) =>
-            ignore_error(
-              "contexts/auth/use_auth_account_state:accounts",
-              caught,
-            ),
-          );
-        ensure_pgp_key_published().catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        ensure_default_labels(vault, t).catch(console.error);
-        prime_server_recovery_email(vault).catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        connection_store
-          .sync_from_server()
-          .catch((caught) =>
-            ignore_error(
-              "contexts/auth/use_auth_account_state:accounts",
-              caught,
-            ),
-          );
-        load_preferred_sender_from_server().catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        load_display_address_from_server().catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
-        sync_client.connect().catch((e) => {
-          safe_log_error(e);
-        });
-        start_session_timeout(user.id);
 
-        const loaded_accounts = await with_timeout(get_all_accounts(), 3000);
+        if (encrypted_vault && vault_nonce) {
+          store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+        }
 
-        set_state((prev) => {
-          const known = loaded_accounts ?? prev.accounts;
-          const accounts = known.some((a) => a.id === user.id)
-            ? known
-            : [...known, { id: user.id, user, added_at: Date.now() }];
+        const already_on_device = await get_all_accounts()
+          .then((existing) => existing.some((account) => account.id === user.id))
+          .catch(() => false);
+
+        const result = await storage_add_account(user);
+
+        if (!result.success) {
+          clear_vault_from_memory();
+          set_is_adding_account(false);
+
+          return result;
+        }
+
+        note_signed_in_address(user.id, user.email);
+
+        const link_result = await link_account_device().catch(() => null);
+
+        if (
+          link_result?.server_code === "PLAN_LIMIT_EXCEEDED" &&
+          !already_on_device
+        ) {
+          const limit_result = await get_account_limit().catch(() => null);
+          const device_max = limit_result?.data?.max_accounts;
+
+          await storage_remove_account(user.id, { keep_vault_open_floor: true });
+          clear_vault_from_memory();
+          set_is_adding_account(false);
 
           return {
-            user,
-            is_loading: false,
-            is_authenticated: true,
-            has_keys: true,
-            accounts,
-            current_account_id: user.id,
+            success: false,
+            error:
+              device_max !== undefined && device_max > 0
+                ? t("auth.account_limit_for_plan", { max: device_max })
+                : t("settings.plan_limit_reached"),
           };
-        });
-        set_is_adding_account(false);
+        }
 
-        emit_auth_ready();
-        backfill_user_profile(user);
-        navigate("/");
+        if (result.success) {
+          await clear_account_scoped_caches();
+
+          const active_token = api_client.get_access_token();
+
+          if (active_token) {
+            await update_account_tokens(
+              user.id,
+              active_token,
+              api_client.get_active_refresh_token(),
+            );
+          }
+          api_client.set_authenticated(true);
+          key_step.start();
+          begin_lockdown_check(user.id);
+          flush_pending_login_enrollment(user.id).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          ensure_ratchet_keys()
+            .catch(() => false)
+            .then(() => check_recovery_backup_coverage())
+            .catch((caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_account_state:accounts",
+                caught,
+              ),
+            );
+          ensure_pgp_key_published().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          ensure_default_labels(vault, t).catch(console.error);
+          prime_server_recovery_email(vault).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          connection_store
+            .sync_from_server()
+            .catch((caught) =>
+              ignore_error(
+                "contexts/auth/use_auth_account_state:accounts",
+                caught,
+              ),
+            );
+          load_preferred_sender_from_server().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          load_display_address_from_server().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
+          );
+          sync_client.connect().catch((e) => {
+            safe_log_error(e);
+          });
+          start_session_timeout(user.id);
+
+          const loaded_accounts = await with_timeout(get_all_accounts(), 3000);
+
+          set_state((prev) => {
+            const known = loaded_accounts ?? prev.accounts;
+            const accounts = known.some((a) => a.id === user.id)
+              ? known
+              : [...known, { id: user.id, user, added_at: Date.now() }];
+
+            return {
+              user,
+              is_loading: false,
+              is_authenticated: true,
+              has_keys: true,
+              accounts,
+              current_account_id: user.id,
+            };
+          });
+          set_is_adding_account(false);
+
+          emit_auth_ready();
+          backfill_user_profile(user);
+          navigate("/");
+        }
+
+        return result;
+      } finally {
+        key_step.release();
       }
-
-      return result;
     },
     [t, backfill_user_profile, set_is_adding_account, navigate],
   );

@@ -47,6 +47,8 @@ import {
   ensure_random_storage_key,
   mark_storage_rekey_done,
   server_storage_key_matches,
+  STORAGE_STEP_ACCOUNT_CHANGED,
+  STORAGE_STEP_NO_ACCOUNT,
   STORAGE_STEP_UNREADABLE,
   STORAGE_STEP_UNSUPPORTED,
   VAULT_LOCK_WAIT_MS,
@@ -94,6 +96,8 @@ export const STORAGE_KEY_PENDING_RETRY_DELAYS_MS = [
 ];
 
 let step_in_flight: Promise<StorageVaultOutcome> | null = null;
+let step_epoch = 0;
+let step_hold: symbol | null = null;
 let step_timer: ReturnType<typeof setTimeout> | null = null;
 let step_attempt = 0;
 let pending_attempt = 0;
@@ -136,8 +140,21 @@ function schedule_vault_step(): void {
   }, delay);
 }
 
+export function hold_vault_step(): () => void {
+  const hold = Symbol("vault_step_hold");
+
+  step_hold = hold;
+
+  return () => {
+    if (step_hold !== hold) return;
+
+    step_hold = null;
+    wake_storage_key_waiters();
+  };
+}
+
 function kick_vault_step(): void {
-  if (step_in_flight || step_timer) return;
+  if (step_hold || step_in_flight || step_timer) return;
 
   const passphrase = vault_passphrase();
 
@@ -205,10 +222,21 @@ export function is_storage_key_rotation_pending(): boolean {
 export function run_vault_step(
   passphrase: string,
 ): Promise<StorageVaultOutcome> {
-  if (step_in_flight) return step_in_flight;
+  const account_epoch = get_vault_account_epoch();
+
+  if (step_in_flight) {
+    if (step_epoch === account_epoch) return step_in_flight;
+
+    return step_in_flight.then(() =>
+      get_vault_account_epoch() === account_epoch
+        ? run_vault_step(passphrase)
+        : { status: "skipped", reason: STORAGE_STEP_ACCOUNT_CHANGED },
+    );
+  }
 
   clear_step_timer();
   set_storage_key_runner(kick_vault_step);
+  step_epoch = account_epoch;
 
   step_in_flight = ensure_random_storage_key(passphrase)
     .catch((caught): StorageVaultOutcome => {
@@ -218,6 +246,21 @@ export function run_vault_step(
     })
     .then((outcome) => {
       step_in_flight = null;
+
+      if (get_vault_account_epoch() !== account_epoch) {
+        wake_storage_key_waiters();
+
+        return outcome;
+      }
+      if (
+        outcome.status === "skipped" &&
+        outcome.reason === STORAGE_STEP_NO_ACCOUNT
+      ) {
+        schedule_vault_step();
+        wake_storage_key_waiters();
+
+        return outcome;
+      }
       set_first_storage_step_pending(false);
 
       if (outcome.status !== "skipped") {

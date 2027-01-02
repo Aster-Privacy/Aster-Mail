@@ -115,15 +115,10 @@ import {
   get_storage_write_crypto_key,
   get_storage_write_key_bytes,
 } from "@/services/crypto/storage_write_key";
-import {
-  auto_rekey_if_needed,
-  reset_rekey_flag,
-} from "@/services/crypto/auto_rekey";
+import { reset_rekey_flag } from "@/services/crypto/auto_rekey";
 import { adopt_master_key_if_needed } from "@/services/crypto/mk_adoption";
-import {
-  prepare_storage_key_gate,
-  run_storage_key_maintenance,
-} from "@/services/crypto/storage_rotation/background";
+import { prepare_storage_key_gate } from "@/services/crypto/storage_rotation/background";
+import { start_storage_key_jobs } from "@/contexts/auth/storage_key_jobs";
 import { check_and_run_recovery_reencryption } from "@/services/crypto/recovery_reencrypt";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
@@ -186,10 +181,6 @@ async function ensure_pq_prekeys_available(): Promise<void> {
   }
 }
 
-import {
-  emit_aliases_changed,
-  emit_contacts_changed,
-} from "@/hooks/mail_events";
 import { remember_password_strength } from "@/services/password_strength_record";
 import { ignore_error } from "@/lib/ignore_error";
 import { rewrap_legacy_entries } from "@/services/crypto/encrypted_storage";
@@ -463,20 +454,7 @@ async function start_vault_background_jobs(
     ignore_error("contexts/auth/vault_decryption:reusable", caught);
   }
 
-  run_storage_key_maintenance(passphrase)
-    .then(async (maintenance) => {
-      if (maintenance === "reseal_started") return;
-
-      const did_rekey = await auto_rekey_if_needed();
-
-      if (did_rekey) {
-        emit_aliases_changed();
-        emit_contacts_changed();
-      }
-    })
-    .catch((caught) =>
-      ignore_error("contexts/auth/vault_decryption:reusable", caught),
-    );
+  start_storage_key_jobs(passphrase);
 
   rewrap_legacy_entries().catch((caught) =>
     ignore_error("contexts/auth/vault_decryption:rewrap", caught),

@@ -533,7 +533,8 @@ export async function list_ratchet_conversations(): Promise<string[]> {
 }
 
 async function clear_unscoped_ratchet_states(): Promise<void> {
-  await get_storage_encryption_key();
+  if (!has_vault_in_memory()) return;
+
   const index = (await encrypted_get<string[]>(RATCHET_INDEX_KEY)) || [];
 
   for (const conversation_id of index) {
@@ -555,7 +556,7 @@ export async function clear_all_ratchet_states(
       return;
     }
 
-    await get_storage_encryption_key();
+    if (!has_vault_in_memory()) return;
 
     const uid = await current_account_uid();
 

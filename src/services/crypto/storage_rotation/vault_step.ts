@@ -28,7 +28,7 @@ import {
   begin_gated_vault_write,
   type GatedVaultWrite,
 } from "../gated_vault_write";
-import { get_vault_from_memory } from "../memory_key_store";
+import { get_vault_from_memory, is_vault_owned_by } from "../memory_key_store";
 import {
   is_vault_write_lock_timeout,
   with_vault_write_lock_bounded,
@@ -64,6 +64,8 @@ import { get_current_account } from "@/services/account_manager";
 export const VAULT_LOCK_WAIT_MS = 10_000;
 export const STORAGE_STEP_UNSUPPORTED = "unsupported";
 export const STORAGE_STEP_UNREADABLE = "vault_unreadable";
+export const STORAGE_STEP_NO_ACCOUNT = "no_account";
+export const STORAGE_STEP_ACCOUNT_CHANGED = "account_changed";
 
 export {
   fetch_server_vault_snapshot,
@@ -178,7 +180,9 @@ async function rotate_locked(passphrase: string): Promise<StorageVaultOutcome> {
   const since = account_write_epoch();
   const user_id = await current_user_id();
 
-  if (!user_id) return { status: "skipped", reason: "no_account" };
+  if (!user_id || !is_vault_owned_by(user_id)) {
+    return { status: "skipped", reason: STORAGE_STEP_NO_ACCOUNT };
+  }
 
   const gate = begin_gated_vault_write(user_id, since);
 
