@@ -476,23 +476,35 @@ function publish_own_address_entries(): void {
       Boolean(address) && !is_primary_address(address, primary),
   );
 
+  const own_addresses = [
+    ...addresses,
+    ...cached_disabled_addresses,
+    primary,
+  ].filter((address): address is string => Boolean(address));
   const is_complete = are_addresses_complete;
 
   void Promise.all([
     import("@/services/crypto/address_identity_directory"),
     import("@/services/crypto/ratchet_lane_key_store"),
+    import("@/services/crypto/lane_storage_rows"),
   ])
-    .then(async ([directory, lane_keys]) => {
+    .then(async ([directory, lane_keys, lane_rows]) => {
       const is_same_vault = get_vault_from_memory() === vault;
       const round = lane_keys.begin_address_round();
       const are_tried =
         addresses.length === 0 ||
         (await directory.publish_address_entries(vault, addresses));
 
-      if (is_complete && is_same_vault && are_tried) {
+      const can_check = is_complete && is_same_vault;
+      const checked = can_check
+        ? await lane_rows.check_own_rows(vault, own_addresses)
+        : "failed";
+
+      if (can_check && are_tried && checked !== "failed") {
         lane_keys.note_address_rows_tried(round);
       }
       await directory.refresh_held_address_entry(vault, primary);
+      if (can_check) await lane_rows.move_older_rows(vault, own_addresses);
     })
     .catch(() => undefined);
 }

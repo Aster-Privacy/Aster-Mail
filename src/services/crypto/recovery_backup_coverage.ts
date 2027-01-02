@@ -21,9 +21,11 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { array_to_base64 } from "./base64";
+import { working_pq_public } from "./lane_storage_secret";
 import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
 
 const COVERAGE_KEY_PREFIX = "aster_recovery_backup_keys:";
+const PAIRS_KEY_PREFIX = "aster_recovery_backup_pairs:";
 const MAX_COVERAGE_MARKS = 512;
 
 export type RecoveryBackupCoverage =
@@ -113,6 +115,80 @@ export function write_recovery_backup_coverage(
     );
   } catch {
     return;
+  }
+}
+
+export interface RecoveryBackupPairs {
+  generation: number;
+  pairs: string[];
+}
+
+export async function identity_pair_mark(
+  identity_public: string,
+  pq_public: string,
+): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(
+      `identity_pair:${identity_public}:${pq_public}`,
+    ) as BufferSource,
+  );
+
+  return array_to_base64(new Uint8Array(digest));
+}
+
+export async function record_recovery_backup_pairs(
+  user_id: string,
+  generation: number,
+  vault: EncryptedVault,
+): Promise<void> {
+  if (!user_id || generation <= 0) return;
+
+  const pairs = new Set<string>();
+
+  for (const source of [vault, ...(vault.ratchet_previous_keys ?? [])]) {
+    const pq_public = working_pq_public(source);
+
+    if (!source.ratchet_identity_public || !pq_public) continue;
+
+    pairs.add(
+      await identity_pair_mark(source.ratchet_identity_public, pq_public),
+    );
+  }
+
+  try {
+    globalThis.localStorage?.setItem(
+      `${PAIRS_KEY_PREFIX}${user_id}`,
+      JSON.stringify({ generation, pairs: [...pairs] }),
+    );
+  } catch {
+    return;
+  }
+}
+
+export function read_recovery_backup_pairs(
+  user_id: string,
+): RecoveryBackupPairs | null {
+  try {
+    const parsed = JSON.parse(
+      globalThis.localStorage?.getItem(`${PAIRS_KEY_PREFIX}${user_id}`) ??
+        "null",
+    ) as Partial<RecoveryBackupPairs> | null;
+
+    if (
+      !parsed ||
+      !Number.isSafeInteger(parsed.generation) ||
+      !Array.isArray(parsed.pairs)
+    ) {
+      return null;
+    }
+
+    return {
+      generation: parsed.generation as number,
+      pairs: parsed.pairs.filter((mark) => typeof mark === "string"),
+    };
+  } catch {
+    return null;
   }
 }
 
