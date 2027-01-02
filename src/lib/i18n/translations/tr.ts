@@ -14543,7 +14543,7 @@ export const tr = {
       "Aster Mail'i zaten oturum açılmış bir cihazda açın ve bu isteği onaylayın.",
     sign_in_number_label: "Numaranız",
     sign_in_match_number:
-      "Diğer cihazınız sorduğunda, onaylamak için bu numarayı girin.",
+      "Telefonunuzda veya onaylı başka bir cihazda Aster Mail'i açın, ardından bu numarayı girin.",
     sign_in_starting: "İstek başlatılıyor…",
     sign_in_completing:
       "Oturum açma isteğiniz onaylandı ve Aster oturumunuzu açıyor…",
@@ -14850,7 +14850,6 @@ export const tr = {
       "Bunu siz başlatmadıysanız şimdi iptal edin ve hesabınızı güvenceye alın.",
     held_progress_label: "Bekleme süresi",
     setup_hold_scopes_title: "Bekletilecek değişiklikler",
-    sign_in_waiting_chip: "Onay bekleniyor",
     panic_will_sign_out: "Daha yeni veya onaysız her oturumu kapatır",
     panic_will_remove_devices:
       "Bu cihazdan sonra eklenen onaylayıcıları kaldırır",
@@ -14962,8 +14961,6 @@ export const tr = {
     error_veto_invalid:
       "Bu kurtarma zaten tamamlandığı veya durdurulduğu için artık durdurulamaz.",
     error_offline: "Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.",
-    sign_in_where_to_approve:
-      "İstek, telefonunuz gibi onaylı cihazlarınızdaki Aster Mail'de görünür. Onaylamak için orada Aster Mail'i açın.",
     sign_in_paused_until:
       "Çok fazla deneme yapıldığı için bu istek {{time}} saatine kadar duraklatıldı.",
     sign_in_again: "Tekrar oturum açın",

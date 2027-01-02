@@ -12199,7 +12199,6 @@ export interface GuardTranslations {
   held_urgent_body: string;
   held_progress_label: string;
   setup_hold_scopes_title: string;
-  sign_in_waiting_chip: string;
   panic_will_sign_out: string;
   panic_will_remove_devices: string;
   panic_will_cancel_changes: string;
@@ -12271,7 +12270,6 @@ export interface GuardTranslations {
   error_device_unknown: string;
   error_veto_invalid: string;
   error_offline: string;
-  sign_in_where_to_approve: string;
   sign_in_paused_until: string;
   sign_in_again: string;
   sign_in_on_hold_title: string;

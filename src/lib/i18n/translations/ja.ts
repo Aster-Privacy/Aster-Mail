@@ -14494,7 +14494,7 @@ export const ja = {
       "すでにサインインしているデバイスで Aster Mail を開き、このリクエストを承認してください。",
     sign_in_number_label: "あなたの番号",
     sign_in_match_number:
-      "もう一方のデバイスで求められたら、この番号を入力して承認してください。",
+      "スマートフォンまたは承認済みの別のデバイスで Aster Mail を開き、この番号を入力してください。",
     sign_in_starting: "リクエストを開始しています…",
     sign_in_completing:
       "サインインが承認されたので、Aster がサインインを進めています…",
@@ -14811,7 +14811,6 @@ export const ja = {
       "心当たりがない場合は、今すぐ取り消してアカウントを保護してください。",
     held_progress_label: "待機期間",
     setup_hold_scopes_title: "保留する変更",
-    sign_in_waiting_chip: "承認を待っています",
     panic_will_sign_out:
       "新しいセッションと未承認のセッションをすべてサインアウト",
     panic_will_remove_devices:
@@ -14926,8 +14925,6 @@ export const ja = {
     error_veto_invalid:
       "このレスキューはすでに完了したか停止されたため、停止できません。",
     error_offline: "オフラインです。接続を確認して、もう一度お試しください。",
-    sign_in_where_to_approve:
-      "リクエストは、スマートフォンなどの承認済みデバイスの Aster Mail に表示されます。そこで Aster Mail を開いて承認してください。",
     sign_in_paused_until:
       "試行回数が多すぎるため、このリクエストは {{time}} まで一時停止されています。",
     sign_in_again: "もう一度サインイン",

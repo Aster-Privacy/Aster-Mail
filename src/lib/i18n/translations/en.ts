@@ -14328,7 +14328,7 @@ export const en: Translations = {
       "Open Aster Mail on a device that's already signed in and approve this request.",
     sign_in_number_label: "Your number",
     sign_in_match_number:
-      "When your other device asks, enter this number to approve.",
+      "Open Aster Mail on your phone or another approved device, then enter this number.",
     sign_in_starting: "Starting the request…",
     sign_in_completing:
       "Your sign-in is approved, and Aster is signing you in…",
@@ -14631,7 +14631,6 @@ export const en: Translations = {
       "If you didn't start this, cancel it now and secure your account.",
     held_progress_label: "Waiting period",
     setup_hold_scopes_title: "Changes to hold",
-    sign_in_waiting_chip: "Waiting for approval",
     panic_will_sign_out: "Signs out every newer or unapproved session",
     panic_will_remove_devices: "Removes approvers added after this device",
     panic_will_cancel_changes: "Cancels every change on hold",
@@ -14742,8 +14741,6 @@ export const en: Translations = {
     error_veto_invalid:
       "You can't stop this rescue anymore because it already finished or was stopped.",
     error_offline: "You're offline. Check your connection and try again.",
-    sign_in_where_to_approve:
-      "The request appears in Aster Mail on a device you already use to approve sign-ins. If you have no such device, or your phone is not set up for approvals, use a recovery method instead.",
     sign_in_paused_until:
       "There were too many attempts, so this request is paused until {{time}}.",
     sign_in_again: "Sign in again",

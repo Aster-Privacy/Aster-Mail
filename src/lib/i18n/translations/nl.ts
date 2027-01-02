@@ -14760,7 +14760,7 @@ export const nl = {
       "Open Aster Mail op een apparaat waarop je al bent aangemeld en keur dit verzoek goed.",
     sign_in_number_label: "Jouw nummer",
     sign_in_match_number:
-      "Voer dit nummer in wanneer je andere apparaat erom vraagt om goed te keuren.",
+      "Open Aster Mail op je telefoon of een ander goedgekeurd apparaat en voer dit nummer in.",
     sign_in_starting: "Verzoek starten…",
     sign_in_completing:
       "Je aanmelding is goedgekeurd en Aster meldt je nu aan…",
@@ -15074,7 +15074,6 @@ export const nl = {
       "Heb je dit niet zelf gestart, annuleer het dan nu en beveilig je account.",
     held_progress_label: "Wachttijd",
     setup_hold_scopes_title: "Wijzigingen om tegen te houden",
-    sign_in_waiting_chip: "Wachten op goedkeuring",
     panic_will_sign_out: "Meldt elke nieuwere of niet-goedgekeurde sessie af",
     panic_will_remove_devices:
       "Verwijdert goedkeurders die na dit apparaat zijn toegevoegd",
@@ -15189,8 +15188,6 @@ export const nl = {
       "Je kunt dit herstel niet meer stoppen, omdat het al is voltooid of gestopt.",
     error_offline:
       "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-    sign_in_where_to_approve:
-      "Het verzoek verschijnt in Aster Mail op je goedgekeurde apparaten, zoals je telefoon. Open daar Aster Mail om het goed te keuren.",
     sign_in_paused_until:
       "Er waren te veel pogingen, dus dit verzoek is gepauzeerd tot {{time}}.",
     sign_in_again: "Opnieuw inloggen",

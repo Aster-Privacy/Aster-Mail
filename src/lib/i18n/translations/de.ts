@@ -14981,7 +14981,7 @@ export const de = {
       "Öffne Aster Mail auf einem Gerät, auf dem du bereits angemeldet bist, und bestätige diese Anfrage.",
     sign_in_number_label: "Deine Zahl",
     sign_in_match_number:
-      "Wenn dein anderes Gerät danach fragt, gib diese Zahl ein, um zu bestätigen.",
+      "Öffne Aster Mail auf deinem Smartphone oder einem anderen bestätigten Gerät und gib dort diese Zahl ein.",
     sign_in_starting: "Anfrage wird gestartet…",
     sign_in_completing:
       "Deine Anmeldung ist bestätigt, und Aster meldet dich jetzt an…",
@@ -15299,7 +15299,6 @@ export const de = {
       "Wenn du das nicht veranlasst hast, brich es jetzt ab und sichere dein Konto.",
     held_progress_label: "Wartezeit",
     setup_hold_scopes_title: "Zurückzuhaltende Änderungen",
-    sign_in_waiting_chip: "Warten auf Bestätigung",
     panic_will_sign_out:
       "Meldet alle neueren oder nicht bestätigten Sitzungen ab",
     panic_will_remove_devices:
@@ -15414,8 +15413,6 @@ export const de = {
       "Du kannst diese Rettung nicht mehr stoppen, weil sie bereits abgeschlossen oder gestoppt wurde.",
     error_offline:
       "Du bist offline. Prüfe deine Verbindung und versuche es erneut.",
-    sign_in_where_to_approve:
-      "Die Anfrage erscheint in Aster Mail auf deinen bestätigten Geräten, zum Beispiel auf deinem Smartphone. Öffne dort Aster Mail, um sie zu bestätigen.",
     sign_in_paused_until:
       "Es gab zu viele Versuche, daher ist diese Anfrage bis {{time}} pausiert.",
     sign_in_again: "Erneut anmelden",

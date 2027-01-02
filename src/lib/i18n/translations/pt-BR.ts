@@ -14815,7 +14815,7 @@ export const pt_br = {
       "Abra o Aster Mail em um dispositivo que já esteja conectado e aprove esta solicitação.",
     sign_in_number_label: "Seu número",
     sign_in_match_number:
-      "Quando o outro dispositivo pedir, digite este número para aprovar.",
+      "Abra o Aster Mail no seu celular ou em outro dispositivo aprovado e digite este número.",
     sign_in_starting: "Iniciando a solicitação…",
     sign_in_completing:
       "Seu login foi aprovado e o Aster está conectando você…",
@@ -15130,7 +15130,6 @@ export const pt_br = {
     held_urgent_body: "Se não foi você, cancele agora e proteja sua conta.",
     held_progress_label: "Período de espera",
     setup_hold_scopes_title: "Alterações a reter",
-    sign_in_waiting_chip: "Aguardando aprovação",
     panic_will_sign_out: "Encerra cada sessão mais nova ou não aprovada",
     panic_will_remove_devices: "Remove aprovadores adicionados depois deste",
     panic_will_cancel_changes: "Cancela cada alteração em espera",
@@ -15243,8 +15242,6 @@ export const pt_br = {
     error_veto_invalid:
       "Você não pode mais interromper este resgate porque ele já terminou ou já foi interrompido.",
     error_offline: "Você está offline. Verifique sua conexão e tente de novo.",
-    sign_in_where_to_approve:
-      "A solicitação aparece no Aster Mail nos seus dispositivos aprovados, como seu celular. Abra o Aster Mail lá para aprová-la.",
     sign_in_paused_until:
       "Houve muitas tentativas, então esta solicitação está pausada até {{time}}.",
     sign_in_again: "Entrar de novo",
