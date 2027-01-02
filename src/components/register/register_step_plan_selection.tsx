@@ -18,11 +18,17 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { SectionSpinner } from "@/components/ui/section_spinner";
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 import type { AvailablePlan } from "@/services/api/billing";
 
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { motion } from "framer-motion";
 import { Button, Input } from "@aster/ui";
 import { AcademicCapIcon, TagIcon } from "@heroicons/react/24/solid";
@@ -35,9 +41,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { safe_local_set } from "@/lib/safe_storage";
+import {
+  is_checkout_confirming,
+  subscribe_checkout_confirming,
+} from "@/lib/checkout_confirmation";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckoutModal } from "@/components/settings/checkout_modal";
-import { PlanPaymentMethodModal } from "@/components/settings/billing/plan_payment_method_modal";
+import { SetupPaymentModal } from "@/components/register/plan_pricing/setup_payment_modal";
 import { CryptoTermModal } from "@/components/settings/billing/crypto_term_modal";
 import {
   get_available_plans,
@@ -84,8 +94,6 @@ import { has_tauri_runtime } from "@/lib/tauri_runtime";
 interface RegisterStepPlanSelectionProps {
   reg: UseRegistrationReturn;
 }
-
-const PLAN_LOAD_TIMEOUT_MS = 12000;
 
 interface SelectedCheckout {
   plan: AvailablePlan;
@@ -270,11 +278,16 @@ export const RegisterStepPlanSelection = ({
   const [billing_period, set_billing_period] = useState<"monthly" | "yearly">(
     "yearly",
   );
-  const [currency, set_currency] = useState<string>("usd");
+  const [currency, set_currency] = useState<string>(
+    detect_currency_from_locale,
+  );
   const [plans, set_plans] = useState<AvailablePlan[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
   const [checkout, set_checkout] = useState<SelectedCheckout | null>(null);
   const [is_finalizing, set_is_finalizing] = useState(false);
+  const is_confirming = useSyncExternalStore(
+    subscribe_checkout_confirming,
+    is_checkout_confirming,
+  );
   const pending_desktop_checkout_ref = useRef(false);
   const [pending_tier, set_pending_tier] = useState<{
     tier: PlanTier;
@@ -305,10 +318,6 @@ export const RegisterStepPlanSelection = ({
     : referral_discount_percent;
 
   use_currency_rates();
-
-  useEffect(() => {
-    set_currency(detect_currency_from_locale());
-  }, []);
 
   useEffect(() => {
     if (!reg.is_invited) return;
@@ -407,19 +416,11 @@ export const RegisterStepPlanSelection = ({
   useEffect(() => {
     let cancelled = false;
 
-    (async () => {
-      const loaded = await Promise.race([
-        load_plans(),
-        new Promise<AvailablePlan[]>((resolve) =>
-          setTimeout(() => resolve([]), PLAN_LOAD_TIMEOUT_MS),
-        ),
-      ]);
-
-      if (!cancelled) {
-        set_plans(loaded);
-        set_is_loading(false);
-      }
-    })();
+    load_plans()
+      .then((loaded) => {
+        if (!cancelled) set_plans(loaded);
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
@@ -572,6 +573,31 @@ export const RegisterStepPlanSelection = ({
     }
   }, [reg]);
 
+  const checkout_success_ref = useRef(handle_checkout_success);
+
+  useEffect(() => {
+    checkout_success_ref.current = handle_checkout_success;
+  }, [handle_checkout_success]);
+
+  useEffect(() => {
+    let is_active = true;
+
+    const handle_plan_changed = async () => {
+      const response = await get_subscription();
+
+      if (!is_active || !response.data?.plan) return;
+      if (response.data.plan.code === "free") return;
+      await checkout_success_ref.current();
+    };
+
+    window.addEventListener("aster:plan-changed", handle_plan_changed);
+
+    return () => {
+      is_active = false;
+      window.removeEventListener("aster:plan-changed", handle_plan_changed);
+    };
+  }, []);
+
   useEffect(() => {
     if (!is_desktop()) return;
 
@@ -621,7 +647,7 @@ export const RegisterStepPlanSelection = ({
             code: applied_promo.code,
           })}
           {applied_promo.percent_off !== null &&
-            ` \u00b7 ${t("settings.promo_discount_percent", {
+            `, ${t("settings.promo_discount_percent", {
               value: applied_promo.percent_off,
             })}`}
         </span>
@@ -745,7 +771,7 @@ export const RegisterStepPlanSelection = ({
     <motion.div
       key="plan_selection"
       animate="animate"
-      className="flex w-full flex-col items-center px-0 pb-10 pt-6 md:px-1 md:pt-10"
+      className="flex w-full flex-col items-center px-0 pb-10 md:px-1"
       exit="exit"
       initial="initial"
       transition={page_transition}
@@ -753,7 +779,7 @@ export const RegisterStepPlanSelection = ({
     >
       <img
         alt="Aster"
-        className="mb-8 h-10"
+        className="mb-5 h-10 select-none"
         decoding="async"
         draggable={false}
         src="/text_logo.png"
@@ -783,9 +809,6 @@ export const RegisterStepPlanSelection = ({
         disabled={is_finalizing}
         discount_percent={display_discount_percent}
         discounted_cents={apply_referral_discount}
-        loading_slot={
-          is_loading ? <SectionSpinner className="my-10" /> : undefined
-        }
         notice_slot={offer_note}
         on_audience_change={set_plan_type}
         on_billing_change={set_billing_period}
@@ -794,7 +817,8 @@ export const RegisterStepPlanSelection = ({
       />
 
       {pending_family_tier && (
-        <PlanPaymentMethodModal
+        <SetupPaymentModal
+          applied_discount_percent={display_discount_percent}
           busy={is_finalizing}
           features={(pending_family_tier.max_members === 2
             ? FAMILY_PLAN_DUO_FEATURES
@@ -820,11 +844,9 @@ export const RegisterStepPlanSelection = ({
             is_recommended: entry.is_recommended,
             price_label: `${format_price(
               convert_cents(
-                apply_referral_discount(
-                  billing_period === "yearly"
-                    ? Math.round(entry.yearly_cents / 12)
-                    : entry.monthly_cents,
-                ),
+                billing_period === "yearly"
+                  ? Math.round(entry.yearly_cents / 12)
+                  : entry.monthly_cents,
                 currency,
               ),
               currency,
@@ -877,13 +899,13 @@ export const RegisterStepPlanSelection = ({
         />
       )}
 
-      {is_finalizing && (
+      {(is_finalizing || is_confirming) && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
         >
           <div className="flex flex-col items-center gap-3">
-            <Spinner size="lg" />
+            <Spinner className="aster_spinner_xl h-9 w-9" />
           </div>
         </div>
       )}
@@ -907,7 +929,8 @@ export const RegisterStepPlanSelection = ({
       )}
 
       {pending_tier && (
-        <PlanPaymentMethodModal
+        <SetupPaymentModal
+          applied_discount_percent={display_discount_percent}
           busy={is_finalizing}
           features={feature_list_for_tier(pending_tier.tier.id, t)
             .filter((feature) => feature.on)
@@ -931,11 +954,9 @@ export const RegisterStepPlanSelection = ({
             is_recommended: entry.is_recommended,
             price_label: `${format_price(
               convert_cents(
-                apply_referral_discount(
-                  billing_period === "yearly"
-                    ? Math.round(entry.yearly_cents / 12)
-                    : entry.monthly_cents,
-                ),
+                billing_period === "yearly"
+                  ? Math.round(entry.yearly_cents / 12)
+                  : entry.monthly_cents,
                 currency,
               ),
               currency,

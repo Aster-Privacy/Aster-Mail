@@ -33,7 +33,9 @@ import {
   page_transition,
 } from "@/components/register/register_types";
 
-export const Alert = ({ message }: AlertProps) => {
+import "./register.css";
+
+export const Alert = ({ id, message, is_centered = false }: AlertProps) => {
   const reduce_motion = use_should_reduce_motion();
 
   return (
@@ -45,7 +47,8 @@ export const Alert = ({ message }: AlertProps) => {
       transition={{ duration: reduce_motion ? 0 : 0.15 }}
     >
       <p
-        className="text-start text-sm"
+        id={id}
+        className={cn("text-sm", is_centered ? "text-center" : "text-start")}
         role="alert"
         style={{ color: "var(--color-danger)" }}
       >
@@ -102,10 +105,18 @@ export const StepShell = ({
   header_trailing,
   on_back,
   back_label,
-  centered = false,
+  centered = true,
 }: StepShellProps) => {
   const reduce_motion = use_should_reduce_motion();
+  const heading_ref = React.useRef<HTMLHeadingElement>(null);
   const resolved_width = width ?? (wide ? "wide" : "narrow");
+
+  React.useEffect(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      return;
+    }
+    heading_ref.current?.focus({ preventScroll: true });
+  }, []);
 
   React.useEffect(() => {
     const previous = document.title;
@@ -128,6 +139,7 @@ export const StepShell = ({
       variants={page_variants}
     >
       <div
+        data-settings-page="onboarding"
         className={cn(
           "flex w-full flex-col px-4",
           centered ? "items-center text-center" : "items-start text-start",
@@ -148,7 +160,12 @@ export const StepShell = ({
           />
           {header_trailing}
         </div>
-        <h1 className="mt-5 select-none text-base font-semibold text-txt-primary">
+        <h1
+          ref={heading_ref}
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className="mt-5 select-none text-base font-semibold text-txt-primary"
+        >
           {title}
         </h1>
         {subtitle && (
@@ -230,7 +247,12 @@ export const OnboardingNote = ({
     {icon && (
       <span
         aria-hidden="true"
-        className="mt-[1px] flex h-5 w-5 flex-shrink-0 items-center justify-center text-txt-secondary [&>svg]:h-5 [&>svg]:w-5"
+        className={cn(
+          "mt-[1px] flex h-5 w-5 flex-shrink-0 items-center justify-center [&>svg]:h-5 [&>svg]:w-5",
+          tone === "warning"
+            ? "text-amber-600 dark:text-amber-400"
+            : "text-txt-secondary",
+        )}
       >
         {icon}
       </span>
@@ -344,11 +366,20 @@ interface SkipLinkProps {
   label: string;
   on_click: () => void;
   disabled?: boolean;
+  className?: string;
 }
 
-export const SkipLink = ({ label, on_click, disabled }: SkipLinkProps) => (
+export const SkipLink = ({
+  label,
+  on_click,
+  disabled,
+  className,
+}: SkipLinkProps) => (
   <button
-    className="mx-auto mt-4 flex min-h-[40px] w-full items-center justify-center rounded-[10px] text-center text-[14px] font-medium text-txt-secondary transition-colors hover:text-txt-primary disabled:opacity-50"
+    className={cn(
+      "mx-auto mt-4 flex min-h-[40px] w-full items-center justify-center rounded-[10px] text-center text-[14px] font-medium text-txt-secondary transition-colors hover:text-txt-primary disabled:opacity-50",
+      className,
+    )}
     disabled={disabled}
     type="button"
     onClick={on_click}

@@ -18,8 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 
+import { FullPageLoader } from "@/components/common/full_page_loader";
 import { ErrorBoundary } from "@/components/ui/error_boundary";
 import { use_registration } from "@/components/register/hooks/use_registration";
 import { RegisterStepAccount } from "@/components/register/register_step_account";
@@ -37,6 +39,9 @@ import { RegisterStepDownloadApps } from "@/components/register/register_step_do
 import { RegisterStepNotifications } from "@/components/register/register_step_notifications";
 import { RegisterStepAddresses } from "@/components/register/register_step_addresses";
 import { RegisterStepCustomDomain } from "@/components/register/register_step_custom_domain";
+import { RegisterStepSource } from "@/components/register/register_step_source";
+import { RegisterStepBringMail } from "@/components/register/register_step_bring_mail";
+import { RegisterStepSetupMail } from "@/components/register/register_step_setup_mail";
 import { RegisterStepImportMail } from "@/components/register/register_step_import_mail";
 import { RegisterStepInstallLimit } from "@/components/register/register_step_install_limit";
 import { DesktopSignUpHandoff } from "@/pages/desktop_sign_up_handoff";
@@ -52,9 +57,19 @@ export default function RegisterPage() {
 
 function BrowserRegisterPage() {
   const reg = use_registration();
+  const scroll_ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scroll_ref.current) scroll_ref.current.scrollTop = 0;
+  }, [reg.step]);
+
+  useEffect(() => {
+    if (reg.step !== "plan_selection") return;
+    import("@/pages/index").catch(() => undefined);
+  }, [reg.step]);
 
   if (reg.auth_loading || reg.is_restoring || reg.has_existing_session) {
-    return null;
+    return <FullPageLoader />;
   }
 
   const render_step_content = () => {
@@ -87,6 +102,12 @@ function BrowserRegisterPage() {
         return <RegisterStepAddresses reg={reg} />;
       case "custom_domain":
         return <RegisterStepCustomDomain reg={reg} />;
+      case "source":
+        return <RegisterStepSource reg={reg} />;
+      case "bring_mail":
+        return <RegisterStepBringMail reg={reg} />;
+      case "setup_mail":
+        return <RegisterStepSetupMail reg={reg} />;
       case "import_mail":
         return <RegisterStepImportMail reg={reg} />;
       default:
@@ -95,7 +116,10 @@ function BrowserRegisterPage() {
   };
 
   return (
-    <div className="fixed inset-0 overflow-y-auto transition-colors duration-200 bg-surf-primary">
+    <div
+      ref={scroll_ref}
+      className="fixed inset-0 overflow-y-auto transition-colors duration-200 bg-surf-primary"
+    >
       <div className="flex min-h-full items-center justify-center px-5 py-10 sm:py-16">
         <ErrorBoundary>
           <AnimatePresence mode="wait">{render_step_content()}</AnimatePresence>

@@ -25,6 +25,12 @@ import type { UserPreferences } from "@/services/api/preferences";
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 import type { TranslationKey } from "@/lib/i18n/types";
 
+import { to_finish_path } from "@/components/register/hooks/finish_path";
+import {
+  to_mail_provider,
+  type MailProvider,
+} from "@/lib/onboarding/provider_recognition";
+import { create_signature } from "@/services/api/signatures";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 
@@ -54,6 +60,12 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { request_notification_permission } from "@/services/notification_service";
 import { subscribe_to_push } from "@/services/push_subscription";
 import { queue_onboarding_preference } from "@/lib/onboarding_preferences";
+import { load_alias_suggestions } from "@/components/register/hooks/use_alias_chips";
+import {
+  use_import_progress,
+  type ImportAccount,
+} from "@/components/register/hooks/use_import_progress";
+import type { MailSetupChoices } from "@/components/register/register_step_setup_mail";
 import {
   hash_email,
   derive_password_hash,
@@ -80,9 +92,14 @@ import {
 } from "@/services/api/auth";
 import {
   classify_availability_response,
+  RESERVED_USERNAMES,
   is_username_conflict_response,
   type UsernameAvailability,
 } from "@/components/register/username_availability";
+import {
+  REGISTRATION_RESUME_KEY,
+  is_pre_creation_step,
+} from "@/lib/registration_resume";
 import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_claim";
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
@@ -212,17 +229,11 @@ export interface RegistrationClaimOptions {
 }
 
 const USERNAME_CONFLICT_PATTERN = /^registration failed$|already taken/i;
-const REGISTRATION_RESUME_KEY = "registration_resume";
-
-const PRE_CREATION_STEPS: ReadonlySet<RegistrationStep> = new Set([
-  "welcome",
-  "email",
-  "password",
-  "generating",
-  "install_limit",
-]);
 
 const RESUMABLE_STEPS: ReadonlySet<RegistrationStep> = new Set([
+  "source",
+  "bring_mail",
+  "setup_mail",
   "recovery_key",
   "recovery_email",
   "download_apps",
@@ -234,6 +245,9 @@ const RESUMABLE_STEPS: ReadonlySet<RegistrationStep> = new Set([
 ]);
 
 const BACK_NAVIGABLE_STEPS: ReadonlySet<RegistrationStep> = new Set([
+  "source",
+  "bring_mail",
+  "setup_mail",
   "download_apps",
   "notifications",
   "addresses",
@@ -242,15 +256,32 @@ const BACK_NAVIGABLE_STEPS: ReadonlySet<RegistrationStep> = new Set([
   "plan_selection",
 ]);
 
-const FINISH_PATHS: ReadonlySet<string> = new Set([
-  "/",
-  "/settings/domains",
-  "/settings/import",
-]);
-
 interface RegistrationHistoryState {
   reg_step?: RegistrationStep;
   [key: string]: unknown;
+}
+
+export type MailMode = "all" | "new";
+
+const to_mail_mode = (value: unknown): MailMode | null =>
+  value === "all" || value === "new" ? value : null;
+
+const IMPORT_ACCOUNT_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+function to_import_account(value: unknown): ImportAccount | null {
+  const account = value as Partial<ImportAccount> | null | undefined;
+
+  if (typeof account?.id !== "string" || !IMPORT_ACCOUNT_ID.test(account.id)) {
+    return null;
+  }
+
+  return {
+    id: account.id,
+    provider_name:
+      typeof account.provider_name === "string" ? account.provider_name : "",
+    is_new_only: account.is_new_only === true,
+    is_finished: account.is_finished === true,
+  };
 }
 
 interface RegistrationResumeState {
@@ -265,10 +296,13 @@ interface RegistrationResumeState {
   finish_path: string;
   open_domain_purchase: boolean;
   invite_return_path: string | null;
+  mail_source: MailProvider | null;
+  mail_mode: MailMode | null;
+  import_account: ImportAccount | null;
 }
 
 const INVITE_RETURN_PATH_REGEX =
-  /^\/join\/family\?token=[A-Za-z0-9_-]{16,128}$/;
+  /^(?:\/join\/family\?token=[A-Za-z0-9_-]{16,128}|\/gift\/GIFT(?:-[0-9A-Z]{4}){3})$/;
 
 function to_invite_return_path(path: unknown): string | null {
   return typeof path === "string" && INVITE_RETURN_PATH_REGEX.test(path)
@@ -288,7 +322,7 @@ function read_url_domain(search: string): SignupDomain | null {
   return parse_signup_domain(new URLSearchParams(search).get("domain"));
 }
 
-function read_resume_state(): RegistrationResumeState | null {
+export function read_resume_state(): RegistrationResumeState | null {
   const raw = safe_session_get(REGISTRATION_RESUME_KEY);
 
   if (!raw) return null;
@@ -312,13 +346,12 @@ function read_resume_state(): RegistrationResumeState | null {
         typeof parsed.recovery_email === "string" ? parsed.recovery_email : "",
       recovery_email_required: parsed.recovery_email_required === true,
       plan_step_shown: parsed.plan_step_shown === true,
-      finish_path:
-        typeof parsed.finish_path === "string" &&
-        FINISH_PATHS.has(parsed.finish_path)
-          ? parsed.finish_path
-          : "/",
+      finish_path: to_finish_path(parsed.finish_path),
       open_domain_purchase: parsed.open_domain_purchase === true,
       invite_return_path: to_invite_return_path(parsed.invite_return_path),
+      mail_source: to_mail_provider(parsed.mail_source),
+      mail_mode: to_mail_mode(parsed.mail_mode),
+      import_account: to_import_account(parsed.import_account),
     };
   } catch {
     return null;
@@ -327,7 +360,7 @@ function read_resume_state(): RegistrationResumeState | null {
 
 function resolve_resume_step(step: RegistrationStep): RegistrationStep {
   if (step === "password" || step === "generating") return "password";
-  if (PRE_CREATION_STEPS.has(step)) return "email";
+  if (is_pre_creation_step(step)) return "email";
   if (RESUMABLE_STEPS.has(step)) return step;
   if (step === "academic_offer") return "download_apps";
 
@@ -389,6 +422,10 @@ export function register_error_message(
     case "GONE":
       return t("settings.fam_kids_claim_invalid_title");
     default:
+      if (response.code === "SERVER_ERROR") {
+        return t("auth.sign_up_temporarily_unavailable");
+      }
+
       return response.error || t("auth.registration_failed");
   }
 }
@@ -473,6 +510,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   const { update_preference } = use_preferences();
 
   const [notifications_busy, set_notifications_busy] = useState(false);
+  const notifications_wanted_ref = useRef(true);
   const resume_state_ref = useRef<RegistrationResumeState | null>(
     is_claim || is_adding_account ? null : read_resume_state(),
   );
@@ -480,7 +518,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     ? resolve_resume_step(resume_state_ref.current.step)
     : null;
   const [is_restoring, set_is_restoring] = useState(
-    !!resume_step && !PRE_CREATION_STEPS.has(resume_step),
+    !!resume_step && !is_pre_creation_step(resume_step),
   );
 
   const has_existing_session =
@@ -542,6 +580,24 @@ export function use_registration(options?: RegistrationClaimOptions) {
     useState<RegistrationSessionIssue | null>(null);
   const [generation_status, set_generation_status] = useState("");
   const [recovery_codes, set_recovery_codes] = useState<string[]>([]);
+  const [mail_source, set_mail_source] = useState<MailProvider | null>(
+    resume_state_ref.current?.mail_source ?? null,
+  );
+  const [mail_mode, set_mail_mode] = useState<MailMode | null>(
+    resume_state_ref.current?.mail_mode ?? null,
+  );
+  const [import_account, set_import_account] = useState<ImportAccount | null>(
+    resume_state_ref.current?.import_account ?? null,
+  );
+  const import_progress = use_import_progress(import_account);
+  const is_near_setup =
+    step === "source" || step === "bring_mail" || step === "recovery_key";
+  const suggestion_name = display_name || username;
+
+  useEffect(() => {
+    if (!is_near_setup || !suggestion_name) return;
+    void load_alias_suggestions(suggestion_name, email_domain);
+  }, [is_near_setup, suggestion_name, email_domain]);
   const [generated_email, set_generated_email] = useState(
     resume_state_ref.current?.generated_email ?? "",
   );
@@ -576,6 +632,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   );
   const complete_registration_ref = useRef<() => Promise<void>>();
   const plan_step_shown_ref = useRef(false);
+  const saved_signature_ref = useRef("");
   const finish_path_ref = useRef(resume_state_ref.current?.finish_path ?? "/");
   const invite_return_path_ref = useRef<string | null>(
     resume_state_ref.current?.invite_return_path ??
@@ -625,6 +682,9 @@ export function use_registration(options?: RegistrationClaimOptions) {
       finish_path: finish_path_ref.current,
       open_domain_purchase: open_domain_purchase_ref.current,
       invite_return_path: invite_return_path_ref.current,
+      mail_source,
+      mail_mode,
+      import_account,
     };
 
     safe_session_set(REGISTRATION_RESUME_KEY, JSON.stringify(state));
@@ -639,10 +699,13 @@ export function use_registration(options?: RegistrationClaimOptions) {
     generated_email,
     recovery_email,
     recovery_email_required,
+    mail_source,
+    mail_mode,
+    import_account,
   ]);
 
   useEffect(() => {
-    if (is_restoring || PRE_CREATION_STEPS.has(step)) return;
+    if (is_restoring || is_pre_creation_step(step)) return;
     const current_state = (location.state ?? {}) as RegistrationHistoryState;
 
     if (current_state.reg_step === step) return;
@@ -655,7 +718,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     if (navigation_type !== "POP" || is_restoring) return;
     const current = step_ref.current;
 
-    if (PRE_CREATION_STEPS.has(current)) return;
+    if (is_pre_creation_step(current)) return;
     const history_state = (location.state ?? {}) as RegistrationHistoryState;
     const target = history_state.reg_step;
 
@@ -679,83 +742,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     set_is_adding_account(false);
     navigate("/");
   };
-
-  const RESERVED_USERNAMES = new Set([
-    "admin",
-    "administrator",
-    "postmaster",
-    "abuse",
-    "noreply",
-    "no-reply",
-    "root",
-    "hostmaster",
-    "webmaster",
-    "mailer-daemon",
-    "security",
-    "support",
-    "help",
-    "info",
-    "contact",
-    "billing",
-    "legal",
-    "privacy",
-    "team",
-    "mailer",
-    "daemon",
-    "system",
-    "mail",
-    "test",
-    "nobody",
-    "ops",
-    "dev",
-    "jobs",
-    "compliance",
-    "feedback",
-    "newsletter",
-    "operator",
-    "sysadmin",
-    "moderator",
-    "staff",
-    "official",
-    "service",
-    "noc",
-    "cert",
-    "hello",
-    "press",
-    "updates",
-    "notifications",
-    "alerts",
-    "do-not-reply",
-    "aster",
-    "astermail",
-    "asterprivacy",
-    "walmart",
-    "amazon",
-    "microsoft",
-    "apple",
-    "google",
-    "meta",
-    "facebook",
-    "instagram",
-    "twitter",
-    "netflix",
-    "paypal",
-    "stripe",
-    "visa",
-    "mastercard",
-    "blackrock",
-    "jpmorgan",
-    "chase",
-    "bankofamerica",
-    "icbc",
-    "wells",
-    "fargo",
-    "irs",
-    "fbi",
-    "cia",
-    "nsa",
-    "gov",
-  ]);
 
   const parse_local_part = (val: string) =>
     val.includes("@") ? val.substring(0, val.indexOf("@")) : val;
@@ -995,12 +981,50 @@ export function use_registration(options?: RegistrationClaimOptions) {
     }
   };
 
-  const yield_to_ui = () =>
-    new Promise<void>((r) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => r())),
+  const handle_address_submit = async (name?: string) => {
+    if (availability_in_flight_ref.current) return;
+    availability_in_flight_ref.current = true;
+    const check_id = ++availability_check_ref.current;
+
+    set_error("");
+    const is_valid =
+      (await validate_email_step()) && (await validate_password_step());
+
+    if (!is_valid) {
+      availability_in_flight_ref.current = false;
+
+      return;
+    }
+    set_is_checking_username(true);
+    const availability = await lookup_username_availability(
+      sanitize_username_input(parse_local_part(username)),
     );
 
-  const start_registration_background = async () => {
+    if (check_id !== availability_check_ref.current) return;
+    availability_in_flight_ref.current = false;
+    set_is_checking_username(false);
+    if (availability === "taken") {
+      set_error(t("auth.username_in_use"));
+
+      return;
+    }
+    if (availability === "rate_limited") {
+      set_error(t("auth.username_check_rate_limited"));
+
+      return;
+    }
+    registration_done_ref.current = false;
+    registration_promise_ref.current = start_registration_background(name);
+    set_step("generating");
+  };
+
+  const yield_to_ui = () =>
+    new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      window.setTimeout(resolve, 100);
+    });
+
+  const start_registration_background = async (name?: string) => {
     const typed_username = sanitize_username_input(parse_local_part(username));
     const clean_username = typed_username.replace(/\./g, "");
     const email = `${clean_username}@${email_domain}`;
@@ -1091,7 +1115,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
       set_generation_status(t("auth.creating_your_account"));
       await yield_to_ui();
-      const trimmed_display_name = display_name.trim();
+      const trimmed_display_name = (name ?? display_name).trim();
       const base_params: Omit<RegisterRequest, "recovery_email"> = {
         username: typed_username,
         display_name: trimmed_display_name || undefined,
@@ -1215,7 +1239,11 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
       registration_done_ref.current = true;
       set_step((current) =>
-        current === "generating" ? "recovery_key" : current,
+        current === "generating"
+          ? is_claim
+            ? "recovery_key"
+            : "source"
+          : current,
       );
     } catch (err) {
       await timing_safe_delay();
@@ -1379,9 +1407,8 @@ export function use_registration(options?: RegistrationClaimOptions) {
     set_recovery_codes([]);
 
     if (!is_claim && !plan_step_shown_ref.current) {
-      plan_step_shown_ref.current = true;
       void persist_registration_state();
-      set_step("download_apps");
+      set_step("setup_mail");
 
       return;
     }
@@ -1435,7 +1462,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
     void Promise.race([subscribe_to_push(), timeout])
       .then((subscribed) => {
-        if (subscribed) {
+        if (subscribed && notifications_wanted_ref.current) {
           set_onboarding_preference("push_notifications", true);
         }
       })
@@ -1444,9 +1471,8 @@ export function use_registration(options?: RegistrationClaimOptions) {
       });
   };
 
-  const handle_notifications_turn_on = async () => {
-    if (notifications_busy) return;
-    set_notifications_busy(true);
+  const ask_for_notifications = async () => {
+    notifications_wanted_ref.current = true;
     let permission: NotificationPermission = "default";
 
     try {
@@ -1454,7 +1480,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     } catch (e) {
       if (import.meta.env.DEV) console.error(e);
     }
-    set_notifications_busy(false);
     if (permission === "granted") {
       set_onboarding_preference("desktop_notifications", true);
       show_sample_notification();
@@ -1463,6 +1488,22 @@ export function use_registration(options?: RegistrationClaimOptions) {
     } else if (permission === "denied") {
       show_toast(t("auth.notifications_blocked_hint"), "warning", 7000);
     }
+
+    return permission === "granted";
+  };
+
+  const handle_setup_notifications_off = () => {
+    notifications_wanted_ref.current = false;
+    set_onboarding_preference("desktop_notifications", false);
+    set_onboarding_preference("push_notifications", false);
+    set_onboarding_preference("notification_banner_dismissed", true);
+  };
+
+  const handle_notifications_turn_on = async () => {
+    if (notifications_busy) return;
+    set_notifications_busy(true);
+    await ask_for_notifications();
+    set_notifications_busy(false);
     set_step("addresses");
   };
 
@@ -1803,7 +1844,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     }
 
     registration_done_ref.current = true;
-    set_step("recovery_key");
+    set_step(is_claim ? "recovery_key" : "source");
   };
 
   const send_created_account_to_sign_in = () => {
@@ -1841,6 +1882,60 @@ export function use_registration(options?: RegistrationClaimOptions) {
       return;
     }
     set_step("recovery_email");
+  };
+
+  const leave_source_steps = (finish_path: string) => {
+    finish_path_ref.current = finish_path;
+    set_step(recovery_codes.length > 0 ? "recovery_key" : "recovery_email");
+  };
+
+  const handle_source_pick = (provider: MailProvider) => {
+    set_mail_source(provider);
+    set_mail_mode(null);
+    set_step("bring_mail");
+  };
+
+  const handle_source_new = () => {
+    set_mail_source(null);
+    set_mail_mode(null);
+    leave_source_steps("/");
+  };
+
+  const handle_bring_done = () => leave_source_steps("/");
+
+  const handle_bring_upgrade = () => leave_source_steps("/settings/billing");
+
+  const handle_setup_skip = () => {
+    plan_step_shown_ref.current = true;
+    void go_to_plan_step(finish_path_ref.current);
+  };
+
+  const handle_setup_save = (choices: MailSetupChoices) => {
+    set_onboarding_preference("block_remote_images", choices.block_images);
+    set_onboarding_preference("block_external_images", choices.block_images);
+    set_onboarding_preference(
+      "conversation_grouping",
+      choices.conversation_view,
+    );
+    set_onboarding_preference("undo_send_seconds", choices.undo_seconds);
+    set_onboarding_preference(
+      "undo_send_period",
+      `${choices.undo_seconds} seconds`,
+    );
+    const signature = choices.signature.trim();
+
+    if (signature && signature !== saved_signature_ref.current) {
+      saved_signature_ref.current = signature;
+      void create_signature(
+        { name: t("auth.setup_mail_signature"), content: signature },
+        true,
+      ).then((response) => {
+        if (!response.error) return;
+        saved_signature_ref.current = "";
+        show_toast(response.error, "error");
+      });
+    }
+    handle_setup_skip();
   };
 
   return {
@@ -1906,6 +2001,20 @@ export function use_registration(options?: RegistrationClaimOptions) {
     is_email_verified,
     recovery_email_required,
 
+    mail_source,
+    import_progress,
+    import_account,
+    set_import_account,
+    mail_mode,
+    set_mail_mode,
+    handle_address_submit,
+    handle_source_pick,
+    handle_source_new,
+    handle_bring_done,
+    handle_bring_upgrade,
+    handle_setup_skip,
+    handle_setup_save,
+
     handle_cancel_add_account,
     handle_email_next,
     is_checking_username,
@@ -1925,6 +2034,8 @@ export function use_registration(options?: RegistrationClaimOptions) {
     handle_download_apps_continue,
     notifications_busy,
     handle_notifications_turn_on,
+    handle_setup_notifications_on: ask_for_notifications,
+    handle_setup_notifications_off,
     handle_notifications_skip,
     handle_addresses_continue,
     handle_custom_domain_own,
