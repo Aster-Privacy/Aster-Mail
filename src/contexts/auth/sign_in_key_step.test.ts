@@ -268,9 +268,13 @@ vi.mock("@/services/crypto/storage_rotation/background", () => ({
   },
 }));
 
+import { prepare_sign_in_key_step } from "./storage_key_jobs";
 import { use_auth_account_state } from "./use_auth_account_state";
 
-import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
+import {
+  clear_vault_from_memory,
+  store_vault_in_memory,
+} from "@/services/crypto/memory_key_store";
 
 const PASSWORD = "sign-in-key-step-passphrase";
 const FIRST = { id: "user-first", email: "first@example.test" };
@@ -375,6 +379,15 @@ describe("storage key step at sign-in", () => {
       "abandon",
     ]);
     expect(page.current.state.is_authenticated).toBe(true);
+  });
+
+  it("leaves the step of an account opened in the meantime alone", async () => {
+    const step = prepare_sign_in_key_step(FIRST.id, PASSWORD);
+
+    await store_vault_in_memory(make_vault(SECOND.id), PASSWORD, SECOND.id);
+    step.abandon();
+
+    expect(h.steps).toEqual(["hold", "prepare", "open_vault", "release"]);
   });
 
   it("releases the step when the account can't be saved", async () => {

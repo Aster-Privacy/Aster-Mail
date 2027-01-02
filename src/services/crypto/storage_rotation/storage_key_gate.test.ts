@@ -500,6 +500,7 @@ describe("storage key gate", () => {
     await writer.promise;
     window.dispatchEvent(new Event("online"));
     await settle();
+    expect((await run_vault_step(PASSWORD)).status).toBe("skipped");
 
     const later = track_writer();
 

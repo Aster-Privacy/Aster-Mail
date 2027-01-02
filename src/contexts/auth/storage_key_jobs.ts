@@ -65,7 +65,10 @@ export function prepare_sign_in_key_step(
       release();
       if (has_vault_in_memory_for(user_id)) start_storage_key_jobs(passphrase);
     },
-    abandon,
+    abandon: () => {
+      if (has_vault_in_memory_for(user_id)) abandon();
+      else release();
+    },
     release,
   };
 }
