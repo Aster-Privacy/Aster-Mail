@@ -68,6 +68,7 @@ const OWN_REFRESH_MS = 60 * 1000;
 const UNOPENED_ROW_LIMIT = 512;
 const SEALED_KEY_MARGIN_SECONDS = 24 * 60 * 60;
 const UPLOAD_WAIT_MS = 60 * 60 * 1000;
+const BACKUP_RECHECK_MS = 24 * 60 * 60 * 1000;
 
 export class LaneKeyLookupUnavailableError extends RatchetLookupUnavailableError {
   constructor() {
@@ -107,7 +108,7 @@ const unopened_rows = new Set<string>();
 const unreadable_rows = new Map<string, string>();
 const unanswered_rows = new Map<string, string>();
 const tried_identities = new Set<string>();
-const upload_waits = new Map<string, { until: number; is_refused: boolean }>();
+const upload_waits = new Map<string, { until: number; holds_due: boolean }>();
 let account_identity: string | null = null;
 let is_account_storage_ready = false;
 let address_round = 0;
@@ -597,16 +598,24 @@ async function choose_storage(
   if (!is_due) {
     upload_waits.set(own.identity_public, {
       until: Date.now() + UPLOAD_WAIT_MS,
-      is_refused: false,
+      holds_due: false,
     });
 
     return "wait";
   }
   if (!is_seen) return { secret: null };
 
-  return confirmed.state === "uncovered" && is_ending
-    ? { secret: confirmed.secret }
-    : "wait";
+  if (confirmed.state !== "uncovered") return "wait";
+  if (is_ending) return { secret: confirmed.secret };
+
+  const until_ending_ms = (sealed_time_left - SEALED_KEY_MARGIN_SECONDS) * 1000;
+
+  upload_waits.set(own.identity_public, {
+    until: Date.now() + Math.min(until_ending_ms, BACKUP_RECHECK_MS),
+    holds_due: true,
+  });
+
+  return "wait";
 }
 
 async function seal_new_lane_key(
@@ -668,7 +677,7 @@ export async function ensure_lane_key_current(
   if (is_storage_ready || has_sealed_identity(identity_public)) {
     const wait = upload_waits.get(identity_public);
 
-    if (wait && Date.now() < wait.until && (!is_due || wait.is_refused)) {
+    if (wait && Date.now() < wait.until && (!is_due || wait.holds_due)) {
       return false;
     }
 
@@ -697,7 +706,7 @@ export async function ensure_lane_key_current(
       if (response.error) {
         upload_waits.set(identity_public, {
           until: Date.now() + UPLOAD_WAIT_MS,
-          is_refused: true,
+          holds_due: true,
         });
       } else {
         note_sealed_identity(identity_public);
