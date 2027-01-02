@@ -21,7 +21,15 @@
 import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
+import {
+  afterAll,
+  beforeEach,
+  afterEach,
+  describe,
+  it,
+  expect,
+  vi,
+} from "vitest";
 
 const mocks = vi.hoisted(() => ({
   t: (key: string) => key,
@@ -128,6 +136,7 @@ import {
   type UseComposeSendOptions,
 } from "./use_compose_send";
 import { reset_recent_sends } from "./send_lock";
+import { EVENT_DISPATCH_DELAY_MS } from "./compose_shared_core";
 
 import { set_draft_options_prompt_handler } from "@/services/draft_options_consent";
 import { set_draft_origin_prompt_handler } from "@/services/draft_origin";
@@ -227,6 +236,11 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   vi.useRealTimers();
+});
+afterAll(async () => {
+  await new Promise((resolve) =>
+    setTimeout(resolve, EVENT_DISPATCH_DELAY_MS * 2),
+  );
 });
 
 const scheduled_time = new Date("2026-11-01T12:00:00.000Z");
