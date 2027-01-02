@@ -198,7 +198,7 @@ async function recipient_key_confirmed(
   try {
     const unconfirmed = await find_unconfirmed_recipients(
       [to],
-      sender?.email ?? "",
+      (await resolve_sending_address(sender?.email)) ?? "",
     );
 
     return (await confirm_unconfirmed_keys(unconfirmed)) === "trusted";
