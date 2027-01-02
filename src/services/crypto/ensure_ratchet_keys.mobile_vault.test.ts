@@ -38,6 +38,7 @@ const h = vi.hoisted(() => ({
   reports: 0,
   reads: 0,
   history_reads: 0,
+  generated: {} as Record<string, string>,
   account_epoch: 0,
   history: [] as Array<{ encrypted_vault: string; vault_nonce: string }>,
   history_reachable: true,
@@ -76,6 +77,7 @@ vi.mock("./ratchet_manager", () => ({
       pq_identity_secret: "regenerated-pq-secret",
       pq_identity_public: "regenerated-pq-public",
       pq_identity_seed: "regenerated-pq-seed",
+      ...h.generated,
     };
   },
   generate_pq_identity_keys: async () => ({
@@ -364,6 +366,7 @@ function reset_server(): void {
   h.history_reachable = true;
   h.vault_reachable = true;
   h.published = null;
+  h.generated = {};
   h.published_reachable = true;
   localStorage.clear();
 }
@@ -511,7 +514,14 @@ describe("sign-in with a key pair whose halves differ", () => {
   it("keeps every set and the replaced one next to a full history", async () => {
     const history = history_of(60, 480 * 1024 - 200);
     const vault = await damaged_vault(history);
+    const renewed = await complete_vault();
 
+    h.generated = {
+      identity_jwk: renewed.ratchet_identity_key!,
+      identity_public: renewed.ratchet_identity_public!,
+      signed_prekey_jwk: renewed.ratchet_signed_prekey!,
+      signed_prekey_public: renewed.ratchet_signed_prekey_public!,
+    };
     await seed_signed_in_vault(vault);
 
     expect(await ensure_ratchet_keys()).toBe(true);
@@ -519,7 +529,7 @@ describe("sign-in with a key pair whose halves differ", () => {
     const saved = await server_vault();
 
     expect(h.put_calls).toHaveLength(1);
-    expect(saved.ratchet_identity_public).toBe("regenerated-identity-public");
+    expect(saved.ratchet_identity_public).toBe(renewed.ratchet_identity_public);
     expect(publics(saved).sort()).toEqual(
       [
         vault.ratchet_identity_public,
@@ -541,7 +551,7 @@ describe("sign-in with a key pair whose halves differ", () => {
     ["a signed prekey", 87],
     ["a signed prekey", 95],
   ])("repairs %s next to %i stored sets", async (damaged, count) => {
-    const history = history_of(count, count * 5600);
+    const history = history_of(count, Math.max(count * 5600, 480 * 1024 - 200));
     const with_identity = await damaged_vault(history);
     const consistent = await complete_vault();
     const vault =
@@ -585,6 +595,7 @@ describe("sign-in with a key pair whose halves differ", () => {
 
   it("waits ten minutes after a repair that could not be saved", async () => {
     h.history_reads = 0;
+    h.published = { kem_identity_key: "elsewhere", signed_prekey: "elsewhere" };
     await seed_signed_in_vault(
       await damaged_vault(history_of(130, 730 * 1024)),
     );
@@ -610,6 +621,11 @@ describe("sign-in with a key pair whose halves differ", () => {
   it.each(["signing in again", "a changed vault"])(
     "ends the wait after %s",
     async (reason) => {
+      h.history_reads = 0;
+      h.published = {
+        kem_identity_key: "elsewhere",
+        signed_prekey: "elsewhere",
+      };
       await seed_signed_in_vault(
         await damaged_vault(history_of(130, 730 * 1024)),
       );
@@ -624,7 +640,7 @@ describe("sign-in with a key pair whose halves differ", () => {
       if (reason === "signing in again") {
         h.account_epoch += 1;
         await ensure_ratchet_keys();
-        expect(h.reads).toBeGreaterThan(reads);
+        expect(h.history_reads).toBe(2);
 
         return;
       }
