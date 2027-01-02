@@ -79,6 +79,7 @@ async function report(
       };
     },
     platform: () => "web",
+    recovery_lane_version: async () => 3,
     identity_fingerprint: async () => fingerprint,
     pq_identity_fingerprint: async () => null,
     one_time_prekeys_readable: async () => true,

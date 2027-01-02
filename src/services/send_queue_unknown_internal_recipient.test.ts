@@ -25,6 +25,13 @@ const h = vi.hoisted(() => ({
   requests: [] as string[],
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/services/api/client/api_client", () => ({
   api_client: {
     get: vi.fn(async (path: string) => {
@@ -79,6 +86,12 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
     fingerprint: "pinned",
     conflict: false,
   })),
+}));
+
+vi.mock("@/services/crypto/sender_history_refusal", () => ({
+  is_account_key_only_from_mail: vi.fn(async () => false),
+  note_account_key_used: vi.fn(async () => undefined),
+  unpinned_sender_refusal: vi.fn(async () => null),
 }));
 
 vi.mock("@/services/crypto/ratchet_manager", () => ({

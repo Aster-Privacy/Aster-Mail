@@ -21,11 +21,12 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 import type { CSSProperties } from "react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Spinner } from "@aster/ui";
 
 import { use_should_reduce_motion } from "@/provider";
+import { PROVIDER_TILES } from "@/components/register/register_step_source";
 import {
   page_variants,
   page_transition,
@@ -38,6 +39,7 @@ interface RegisterStepKeysProps {
 const ADVANCE_MS = 1100;
 const STALL_NOTICE_MS = 25000;
 const START_SCALE = 0.08;
+const LAST_KEY_STEP_INDEX = 3;
 
 const sweep_style = `
   @keyframes key_setup_advance {
@@ -65,23 +67,18 @@ const sweep_style = `
     );
     animation: key_setup_sweep 1.2s ease-in-out infinite;
   }
-  @keyframes key_setup_spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  .key_setup_spinner {
-    animation: key_setup_spin 1s linear infinite;
-    will-change: transform;
-    backface-visibility: hidden;
-  }
 `;
 
 export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
   const reduce_motion = use_should_reduce_motion();
+  const heading_ref = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      return;
+    }
+    heading_ref.current?.focus({ preventScroll: true });
+  }, []);
 
   const steps = [
     reg.t("auth.generating_encryption_keys"),
@@ -97,6 +94,11 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
     (s) => s === reg.generation_status,
   );
   const is_final_step = current_step_index === steps.length - 1;
+  const stage_label = is_final_step
+    ? reg.t("auth.setup_stage_inbox")
+    : current_step_index > LAST_KEY_STEP_INDEX
+      ? reg.t("auth.setup_stage_lock")
+      : reg.t("auth.setup_stage_keys");
   const progress =
     current_step_index >= 0
       ? ((current_step_index + 1) / (steps.length + 1)) * 100
@@ -108,6 +110,12 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
   });
 
   const [stalled, set_stalled] = useState(false);
+
+  useEffect(() => {
+    for (const logo of PROVIDER_TILES.map((tile) => tile.logo)) {
+      if (logo) new Image().src = logo;
+    }
+  }, []);
 
   useEffect(() => {
     set_advance((previous) =>
@@ -129,7 +137,7 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
     <motion.div
       key="generating"
       animate="animate"
-      className="flex w-full max-w-[400px] flex-col items-start px-4 text-start"
+      className="flex w-full max-w-[400px] flex-col items-center px-4 text-center"
       exit="exit"
       initial={false}
       transition={page_transition}
@@ -145,18 +153,22 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
         src="/text_logo.png"
       />
 
-      <h2 className="mt-5 select-none text-base font-semibold text-txt-primary">
+      <h1
+        ref={heading_ref}
+        className="mt-5 select-none text-base font-semibold text-txt-primary"
+        style={{ outline: "none" }}
+        tabIndex={-1}
+      >
         {reg.t("auth.setting_up_account")}
-      </h2>
+      </h1>
 
-      <div className="mt-1.5 flex items-center gap-2 text-sm text-txt-tertiary">
-        <span className="key_setup_spinner flex h-4 w-4 flex-shrink-0">
-          <Spinner size="sm" style={{ animation: "none" }} />
-        </span>
-        <p>{reg.generation_status}</p>
-      </div>
+      <p className="mt-1.5 min-h-5 text-sm text-txt-tertiary" role="status">
+        {stage_label}
+      </p>
 
-      <div className="w-full mt-5">
+      <Spinner className="aster_spinner_xl mt-6 h-9 w-9" />
+
+      <div aria-hidden="true" className="mt-6 w-full">
         <div
           className="relative h-1 w-full overflow-hidden rounded-full"
           style={{
@@ -195,7 +207,10 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
       </div>
 
       {stalled && (
-        <p className="mt-4 text-xs leading-relaxed text-txt-tertiary">
+        <p
+          className="mt-4 text-xs leading-relaxed text-txt-tertiary"
+          role="status"
+        >
           {reg.t("auth.setup_taking_longer")}
         </p>
       )}

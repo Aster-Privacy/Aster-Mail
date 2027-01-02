@@ -30,6 +30,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { Island, Spinner } from "@aster/ui";
 
+import { ImportProgressBar } from "@/components/register/import_progress";
 import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
@@ -91,6 +92,8 @@ export const RegisterStepRecoveryCodes = ({
       >
         {reg.t("auth.recovery_codes_only_way")}
       </OnboardingNote>
+
+      <ImportProgressBar is_quiet_start progress={reg.import_progress} />
 
       <div className="mt-6">
         <OptionList
@@ -202,10 +205,13 @@ export const RegisterStepRecoveryEmailVerification = ({
                 : reg.t("auth.resend_verification_email")}
           </OnboardingButton>
 
-          <SkipLink
-            label={reg.t("auth.change_account")}
-            on_click={reg.handle_change_recovery_email}
-          />
+          <OnboardingButton
+            className="mt-3 w-full"
+            variant="secondary"
+            onClick={reg.handle_change_recovery_email}
+          >
+            {reg.t("auth.change_account")}
+          </OnboardingButton>
 
           {!reg.recovery_email_required && (
             <SkipLink
@@ -241,6 +247,11 @@ export const RegisterStepRecoveryEmail = ({
       <OnboardingInput
         // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
+        aria-describedby={
+          reg.recovery_email_error ? "register_recovery_email_error" : undefined
+        }
+        aria-invalid={reg.recovery_email_error ? true : undefined}
+        aria-label={reg.t("common.recovery_email_label")}
         autoComplete="email"
         disabled={reg.is_saving_recovery_email}
         placeholder={reg.t("auth.backup_email_placeholder")}
@@ -261,10 +272,13 @@ export const RegisterStepRecoveryEmail = ({
       <AnimatePresence>
         {reg.recovery_email_error && (
           <motion.p
+            key="register_recovery_email_error"
             animate={{ opacity: 1 }}
             className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
+            id="register_recovery_email_error"
             initial={{ opacity: 0 }}
+            role="alert"
             style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
@@ -310,6 +324,11 @@ export const RegisterStepRecoveryEmailGate = ({
       <OnboardingInput
         // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
+        aria-describedby={
+          reg.recovery_email_error ? "register_recovery_email_error" : undefined
+        }
+        aria-invalid={reg.recovery_email_error ? true : undefined}
+        aria-label={reg.t("common.recovery_email_label")}
         autoComplete="email"
         disabled={reg.is_saving_recovery_email}
         placeholder={reg.t("auth.backup_email_placeholder")}
@@ -330,10 +349,13 @@ export const RegisterStepRecoveryEmailGate = ({
       <AnimatePresence>
         {reg.recovery_email_error && (
           <motion.p
+            key="register_recovery_email_error"
             animate={{ opacity: 1 }}
             className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
+            id="register_recovery_email_error"
             initial={{ opacity: 0 }}
+            role="alert"
             style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >

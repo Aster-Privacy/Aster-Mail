@@ -1702,6 +1702,8 @@ export const tr = {
       "Bu kod hiçbir verinin kilidini açmadı. Sıfırlamadan önce kaydettiğiniz bir kod girin.",
     recover_data_partial:
       "Önceki postalarınızın bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki parolanızı girin.",
+    recover_data_no_room:
+      "Eski verilerinizin bir kısmının kilidi açıldı. Hesabınızda kalan eski anahtarlarınız için yer yok. Bu anahtarlar kayıtlı ancak kilitli kalır.",
     recover_data_password_partial:
       "Eski verilerinizin bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki başka bir parolayı, bir kurtarma kodunu veya bir anahtar dosyasını deneyin.",
     recover_data_rate_limited:
@@ -2167,13 +2169,13 @@ export const tr = {
     print_email_title: "E-posta",
     save_recovery_codes_title: "Aster Mail kurtarma kodları",
     save_recovery_codes_dialog: "Kurtarma kodlarını kaydet",
-    recovery_pdf_title: "Aster Mail kurtarma kodları",
+    recovery_pdf_title: "Aster kurtarma kodları",
     recovery_pdf_keep_safe: "BU BELGEYİ GÜVENLİ VE SAKLI TUTUN",
     recovery_pdf_account: "Hesap:",
     recovery_pdf_generated: "Oluşturulma tarihi:",
     recovery_pdf_important_warning: "Önemli",
     recovery_pdf_code_used_once:
-      "Her kurtarma kodu yalnızca BİR KEZ kullanılabilir",
+      "Her kod yalnızca bir kez kullanılabilir.",
     recovery_pdf_store_secure:
       "Bu belgeyi güvenli bir yerde saklayın (kasa, banka kasası)",
     recovery_pdf_no_digital:
@@ -2330,6 +2332,12 @@ export const tr = {
       "{{email}} hesap anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
     key_trust_identity_key_new_detail:
       "{{email}} kimlik anahtarı: şimdi {{current}}, daha önce onaylanmadı.",
+    key_trust_first_files_title: "İlk kez dosya gönderme",
+    key_trust_first_files_message:
+      "Bu cihazdan {{recipients}} adresine daha önce dosya göndermediniz. Önce şifreleme anahtarını kontrol etmek için parmak izini bu kişiyle başka bir yoldan karşılaştırın. Karşılaştırmadan da devam edebilirsiniz.",
+    key_trust_earlier_contact_title: "Dosya göndermeden önce anahtarı kontrol edin",
+    key_trust_earlier_contact_message:
+      "{{recipients}} için şifreleme anahtarını kontrol etmek üzere parmak izini bu kişiyle başka bir yoldan karşılaştırın. Karşılaştırmadan da devam edebilirsiniz. Aster Mail bunu, bu güncellemeden önceki bir kişi için bir kez sorabilir.",
     key_trust_unconfirmed_title: "Şifreleme anahtarı onaylanmadı",
     key_trust_unconfirmed_message:
       "Bu cihaz, {{recipients}} için şifreleme anahtarını onaylamadı. Devam etmeden önce parmak izini bu kişiyle başka bir yoldan karşılaştırın.",
@@ -2337,6 +2345,8 @@ export const tr = {
       "{{email}} için geçerli parmak izi: {{current}}.",
     key_trust_undated_detail:
       "{{email}} için yeni anahtarın imza tarihi doğrulanamıyor, ancak daha önce kaydettiğiniz bir anahtarın imza tarihi vardı.",
+    key_trust_account_only_detail:
+      "{{email}}, aldığınız e-postalarda Aster şifrelemesini kullandı, ancak şu anda yalnızca bir hesap anahtarı yayımlanmış.",
     key_trust_unsigned_detail:
       "Bu yeni anahtar, {{email}} için kaydettiğiniz hesap anahtarıyla doğrulanamadı. Bu, bir kişi hesabını sıfırladığında veya hesap anahtarlarını yenilediğinde olur, ancak anahtarı başka biri de yayımlamış olabilir. Anahtara güvenmeden önce {{email}} ile başka bir yoldan iletişime geçin ve anahtarı karşılaştırın. Anahtara güvenirseniz önceki güvenlik numarası kontrolü artık geçerli olmaz.",
     key_trust_unconfirmed_confirm: "Anahtara güven",
@@ -11132,6 +11142,8 @@ export const tr = {
       "Bu cihaz, {{email}} için şifreleme anahtarını henüz onaylamadı. Bunu istediğiniz zaman onaylayabilirsiniz.",
     recipient_identity_untrusted:
       "{{email}} için şifreleme anahtarı değişti ve yeni anahtar doğrulanamıyor. Bu adrese göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_identity_unverifiable:
+      "{{email}} için yayımlanan anahtarlar imza denetiminden geçemedi, bu yüzden kullanılamaz. Daha sonra tekrar deneyin. Sorun devam ederse bu kişiyle başka bir yoldan iletişime geçin.",
     recipient_identity_retired:
       "{{email}} için sunulan şifreleme anahtarı değiştirilmiş eski bir anahtar olduğundan güvenilemez. Bu adrese göndermek için güncel anahtarı başka bir yolla doğrulayın.",
     sender_identity_retired:
@@ -12494,7 +12506,7 @@ export const tr = {
     setting_up_account: "Hesabınız kuruluyor",
     save_recovery_codes: "Kurtarma kodlarınızı kaydedin",
     store_codes_safely:
-      "Bu kodları güvenli bir yerde saklayın. Parolanızı unutursanız hesabınızı kurtarmanın tek yolu bunlardır.",
+      "Bunları parola yöneticisi veya çıktı gibi güvenli bir yerde saklayın. Her kod bir kez çalışır.",
     download_key: "Anahtarı İndir",
     download_as_text: "Metin Olarak İndir",
     recovery_download_failed: "Dosya indirilemedi. Tekrar deneyin.",
@@ -12513,7 +12525,7 @@ export const tr = {
       "Yukarıdaki İleri düğmesine tıklayarak Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     create_a_password: "Bir parola oluştur",
     recommend_strong_password:
-      "Büyük ve küçük harf ile bir rakam içeren en az 12 karakter kullan.",
+      "Büyük ve küçük harf ile bir rakam içeren en az 12 karakter kullan",
     downloading: "İndiriliyor...",
     copy_key: "Anahtarı kopyala",
     copy_codes: "Kodları kopyala",
@@ -12558,7 +12570,7 @@ export const tr = {
     recovery_email_required_gate_title: "Kurtarma e-postası gerekli",
     recovery_email_required_gate_desc:
       "Ek hesap oluşturmak için bir kurtarma e-postası gereklidir. Bu, tüm hesaplarınızı korumaya yardımcı olur.",
-    username_min_length: "En az 3 karakter kullanın.",
+    username_min_length: "En az 3 karakter kullanın",
     username_max_length: "40 karakterden az kullanın.",
     username_alphanumeric:
       "Harf, rakam ve nokta kullanın. Nokta başta, sonda veya art arda olamaz.",
@@ -12576,6 +12588,11 @@ export const tr = {
     password_error_uppercase: "En az bir büyük harf ekleyin.",
     password_error_lowercase: "En az bir küçük harf ekleyin.",
     password_error_number: "En az bir rakam ekleyin.",
+    password_hint_length: "12 veya daha fazla karakter kullan",
+    password_hint_case: "Büyük ve küçük harf ekle",
+    password_hint_number: "En az bir rakam ekle",
+    password_hint_confirm: "Onaylamak için tekrar gir",
+    password_hint_good: "Parolan uygun",
     password_rule_length: "En az 12 karakter",
     password_rule_case: "Büyük ve küçük harfler",
     password_rule_number: "En az bir rakam",
@@ -12789,9 +12806,9 @@ export const tr = {
     recovery_previous_password_forgot: "Hatırlamıyorum",
     recovery_previous_password_use: "Önceki şifremi gir",
     recovery_previous_password_skipped_warning:
-      "Şifreniz sıfırlanır ve şifreleme anahtarlarınız korunur, ancak önceki şifrenizle kilitli kalır. Bu şifreyi Verileri kurtar başlığından girene kadar e-postalarınız okunamaz.",
+      "Yeni bir şifreleme anahtarı alırsınız ve bundan sonra gelen postaları okuyabilirsiniz. Önceki postalarınız, Verileri kurtar seçeneğini seçip önceki parolanızı girene kadar kilitli kalır.",
     review_keys_left_locked:
-      "Şifreleme anahtarlarınız korundu ancak hâlâ önceki şifrenizle kilitli. E-postalarınızı okumak için başlıkta Verileri kurtar'ı seçip bu şifreyi girin.",
+      "Hesabınızın yeni bir şifreleme anahtarı var. Önceki postalarınızı okumak için başlıktaki Verileri kurtar seçeneğini seçin ve önceki parolanızı girin.",
     review_codes_left: "{{count}} kurtarma kodu kaldı.",
     review_codes_left_one: "{{count}} kurtarma kodu kaldı.",
     review_codes_left_other: "{{count}} kurtarma kodu kaldı.",
@@ -12814,7 +12831,7 @@ export const tr = {
     display_name_optional: "Görünen ad (isteğe bağlı)",
     compare_all_features: "Tüm özellikleri karşılaştır",
     encryption_keys_local:
-      "Şifreleme anahtarlarınız bu cihazda yerel olarak saklanır ve asla sunucularımıza gönderilmez.",
+      "Özel anahtarlarınız saklanmadan önce bu cihazda parolanızla şifrelenir, bu nedenle Aster bunları okuyamaz.",
     optional_backup_email_desc:
       "Başka bir sağlayıcıdan kurtarma e-postası ekleyin. Bu isteğe bağlıdır ancak hesap kurtarma için önerilir.",
     verification_email_sent_to_desc:
@@ -12826,21 +12843,119 @@ export const tr = {
     recovery_email_required_notice:
       "Spam'i önlemek için yedek e-posta gereklidir.",
     abuse_flagged_message:
-      "Güvenlik sistemimiz, bu ağdan gelen yeni kayıtları şimdilik durdurdu. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
+      "Güvenlik sistemimiz, bu ağdan gelen yeni kayıtları şimdilik durdurdu. Bunun bir hata olduğunu düşünüyorsanız hello@aster.me ile iletişime geçin.",
     abuse_blocked_device:
-      "Bu cihazla zaten en fazla sayıda Aster hesabı oluşturuldu. Bunun bir hata olduğunu düşünüyorsanız referans kodunuzla birlikte hello@astermail.org adresine yazın.",
+      "Bu cihazla zaten en fazla sayıda Aster hesabı oluşturuldu. Bunun bir hata olduğunu düşünüyorsanız referans kodunuzla birlikte hello@aster.me adresine yazın.",
     abuse_blocked_network:
-      "Güvenlik sistemimiz bu ağdan yeni kayıtları şimdilik durdurdu. Daha sonra yeniden deneyin, başka bir ağa geçin veya VPN'inizi kapatın. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
+      "Güvenlik sistemimiz bu ağdan yeni kayıtları şimdilik durdurdu. Daha sonra yeniden deneyin, başka bir ağa geçin veya VPN'inizi kapatın. Bunun bir hata olduğunu düşünüyorsanız hello@aster.me ile iletişime geçin.",
     abuse_blocked_proof:
-      "Tarayıcınız güvenlik kontrolünü tamamlamadı. Uygulamayı güncelleyin veya sayfayı yenileyin, ardından yeniden deneyin. Sorun sürerse hello@astermail.org ile iletişime geçin.",
+      "Tarayıcınız güvenlik kontrolünü tamamlamadı. Uygulamayı güncelleyin veya sayfayı yenileyin, ardından yeniden deneyin. Sorun sürerse hello@aster.me ile iletişime geçin.",
     abuse_blocked_risk:
-      "Güvenlik sistemimiz bu kaydı doğrulayamadı. İncelenmesi için referans kodunuzla birlikte hello@astermail.org adresine yazın.",
+      "Güvenlik sistemimiz bu kaydı doğrulayamadı. İncelenmesi için referans kodunuzla birlikte hello@aster.me adresine yazın.",
     abuse_block_reference: "Referans: {{reference}}",
     install_limit_title: "Bu cihazdaki hesap sınırına ulaştınız",
     install_limit_body:
       "Her cihazda belirli sayıda ücretsiz hesap oluşturulabilir ve bu cihaz bu sayıya ulaştı. Devam etmek için mevcut bir hesabınızda oturum açın veya daha fazla hesap eklemek için hesaplarınızdan birini yükseltin.",
     install_limit_sign_in: "Giriş Yap",
     install_limit_upgrade: "Yükselt",
+    setup_address_available: "Bu adres kullanılabilir",
+    setup_address_taken: "Bu adres alınmış",
+    setup_alias_available: "Bu takma ad kullanılabilir",
+    setup_alias_taken: "Bu takma ad alınmış",
+    setup_name_label: "Görünen ad",
+    setup_source_title: "Eski e-postalarınızı içe aktarmak ister misiniz?",
+    setup_source_question: "Eski postalarını Aster'a getirebilirsin.",
+    setup_source_other: "Diğer",
+    setup_source_new: "Yeni bir başlangıç yapmak istiyorum",
+    setup_source_old_placeholder: "ad@example.com",
+    setup_source_old_address: "Eski e-posta adresin",
+    setup_source_private: "Bu, cihazında kontrol edilir.",
+    setup_guide_skip: "Nasıl yapılacağını biliyorum",
+    setup_guide_show: "Nasıl yapılacağını göster",
+    setup_guide_open: "{{provider}} sayfasını aç",
+    setup_guide_next: "İleri",
+    setup_guide_step: "Adım {{current}} / {{total}}",
+    setup_guide_two_title: "2 Adımlı Doğrulama'yı açın",
+    setup_guide_two_body: "Google, Aster'ın postalarınızı kopyalamasına izin vermeden önce bunu ister. Zaten açıksa İleri'yi seçin.",
+    setup_guide_sign_in: "{{provider}} hesabınızda oturum açın",
+    setup_guide_two_select: "2 Adımlı Doğrulama'yı aç seçeneğini seçin",
+    setup_guide_two_return: "Adımları izleyin ve buraya dönün",
+    setup_guide_code_title: "{{provider}} hesabınızdan bir kod alın",
+    setup_guide_code_body: "Bu koda uygulama parolası denir. Aster'ın gerçek parolanız olmadan postalarınızı kopyalamasını sağlar.",
+    setup_guide_gmail_create: "Uygulama adı olarak Aster yazın ve Oluştur'u seçin",
+    setup_guide_yahoo_create: "Harici bağlantılar altında Uygulama parolası oluştur'u seçin",
+    setup_guide_yahoo_generate: "Aster yazın ve Parola oluştur'u seçin",
+    setup_guide_icloud_open: "Uygulamaya Özel Parolalar'ı seçin",
+    setup_guide_icloud_generate: "Uygulamaya özel parola oluştur'u seçin ve Aster yazın",
+    setup_guide_copy: "Kodu kopyalayın",
+    setup_guide_example: "Şuna benzer: “{{example}}”",
+    setup_guide_missing: "Bulamıyor musunuz? Hesabınız uygulama parolalarına izin vermiyor olabilir. Bunun yerine bir posta dosyası kullanabilirsiniz.",
+    setup_guide_export_title: "Postalarınızı {{provider}} hizmetinden indirin",
+    setup_guide_export_body: "Bu bölüm için bir bilgisayar gerekir.",
+    setup_guide_proton_get: "Proton Mail dışa aktarma aracını indirin ve açın",
+    setup_guide_proton_run: "Oturum açın, B yazıp Enter'a basın, ardından yes yazıp Enter'a basın",
+    setup_guide_proton_files: "İşlem bitince EML dosyalarını o bilgisayarda Aster'a aktarın",
+    setup_guide_proton_button: "Aracı indir",
+    setup_guide_other_find: "Eski e-postanızın ayarlarında Dışa aktar veya İndir seçeneğini arayın",
+    setup_guide_other_format: "Biçim seçebiliyorsanız MBOX veya EML'yi seçin",
+    setup_guide_other_choose: "İndirme bitince dosyayı buradan seçin",
+    setup_guide_outlook_body: "Microsoft'ta oturum açın ve Kabul Et'i seçin. Aster eski e-postalarınızı kopyalar.",
+    setup_bring_title: "Eski e-postalarını aktar",
+    setup_bring_old_provider: "eski sağlayıcın",
+    setup_bring_sign_in: "{{provider}} ile oturum aç",
+    setup_bring_sign_in_body: "Eski e-postalarını {{provider}} hesabından Aster'a kopyala.",
+    setup_bring_file: "E-posta dosyası seç",
+    setup_bring_file_body: "{{provider}} hizmetinden aldığın e-posta dışa aktarımını (MBOX veya EML dosyası) yükle.",
+    setup_bring_started: "İçe aktarma başladı. Arka planda devam edecek.",
+    setup_bring_storage: "{{total}} GB e-postan var. Önce en yeni 10 GB gelir. Kalan {{rest}} GB'ı da getirmek için planını yükselt.",
+    setup_bring_see_plans: "Planları gör",
+    setup_bring_not_now: "Şimdi değil",
+    setup_bring_change: "Başka bir sağlayıcı seç",
+    setup_import_progress: "{{total}} e-postadan {{done}} tanesi içe aktarılıyor",
+    setup_bring_email: "{{provider}} adresiniz",
+    setup_bring_password_hint: "Her zamanki parolanız burada çalışmaz.",
+    setup_bring_connect: "{{provider}} hesabını bağla",
+    setup_bring_limit:
+      "Planınız başka bir bağlı hesap içermiyor. Bunun yerine bir posta dosyası seçebilirsiniz.",
+    setup_bring_sign_in_failed: "Hesabınız bağlanamadı. Tekrar deneyin.",
+    setup_bring_password_refused:
+      "Bu parola kabul edilmedi. Bir uygulama parolası oluşturup buraya yapıştırın.",
+    setup_bring_failed: "Bağlanılamadı. Adresinizi ve uygulama parolanızı kontrol edip tekrar deneyin.",
+    setup_bring_popup: "Tarayıcınız oturum açma penceresini engelledi. Açılır pencerelere izin verip tekrar deneyin.",
+    setup_import_starting: "İçe aktarma başlatılıyor",
+    setup_import_done: "İçe aktarma tamamlandı",
+    setup_mode_title: "{{provider}} hesabınızdan hangi e-postaları istiyorsunuz?",
+    setup_mode_all: "Tüm e-postalarım",
+    setup_mode_all_tip: "Eski e-postalarınız ve yeni gelenler.",
+    setup_mode_new: "Yalnızca yeni e-postalar",
+    setup_mode_new_tip: "Bundan sonra gelen e-postalar.",
+    setup_mode_done: "{{provider}} bağlandı",
+    setup_import_failed: "İçe aktarma durdu. Yeniden başlatmak için tekrar bağlanın.",
+    setup_mail_title: "E-postanı ayarla",
+    setup_stage_keys: "Şifreleme anahtarlarınız oluşturuluyor",
+    setup_stage_lock: "Anahtarlarınız parolanızla korunuyor",
+    setup_stage_inbox: "Gelen kutunuz hazırlanıyor",
+    setup_mail_subtitle: "Bunlar önerilen ayarlarımız. İstediğini değiştir.",
+    setup_mail_images: "Uzak görselleri engelle",
+    setup_mail_images_tip: "Gönderenler e-postalarını ne zaman açtığını bilemez.",
+    setup_mail_notify: "Bildirimler",
+    setup_mail_notify_tip: "Yeni e-posta geldiğinde haberin olsun.",
+    setup_mail_conversation: "İleti dizisi görünümü",
+    setup_mail_conversation_tip: "Yanıtlar ilk e-postayla birlikte gruplanır.",
+    setup_mail_undo: "Göndermeyi geri al",
+    setup_mail_undo_tip: "Gönderdikten sonra hatayı yakala.",
+    setup_mail_seconds: "{{count}} sn",
+    setup_mail_signature: "İmza",
+    setup_mail_signature_tip: "Gönderdiğin her e-postanın sonuna imza ekle.",
+    setup_mail_two_factor: "İki adımlı oturum açma",
+    setup_mail_two_factor_tip: "Giriş yaparken bir kod ister.",
+    setup_mail_two_factor_now: "Şimdi ayarla",
+    setup_alias_title: "Takma adların",
+    setup_alias_count: "{{limit}} haktan {{used}} tanesi kullanıldı",
+    setup_alias_help: "Takma ad, mağazalar ve siteler için ayrı bir adrestir.",
+    setup_alias_own: "Kendin oluştur",
+    setup_mail_later: "Bunları istediğin zaman Ayarlar'dan değiştirebilirsin.",
+    setup_mail_continue: "Bu ayarları kullan",
     onboarding_address_label: "Aster adresiniz",
     onboarding_address_subtitle:
       "Adresinizi seçin. Tek bir Aster hesabı tüm Aster hizmetlerinde çalışır.",
@@ -14543,7 +14658,7 @@ export const tr = {
       "Aster Mail'i zaten oturum açılmış bir cihazda açın ve bu isteği onaylayın.",
     sign_in_number_label: "Numaranız",
     sign_in_match_number:
-      "Diğer cihazınız sorduğunda, onaylamak için bu numarayı girin.",
+      "Telefonunuzda veya onaylı başka bir cihazda Aster Mail'i açın, ardından bu numarayı girin.",
     sign_in_starting: "İstek başlatılıyor…",
     sign_in_completing:
       "Oturum açma isteğiniz onaylandı ve Aster oturumunuzu açıyor…",
@@ -14850,7 +14965,6 @@ export const tr = {
       "Bunu siz başlatmadıysanız şimdi iptal edin ve hesabınızı güvenceye alın.",
     held_progress_label: "Bekleme süresi",
     setup_hold_scopes_title: "Bekletilecek değişiklikler",
-    sign_in_waiting_chip: "Onay bekleniyor",
     panic_will_sign_out: "Daha yeni veya onaysız her oturumu kapatır",
     panic_will_remove_devices:
       "Bu cihazdan sonra eklenen onaylayıcıları kaldırır",
@@ -14962,8 +15076,6 @@ export const tr = {
     error_veto_invalid:
       "Bu kurtarma zaten tamamlandığı veya durdurulduğu için artık durdurulamaz.",
     error_offline: "Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.",
-    sign_in_where_to_approve:
-      "İstek, telefonunuz gibi onaylı cihazlarınızdaki Aster Mail'de görünür. Onaylamak için orada Aster Mail'i açın.",
     sign_in_paused_until:
       "Çok fazla deneme yapıldığı için bu istek {{time}} saatine kadar duraklatıldı.",
     sign_in_again: "Tekrar oturum açın",
@@ -15695,7 +15807,7 @@ export const tr = {
       "kabul et, engellenen gönderenler, kararı değiştir",
   },
   plan_pricing: {
-    title: "Tüm Aster için tek plan.",
+    title: "Tüm Aster için tek plan",
     subtitle:
       "Her plan uçtan uca şifreli e-posta ve takvim içerir; her ücretli planda 30 gün para iade garantisi vardır.",
     tabs_label: "Plan türü",

@@ -39,6 +39,7 @@ import {
   chip_selected_style,
 } from "./shared";
 import { RecoveryCodesGroup } from "./recovery_codes_group";
+import { KeyserverPublishGroup } from "./keyserver_publish_group";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { use_i18n } from "@/lib/i18n/context";
@@ -534,15 +535,6 @@ export function EncryptionSection({
             }
           />
           <SettingsRow
-            label={t("settings.publish_to_keyservers_title")}
-            trailing={
-              <Switch
-                checked={enc.preferences.publish_to_keyservers}
-                onCheckedChange={enc.handle_keyserver_toggle}
-              />
-            }
-          />
-          <SettingsRow
             description={t("settings.alias_pgp_description")}
             label={t("settings.alias_pgp_title")}
             trailing={
@@ -553,6 +545,17 @@ export function EncryptionSection({
             }
           />
         </SettingsGroup>
+
+        <KeyserverPublishGroup
+          address_rows={enc.keyserver_address_rows}
+          can_publish={enc.keyserver_can_publish}
+          error={enc.keyserver_error}
+          is_publishing={enc.is_publishing_keyserver}
+          on_publish={enc.handle_publish_to_keyservers}
+          on_toggle_address={enc.handle_keyserver_address_toggle}
+          published={enc.keyserver_published}
+          state={enc.keyserver_state}
+        />
 
         <UpgradeGate
           description={t("settings.key_rotation_locked")}

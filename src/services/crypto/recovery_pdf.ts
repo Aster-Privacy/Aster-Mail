@@ -30,160 +30,274 @@ type Translator = (
   params?: Record<string, string | number>,
 ) => string;
 
+const LOGO_PATH = "/text_logo.png";
+const LOGO_RATIO = 800 / 199;
+const SITE = "aster.me";
+const PAGE_MARGIN = 20;
+const LAST_LINE = 268;
+const ROW_HEIGHT = 11;
+const ROW_GAP = 1;
+const ONE_COLUMN_LIMIT = 10;
+const TEXT_COLOR = "#111111";
+const MUTED_COLOR = "#6b6b70";
+const CARD_COLOR = "#f3f3f5";
+const PDF_FONT_TEXT =
+  /^[\u0020-\u007e\u00a0-\u00ff\u2013\u2014\u2018-\u201e\u2022\u2026\u20ac\u0152\u0153]*$/;
+
+interface RecoverySheet {
+  title: string;
+  generated: string;
+  important: string;
+  notes: string[];
+  used: string;
+}
+
+function build_recovery_sheet(t: Translator, locale?: string): RecoverySheet {
+  const date = new Date().toLocaleDateString(locale, {
+    timeZone: get_display_time_zone(),
+    dateStyle: "long",
+  });
+
+  return {
+    title: t("common.recovery_pdf_title"),
+    generated: `${t("common.recovery_pdf_generated")} ${date}`,
+    important: t("common.recovery_pdf_important_warning"),
+    notes: [
+      t("common.recovery_pdf_code_used_once"),
+      t("common.recovery_pdf_store_secure"),
+      t("common.recovery_pdf_unrecoverable"),
+    ],
+    used: t("common.recovery_pdf_used"),
+  };
+}
+
+async function build_pdf_sheet(t: Translator): Promise<RecoverySheet> {
+  const sheet = build_recovery_sheet(t, app_locale());
+  const words = [
+    sheet.title,
+    sheet.generated,
+    sheet.important,
+    ...sheet.notes,
+    sheet.used,
+  ];
+
+  if (words.every((text) => PDF_FONT_TEXT.test(text))) return sheet;
+  const { en } = await import("@/lib/i18n/translations/en");
+
+  return build_recovery_sheet((key) => {
+    const [section, name] = key.split(".");
+    const words_in_section = en[
+      section as keyof typeof en
+    ] as unknown as Record<string, string>;
+
+    return words_in_section[name];
+  }, "en-US");
+}
+
+async function load_logo(): Promise<Uint8Array | null> {
+  try {
+    const response = await fetch(LOGO_PATH);
+
+    return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function build_recovery_pdf(
+  email: string,
+  recovery_codes: string[],
+  t: Translator,
+): Promise<Blob> {
+  const [{ jsPDF }, sheet, logo] = await Promise.all([
+    import("jspdf"),
+    build_pdf_sheet(t),
+    load_logo(),
+  ]);
+  const doc = new jsPDF();
+  const width = doc.internal.pageSize.getWidth();
+  const height = doc.internal.pageSize.getHeight();
+  const center = width / 2;
+  const content_width = width - PAGE_MARGIN * 2;
+  const columns = recovery_codes.length > ONE_COLUMN_LIMIT ? 2 : 1;
+  const card_width = (content_width - (columns - 1) * ROW_GAP) / columns;
+
+  doc.setProperties({ title: sheet.title });
+
+  const start_page = () => {
+    if (logo) {
+      const logo_height = 12;
+      const logo_width = logo_height * LOGO_RATIO;
+
+      doc.addImage(
+        logo,
+        "PNG",
+        center - logo_width / 2,
+        18,
+        logo_width,
+        logo_height,
+      );
+    }
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor("#2563eb");
+    doc.textWithLink(SITE, center - doc.getTextWidth(SITE) / 2, height - 14, {
+      url: `https://${SITE}`,
+    });
+  };
+
+  start_page();
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.setTextColor(TEXT_COLOR);
+  doc.text(sheet.title, center, 43, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  doc.setTextColor(MUTED_COLOR);
+  doc.text(email, center, 51, { align: "center" });
+  doc.text(sheet.generated, center, 57, { align: "center" });
+
+  let top = 66;
+
+  for (let index = 0; index < recovery_codes.length; index += columns) {
+    if (top + ROW_HEIGHT > LAST_LINE) {
+      doc.addPage();
+      start_page();
+      top = 40;
+    }
+    recovery_codes.slice(index, index + columns).forEach((code, column) => {
+      const left = PAGE_MARGIN + column * (card_width + ROW_GAP);
+      const baseline = top + ROW_HEIGHT / 2;
+
+      doc.setFillColor(CARD_COLOR);
+      doc.roundedRect(left, top, card_width, ROW_HEIGHT, 2.5, 2.5, "F");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(MUTED_COLOR);
+      doc.text(`${index + column + 1}`, left + 9, baseline, {
+        align: "right",
+        baseline: "middle",
+      });
+      doc.setFont("courier", "bold");
+      doc.setFontSize(columns === 1 ? 13 : 11);
+      doc.setTextColor(TEXT_COLOR);
+      doc.text(code, left + 14, baseline, { baseline: "middle" });
+      doc.setFillColor("#ffffff");
+      doc.setDrawColor("#a5a5ad");
+      doc.setLineWidth(0.3);
+      doc.roundedRect(
+        left + card_width - 9.5,
+        baseline - 2.25,
+        4.5,
+        4.5,
+        1,
+        1,
+        "FD",
+      );
+      if (columns === 1) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(MUTED_COLOR);
+        doc.text(sheet.used, left + card_width - 12.5, baseline, {
+          align: "right",
+          baseline: "middle",
+        });
+      }
+    });
+    top += ROW_HEIGHT + ROW_GAP;
+  }
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  const notes = sheet.notes.map(
+    (note) => doc.splitTextToSize(note, content_width - 20) as string[],
+  );
+  const line_height = 5;
+  const notes_height =
+    17 +
+    notes.reduce((total, lines) => total + lines.length * line_height + 1.5, 0);
+
+  top += 6;
+  if (top + notes_height > LAST_LINE) {
+    doc.addPage();
+    start_page();
+    top = 40;
+  }
+  doc.setFillColor(CARD_COLOR);
+  doc.roundedRect(PAGE_MARGIN, top, content_width, notes_height, 5, 5, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11.5);
+  doc.setTextColor(TEXT_COLOR);
+  doc.text(sheet.important, PAGE_MARGIN + 7, top + 9.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10.5);
+  let line_top = top + 17;
+
+  notes.forEach((lines) => {
+    doc.setFillColor(MUTED_COLOR);
+    doc.circle(PAGE_MARGIN + 8.2, line_top - 1.3, 0.6, "F");
+    doc.setTextColor("#3f3f46");
+    lines.forEach((line) => {
+      doc.text(line, PAGE_MARGIN + 12, line_top);
+      line_top += line_height;
+    });
+    line_top += 1.5;
+  });
+
+  return doc.output("blob");
+}
+
+async function share_recovery_text(
+  email: string,
+  recovery_codes: string[],
+  t: Translator,
+): Promise<void> {
+  const { Share } = await import("@capacitor/share");
+
+  await Share.share({
+    title: t("common.save_recovery_codes_title"),
+    text: build_recovery_text(email, recovery_codes, t),
+    dialogTitle: t("common.save_recovery_codes_dialog"),
+  });
+}
+
 export async function generate_recovery_pdf(
   email: string,
   recovery_codes: string[],
   t: Translator,
 ): Promise<void> {
   if (is_native_platform()) {
-    const content = build_recovery_text(email, recovery_codes, t);
-    const { Share } = await import("@capacitor/share");
-
-    await Share.share({
-      title: t("common.save_recovery_codes_title"),
-      text: content,
-      dialogTitle: t("common.save_recovery_codes_dialog"),
-    });
+    await share_recovery_text(email, recovery_codes, t);
 
     return;
   }
 
-  const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF();
-  const page_width = doc.internal.pageSize.getWidth();
-
-  doc.setFontSize(24);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
-  doc.text(t("common.recovery_pdf_title"), page_width / 2, 25, {
-    align: "center",
-  });
-
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(100, 100, 100);
-  doc.text(t("common.recovery_pdf_keep_safe"), page_width / 2, 35, {
-    align: "center",
-  });
-
-  doc.setDrawColor(220, 220, 220);
-  doc.setLineWidth(0.5);
-  doc.line(20, 45, page_width - 20, 45);
-
-  doc.setFontSize(10);
-  doc.setTextColor(60, 60, 60);
-  doc.text(`${t("common.recovery_pdf_account")} ${email}`, 20, 58);
-  doc.text(
-    `${t("common.recovery_pdf_generated")} ${new Date().toLocaleString(app_locale(), { timeZone: get_display_time_zone() })}`,
-    20,
-    65,
+  trigger_download(
+    await build_recovery_pdf(email, recovery_codes, t),
+    `aster-recovery-codes-${Date.now()}.pdf`,
   );
-
-  doc.setDrawColor(220, 220, 220);
-  doc.line(20, 73, page_width - 20, 73);
-
-  doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
-  doc.setFont("helvetica", "bold");
-  doc.text(t("common.recovery_pdf_important_warning"), 20, 86);
-
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.setFontSize(9.5);
-  const warning_text = [
-    `• ${t("common.recovery_pdf_code_used_once")}`,
-    `• ${t("common.recovery_pdf_store_secure")}`,
-    `• ${t("common.recovery_pdf_no_digital")}`,
-    `• ${t("common.recovery_pdf_unrecoverable")}`,
-  ];
-
-  warning_text.forEach((line, index) => {
-    doc.text(line, 20, 96 + index * 7);
-  });
-
-  doc.setDrawColor(220, 220, 220);
-  doc.line(20, 125, page_width - 20, 125);
-
-  doc.setFontSize(13);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(0, 0, 0);
-  doc.text(t("common.recovery_pdf_your_codes"), 20, 138);
-
-  doc.setFontSize(14);
-  doc.setFont("courier", "bold");
-  doc.setTextColor(0, 0, 0);
-  recovery_codes.forEach((code, index) => {
-    const y_pos = 155 + index * 14;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
-    doc.text(`${index + 1}.`, 20, y_pos);
-
-    doc.setFont("courier", "bold");
-    doc.setFontSize(13);
-    doc.text(code, 30, y_pos);
-
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(120, 120, 120);
-    doc.text(`[ ] ${t("common.recovery_pdf_used")}`, page_width - 40, y_pos);
-    doc.setTextColor(0, 0, 0);
-  });
-
-  doc.setDrawColor(220, 220, 220);
-  doc.line(20, 245, page_width - 20, 245);
-
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(100, 100, 100);
-  doc.text(t("common.recovery_pdf_footer"), page_width / 2, 256, {
-    align: "center",
-  });
-  doc.text("https://astermail.org", page_width / 2, 263, { align: "center" });
-
-  const blob = doc.output("blob");
-
-  trigger_download(blob, `astermail-recovery-codes-${Date.now()}.pdf`);
 }
 
-function build_recovery_text(
+export function build_recovery_text(
   email: string,
   recovery_codes: string[],
   t: Translator,
 ): string {
-  const codes = recovery_codes
-    .map((code, i) => `  ${i + 1}. ${code}`)
-    .join("\n");
-  const used_lines = recovery_codes
-    .map(
-      (_, i) =>
-        `[ ] ${t("common.recovery_text_code_used_on", { number: i + 1 })}`,
-    )
-    .join("\n");
+  const sheet = build_recovery_sheet(t, app_locale());
+  const codes = recovery_codes.map((code, index) => `${index + 1}. ${code}`);
 
-  return `
-${t("common.recovery_text_title")}
-${t("common.recovery_text_keep_safe")}
-
-${t("common.recovery_pdf_account")} ${email}
-${t("common.recovery_pdf_generated")} ${new Date().toISOString()}
-
-${t("common.recovery_pdf_important_warning")}
-
-• ${t("common.recovery_pdf_code_used_once")}
-• ${t("common.recovery_text_store_secure")}
-• ${t("common.recovery_text_no_share")}
-• ${t("common.recovery_text_unrecoverable")}
-
-${t("common.recovery_text_your_codes")}
-
-${codes}
-
-${t("common.recovery_text_mark_used")}
-${used_lines}
-
-${t("common.recovery_pdf_footer")}
-`.trim();
+  return [
+    sheet.title,
+    email,
+    sheet.generated,
+    "",
+    ...codes,
+    "",
+    sheet.important,
+    ...sheet.notes.map((note) => `- ${note}`),
+    "",
+    `https://${SITE}`,
+  ].join("\n");
 }
 
 export async function download_recovery_text(
@@ -191,23 +305,29 @@ export async function download_recovery_text(
   recovery_codes: string[],
   t: Translator,
 ): Promise<void> {
-  const content = build_recovery_text(email, recovery_codes, t);
-
   if (is_native_platform()) {
-    const { Share } = await import("@capacitor/share");
-
-    await Share.share({
-      title: t("common.save_recovery_codes_title"),
-      text: content,
-      dialogTitle: t("common.save_recovery_codes_dialog"),
-    });
+    await share_recovery_text(email, recovery_codes, t);
 
     return;
   }
 
-  const blob = new Blob([content], { type: "application/octet-stream" });
+  const blob = new Blob([build_recovery_text(email, recovery_codes, t)], {
+    type: "application/octet-stream",
+  });
 
-  trigger_download(blob, `astermail-recovery-codes-${Date.now()}.txt`);
+  trigger_download(blob, `aster-recovery-codes-${Date.now()}.txt`);
+}
+
+function escape_html(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function preload_recovery_logo(): void {
+  new Image().src = LOGO_PATH;
 }
 
 export function print_recovery_codes(
@@ -215,43 +335,46 @@ export function print_recovery_codes(
   recovery_codes: string[],
   t: Translator,
 ): void {
-  const escape_html = (value: string) =>
-    value
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-
-  const rows = recovery_codes
-    .map(
-      (code, index) =>
-        `<li><span class="n">${index + 1}.</span><code>${escape_html(code)}</code></li>`,
-    )
-    .join("");
-
-  const generated = new Date().toLocaleString(app_locale(), {
-    timeZone: get_display_time_zone(),
-  });
+  const sheet = build_recovery_sheet(t, app_locale());
 
   const root = "#aster-print-root";
   const css = `
     ${print_page_css("0.5in", root)}
-    ${root} { font-family: system-ui, sans-serif; color: #111; background: #fff; margin: 32px; }
-    ${root} h1 { font-size: 20px; margin: 0 0 4px; }
-    ${root} p { font-size: 12px; color: #444; margin: 2px 0; }
-    ${root} ul { list-style: none; padding: 0; margin: 20px 0 0; columns: 2; }
-    ${root} li { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; break-inside: avoid; }
-    ${root} .n { font-size: 11px; color: #777; width: 20px; text-align: right; }
-    ${root} code { font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: 0.04em; }
+    ${root} { font-family: "Google Sans Flex", system-ui, sans-serif; color: ${TEXT_COLOR}; background: #fff; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    ${root} header, ${root} footer { text-align: center; }
+    ${root} img { display: block; height: 40px; margin: 0 auto 20px; }
+    ${root} h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+    ${root} header p { font-size: 13px; color: ${MUTED_COLOR}; margin: 2px 0; }
+    ${root} ol { list-style: none; padding: 0; margin: 24px 0 20px; }
+    ${root} li { display: flex; align-items: center; gap: 14px; background: ${CARD_COLOR}; border-radius: 8px; padding: 9px 16px; margin-bottom: 3px; break-inside: avoid; }
+    ${root} li span { font-size: 12px; color: ${MUTED_COLOR}; width: 18px; text-align: end; }
+    ${root} code { flex: 1; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 600; }
+    ${root} i { width: 14px; height: 14px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #a5a5ad; }
+    ${root} section { background: ${CARD_COLOR}; border-radius: 16px; padding: 16px 20px; break-inside: avoid; }
+    ${root} h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+    ${root} ul { margin: 0; padding-inline-start: 18px; font-size: 13px; line-height: 1.5; }
+    ${root} footer { margin-top: 24px; font-size: 13px; color: #2563eb; }
   `;
-
+  const rows = recovery_codes
+    .map(
+      (code, index) =>
+        `<li><span>${index + 1}</span><code dir="ltr">${escape_html(code)}</code><i></i></li>`,
+    )
+    .join("");
+  const notes = sheet.notes
+    .map((note) => `<li style="all:revert">${escape_html(note)}</li>`)
+    .join("");
   const body_html = `
-    <h1>${escape_html(t("common.recovery_pdf_title"))}</h1>
-    <p>${escape_html(t("common.recovery_pdf_account"))} ${escape_html(email)}</p>
-    <p>${escape_html(t("common.recovery_pdf_generated"))} ${escape_html(generated)}</p>
-    <p>${escape_html(t("common.recovery_pdf_code_used_once"))}</p>
-    <ul>${rows}</ul>
+    <header>
+      <img alt="Aster" src="${LOGO_PATH}">
+      <h1>${escape_html(sheet.title)}</h1>
+      <p>${escape_html(email)}</p>
+      <p>${escape_html(sheet.generated)}</p>
+    </header>
+    <ol>${rows}</ol>
+    <section><h2>${escape_html(sheet.important)}</h2><ul>${notes}</ul></section>
+    <footer>${SITE}</footer>
   `;
 
-  print_document_in_page(t("common.recovery_pdf_title"), body_html, css);
+  print_document_in_page(sheet.title, body_html, css);
 }

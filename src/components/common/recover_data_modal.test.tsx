@@ -61,7 +61,9 @@ vi.mock("@/components/ui/spinner", () => ({
 }));
 
 vi.mock("@/components/ui/modal", () => {
-  const pass = ({ children }: { children?: ReactNode }) => <div>{children}</div>;
+  const pass = ({ children }: { children?: ReactNode }) => (
+    <div>{children}</div>
+  );
 
   return {
     Modal: ({
@@ -75,7 +77,11 @@ vi.mock("@/components/ui/modal", () => {
     }) =>
       is_open ? (
         <div data-testid="modal">
-          <button data-testid="modal-dismiss" type="button" onClick={on_close} />
+          <button
+            data-testid="modal-dismiss"
+            type="button"
+            onClick={on_close}
+          />
           {children}
         </div>
       ) : null,
@@ -251,6 +257,26 @@ describe("RecoverDataModal", () => {
     expect(container.textContent).toContain(
       "common.recover_data_unrecoverable_note",
     );
+  });
+
+  it("says when the account has no room for the rest", async () => {
+    const partial = recovery({
+      restored_key_sets: 1,
+      incomplete: true,
+      no_room: true,
+    });
+
+    h.recover_with_password.mockResolvedValue(partial);
+    render();
+    choose_tab("settings.previous_password");
+    type_into("#recover_data_password", "old-password");
+    await press_recover();
+
+    expect(h.toast).toHaveBeenCalledWith(
+      "common.recover_data_no_room",
+      "warning",
+    );
+    expect(on_close).not.toHaveBeenCalled();
   });
 
   it("stays open with a warning when a previous password unlocks only part of the data", async () => {

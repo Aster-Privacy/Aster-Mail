@@ -1600,6 +1600,8 @@ export const pt_br = {
       "Esse código não desbloqueou nenhum dado. Digite um código que você salvou antes da redefinição.",
     recover_data_partial:
       "Parte dos seus e-mails anteriores está desbloqueada. Para desbloquear o restante, digite sua senha anterior.",
+    recover_data_no_room:
+      "Parte dos seus dados antigos está desbloqueada. Sua conta não tem espaço para o restante das chaves antigas, então elas continuam salvas, mas bloqueadas.",
     recover_data_password_partial:
       "Parte dos seus dados antigos está desbloqueada. Para desbloquear o restante, tente outra senha anterior, um código de recuperação ou um arquivo de chave.",
     recover_data_rate_limited:
@@ -2139,7 +2141,7 @@ export const pt_br = {
       "Não foi possível ativar o e-mail de recuperação. Tente novamente.",
     recovery_pdf_account: "Conta:",
     recovery_pdf_code_used_once:
-      "Cada código de recuperação só pode ser usado UMA VEZ",
+      "Cada código só funciona uma vez.",
     recovery_pdf_footer: "Aster Mail - E-mail criptografado de ponta a ponta",
     recovery_pdf_generated: "Gerado em:",
     recovery_pdf_important_warning: "Importante",
@@ -2148,7 +2150,7 @@ export const pt_br = {
       "NÃO armazene digitalmente nem compartilhe com ninguém",
     recovery_pdf_store_secure:
       "Guarde este documento em local seguro (cofre, caixa de segurança)",
-    recovery_pdf_title: "Códigos de recuperação do Aster Mail",
+    recovery_pdf_title: "Códigos de recuperação do Aster",
     recovery_pdf_unrecoverable:
       "Sem esses códigos, ninguém pode acessar sua conta se você esquecer a senha, e seus e-mails criptografados seriam perdidos para sempre.",
     recovery_pdf_used: "Usado",
@@ -2350,6 +2352,12 @@ export const pt_br = {
       "{{email}} chave da conta: agora {{current}}, não confirmada antes.",
     key_trust_identity_key_new_detail:
       "{{email}} chave de identidade: agora {{current}}, não confirmada antes.",
+    key_trust_first_files_title: "Primeiro envio de arquivos",
+    key_trust_first_files_message:
+      "Você ainda não enviou arquivos para {{recipients}} deste dispositivo. Para verificar a chave de criptografia antes, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar.",
+    key_trust_earlier_contact_title: "Verifique a chave antes de enviar arquivos",
+    key_trust_earlier_contact_message:
+      "Para verificar a chave de criptografia de {{recipients}}, compare a impressão digital com essa pessoa por outro meio. Você também pode continuar sem comparar. O Aster Mail pode perguntar isso uma vez para um contato que você tinha antes desta atualização.",
     key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
     key_trust_unconfirmed_message:
       "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
@@ -2357,6 +2365,8 @@ export const pt_br = {
       "Impressão digital atual de {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Não é possível confirmar a data de assinatura da nova chave de {{email}}, mas uma chave que você salvou antes tinha uma.",
+    key_trust_account_only_detail:
+      "{{email}} usou a criptografia Aster em e-mails que você recebeu, mas agora só há uma chave de conta publicada.",
     key_trust_unsigned_detail:
       "Não foi possível confirmar esta nova chave com a chave da conta que você salvou para {{email}}. Isso acontece quando um contato redefine a conta ou renova as chaves da conta, mas outra pessoa também pode ter publicado a chave. Antes de confiar nela, fale com {{email}} por outro meio e compare a chave. Se você confiar nela, uma verificação anterior do número de segurança deixa de valer.",
     key_trust_unconfirmed_confirm: "Confiar na chave",
@@ -11338,6 +11348,8 @@ export const pt_br = {
       "Este dispositivo ainda não confirmou a chave de criptografia de {{email}}. Você pode confirmá-la a qualquer momento.",
     recipient_identity_untrusted:
       "A chave de criptografia de {{email}} mudou e não é possível confirmar a nova chave. Para enviar para este endereço, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_identity_unverifiable:
+      "As chaves publicadas para {{email}} não passaram na verificação de assinatura e não podem ser usadas. Tente novamente mais tarde. Se o problema continuar, entre em contato com a pessoa por outro meio.",
     recipient_identity_retired:
       "A chave de criptografia oferecida para {{email}} é uma chave antiga que foi substituída, então não pode ser confiável. Para enviar para este endereço, confirme a chave atual por outro meio.",
     sender_identity_retired:
@@ -12726,7 +12738,7 @@ export const pt_br = {
     setting_up_account: "Configurando sua conta",
     save_recovery_codes: "Salve seus códigos de recuperação",
     store_codes_safely:
-      "Guarde estes códigos em um local seguro. Eles são a única forma de recuperar sua conta caso você esqueça sua senha.",
+      "Guarde-os em um lugar seguro, como um gerenciador de senhas ou uma cópia impressa. Cada código funciona uma vez.",
     download_key: "Baixar chave",
     download_as_text: "Baixar como texto",
     recovery_download_failed:
@@ -12746,7 +12758,7 @@ export const pt_br = {
       "Ao clicar em Avançar acima, você confirma que leu e concorda com os seguintes documentos do Aster:",
     create_a_password: "Crie uma senha",
     recommend_strong_password:
-      "Use pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número.",
+      "Use pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número",
     downloading: "Baixando...",
     copy_key: "Copiar chave",
     copy_codes: "Copiar códigos",
@@ -12792,7 +12804,7 @@ export const pt_br = {
     recovery_email_required_gate_title: "E-mail de recuperação obrigatório",
     recovery_email_required_gate_desc:
       "Um e-mail de recuperação é necessário para criar uma conta adicional. Isso ajuda a proteger todas as suas contas.",
-    username_min_length: "Use pelo menos 3 caracteres.",
+    username_min_length: "Use pelo menos 3 caracteres",
     username_max_length: "Use menos de 40 caracteres.",
     username_alphanumeric:
       "Use letras, números e pontos. Os pontos não podem ficar no início, no fim nem duplicados.",
@@ -12811,6 +12823,11 @@ export const pt_br = {
     password_error_uppercase: "Inclua pelo menos uma letra maiúscula.",
     password_error_lowercase: "Inclua pelo menos uma letra minúscula.",
     password_error_number: "Inclua pelo menos um número.",
+    password_hint_length: "Use 12 ou mais caracteres",
+    password_hint_case: "Adicione letras maiúsculas e minúsculas",
+    password_hint_number: "Adicione pelo menos um número",
+    password_hint_confirm: "Digite novamente para confirmar",
+    password_hint_good: "Sua senha está boa",
     password_rule_length: "Pelo menos 12 caracteres",
     password_rule_case: "Letras maiúsculas e minúsculas",
     password_rule_number: "Pelo menos um número",
@@ -12993,7 +13010,7 @@ export const pt_br = {
     display_name_optional: "Nome de exibição (opcional)",
     compare_all_features: "Comparar todos os recursos",
     encryption_keys_local:
-      "Suas chaves de criptografia são armazenadas localmente neste dispositivo e nunca são enviadas aos nossos servidores.",
+      "Suas chaves privadas são criptografadas com sua senha neste dispositivo antes de serem armazenadas, então o Aster não consegue lê-las.",
     optional_backup_email_desc:
       "Adicione um e-mail de recuperação de outro provedor. Isso é opcional, mas recomendado para recuperação de conta.",
     verification_email_sent_to_desc:
@@ -13005,21 +13022,119 @@ export const pt_br = {
     recovery_email_required_notice:
       "É necessário um e-mail de recuperação para evitar spam.",
     abuse_flagged_message:
-      "Nosso sistema de segurança suspendeu os novos cadastros a partir desta rede por enquanto. Se você acha que isso é um engano, entre em contato com hello@astermail.org.",
+      "Nosso sistema de segurança suspendeu os novos cadastros a partir desta rede por enquanto. Se você acha que isso é um engano, entre em contato com hello@aster.me.",
     abuse_blocked_device:
-      "Este dispositivo já criou o número máximo de contas Aster. Se isso parecer um erro, escreva para hello@astermail.org e informe seu código de referência.",
+      "Este dispositivo já criou o número máximo de contas Aster. Se isso parecer um erro, escreva para hello@aster.me e informe seu código de referência.",
     abuse_blocked_network:
-      "Nosso sistema de segurança pausou por enquanto novos cadastros desta rede. Tente novamente mais tarde, mude para outra rede ou desative sua VPN. Se você acha que isso é um engano, entre em contato com hello@astermail.org.",
+      "Nosso sistema de segurança pausou por enquanto novos cadastros desta rede. Tente novamente mais tarde, mude para outra rede ou desative sua VPN. Se você acha que isso é um engano, entre em contato com hello@aster.me.",
     abuse_blocked_proof:
-      "Seu navegador não concluiu a verificação de segurança. Atualize o app ou recarregue a página e tente novamente. Se isso continuar acontecendo, entre em contato com hello@astermail.org.",
+      "Seu navegador não concluiu a verificação de segurança. Atualize o app ou recarregue a página e tente novamente. Se isso continuar acontecendo, entre em contato com hello@aster.me.",
     abuse_blocked_risk:
-      "Nosso sistema de segurança não conseguiu verificar este cadastro. Para que ele seja analisado, escreva para hello@astermail.org e informe seu código de referência.",
+      "Nosso sistema de segurança não conseguiu verificar este cadastro. Para que ele seja analisado, escreva para hello@aster.me e informe seu código de referência.",
     abuse_block_reference: "Referência: {{reference}}",
     install_limit_title: "Você atingiu o limite de contas neste dispositivo",
     install_limit_body:
       "Cada dispositivo pode criar um número definido de contas gratuitas, e este já atingiu esse número. Para continuar, entre em uma conta que você já tem ou atualize o plano de uma das suas contas para adicionar mais.",
     install_limit_sign_in: "Entrar",
     install_limit_upgrade: "Atualizar plano",
+    setup_address_available: "Este endereço está disponível",
+    setup_address_taken: "Este endereço já está em uso",
+    setup_alias_available: "Este alias está disponível",
+    setup_alias_taken: "Este alias já está em uso",
+    setup_name_label: "Nome de exibição",
+    setup_source_title: "Quer importar seus e-mails antigos?",
+    setup_source_question: "Você pode trazer seus e-mails antigos para o Aster.",
+    setup_source_other: "Outro",
+    setup_source_new: "Quero começar do zero",
+    setup_source_old_placeholder: "nome@example.com",
+    setup_source_old_address: "Seu endereço de e-mail antigo",
+    setup_source_private: "Isso é verificado no seu dispositivo.",
+    setup_guide_skip: "Eu sei como fazer",
+    setup_guide_show: "Mostre como fazer",
+    setup_guide_open: "Abrir {{provider}}",
+    setup_guide_next: "Próximo",
+    setup_guide_step: "Etapa {{current}} de {{total}}",
+    setup_guide_two_title: "Ative a verificação em duas etapas",
+    setup_guide_two_body: "O Google exige isso antes de permitir que o Aster copie seus e-mails. Se já estiver ativada, selecione Próximo.",
+    setup_guide_sign_in: "Faça login em {{provider}}",
+    setup_guide_two_select: "Selecione Ativar a verificação em duas etapas",
+    setup_guide_two_return: "Siga as etapas e volte aqui",
+    setup_guide_code_title: "Obtenha um código de {{provider}}",
+    setup_guide_code_body: "O código se chama senha de app. Ele permite que o Aster copie seus e-mails sem sua senha real.",
+    setup_guide_gmail_create: "Digite Aster como nome do app e selecione Criar",
+    setup_guide_yahoo_create: "Em Conexões externas, selecione Criar senha do app",
+    setup_guide_yahoo_generate: "Digite Aster e selecione Gerar senha",
+    setup_guide_icloud_open: "Selecione Senhas Específicas de Apps",
+    setup_guide_icloud_generate: "Selecione Gerar uma senha específica de app e digite Aster",
+    setup_guide_copy: "Copie o código",
+    setup_guide_example: "Ele se parece com “{{example}}”",
+    setup_guide_missing: "Não encontrou? Sua conta pode não permitir senhas de app. Você pode usar um arquivo de e-mail.",
+    setup_guide_export_title: "Baixe seus e-mails de {{provider}}",
+    setup_guide_export_body: "Você precisa de um computador para esta parte.",
+    setup_guide_proton_get: "Baixe a ferramenta de exportação do Proton Mail e abra-a",
+    setup_guide_proton_run: "Faça login, digite B e pressione Enter, depois digite yes e pressione Enter",
+    setup_guide_proton_files: "Quando terminar, importe os arquivos EML no Aster nesse computador",
+    setup_guide_proton_button: "Baixar a ferramenta",
+    setup_guide_other_find: "Nas configurações do seu e-mail antigo, procure Exportar ou Baixar",
+    setup_guide_other_format: "Se puder escolher um formato, selecione MBOX ou EML",
+    setup_guide_other_choose: "Quando o download terminar, escolha o arquivo aqui",
+    setup_guide_outlook_body: "Faça login na Microsoft e selecione Aceitar. O Aster copia seus e-mails antigos.",
+    setup_bring_title: "Transfira seus e-mails antigos",
+    setup_bring_old_provider: "seu provedor antigo",
+    setup_bring_sign_in: "Entrar com {{provider}}",
+    setup_bring_sign_in_body: "Copie seus e-mails antigos do {{provider}} para o Aster.",
+    setup_bring_file: "Escolher um arquivo de e-mail",
+    setup_bring_file_body: "Envie uma exportação de e-mails (arquivo MBOX ou EML) do {{provider}}.",
+    setup_bring_started: "A importação começou. Ela vai continuar em segundo plano.",
+    setup_bring_storage: "Você tem {{total}} GB de e-mails. Os 10 GB mais recentes chegam primeiro. Faça upgrade para trazer os outros {{rest}} GB.",
+    setup_bring_see_plans: "Ver planos",
+    setup_bring_not_now: "Agora não",
+    setup_bring_change: "Escolher outro provedor",
+    setup_import_progress: "Importando {{done}} de {{total}} e-mails",
+    setup_bring_email: "Seu endereço do {{provider}}",
+    setup_bring_password_hint: "Sua senha habitual não funciona aqui.",
+    setup_bring_connect: "Conectar {{provider}}",
+    setup_bring_limit:
+      "Seu plano não inclui outra conta conectada. Você pode escolher um arquivo de e-mail.",
+    setup_bring_sign_in_failed: "Não foi possível conectar sua conta. Tente novamente.",
+    setup_bring_password_refused:
+      "Essa senha não foi aceita. Crie uma senha de app e cole-a aqui.",
+    setup_bring_failed: "Não foi possível conectar. Verifique o endereço e a senha de app e tente de novo.",
+    setup_bring_popup: "Seu navegador bloqueou a janela de login. Permita pop-ups e tente de novo.",
+    setup_import_starting: "Iniciando a importação",
+    setup_import_done: "Sua importação foi concluída",
+    setup_mode_title: "Quais e-mails você quer trazer de {{provider}}?",
+    setup_mode_all: "Todos os meus e-mails",
+    setup_mode_all_tip: "Seus e-mails antigos e os novos.",
+    setup_mode_new: "Só e-mails novos",
+    setup_mode_new_tip: "Os e-mails que chegarem a partir de agora.",
+    setup_mode_done: "{{provider}} está conectado",
+    setup_import_failed: "A importação parou. Conecte-se de novo para reiniciá-la.",
+    setup_mail_title: "Configure seu e-mail",
+    setup_stage_keys: "Criando suas chaves de criptografia",
+    setup_stage_lock: "Protegendo suas chaves com sua senha",
+    setup_stage_inbox: "Configurando sua caixa de entrada",
+    setup_mail_subtitle: "Estas são as configurações recomendadas. Mude as que quiser.",
+    setup_mail_images: "Bloquear imagens remotas",
+    setup_mail_images_tip: "Os remetentes não sabem quando você abre o e-mail deles.",
+    setup_mail_notify: "Notificações",
+    setup_mail_notify_tip: "Saiba quando chegar um novo e-mail.",
+    setup_mail_conversation: "Visualização em conversa",
+    setup_mail_conversation_tip: "As respostas ficam agrupadas com o primeiro e-mail.",
+    setup_mail_undo: "Desfazer envio",
+    setup_mail_undo_tip: "Corrija um erro depois de enviar.",
+    setup_mail_seconds: "{{count}} s",
+    setup_mail_signature: "Assinatura",
+    setup_mail_signature_tip: "Adicione uma assinatura ao final de cada e-mail que você enviar.",
+    setup_mail_two_factor: "Login em duas etapas",
+    setup_mail_two_factor_tip: "Pede um código ao entrar.",
+    setup_mail_two_factor_now: "Configurar agora",
+    setup_alias_title: "Seus aliases",
+    setup_alias_count: "{{used}} de {{limit}} em uso",
+    setup_alias_help: "Um alias é um endereço separado para lojas e sites.",
+    setup_alias_own: "Criar o seu",
+    setup_mail_later: "Você pode mudar isso quando quiser em Configurações.",
+    setup_mail_continue: "Usar estas configurações",
     onboarding_address_label: "Seu endereço Aster",
     onboarding_address_subtitle:
       "Escolha seu endereço. Uma conta Aster para todos os serviços Aster.",
@@ -13325,9 +13440,9 @@ export const pt_br = {
     recovery_previous_password_forgot: "Não lembro",
     recovery_previous_password_use: "Digitar minha senha anterior",
     recovery_previous_password_skipped_warning:
-      "Sua senha é redefinida e suas chaves de criptografia são mantidas, mas continuam bloqueadas com a senha anterior. Você não poderá ler seus e-mails até digitar essa senha no aviso Recuperar dados.",
+      "Você recebe uma nova chave de criptografia e pode ler os e-mails que receber a partir de agora. Seus e-mails anteriores continuam bloqueados até você selecionar Recuperar dados e digitar sua senha anterior.",
     review_keys_left_locked:
-      "Suas chaves de criptografia foram mantidas, mas continuam bloqueadas com a senha anterior. Para ler seus e-mails, selecione Recuperar dados no aviso e digite essa senha.",
+      "Sua conta tem uma nova chave de criptografia. Para ler seus e-mails anteriores, selecione Recuperar dados no banner e digite sua senha anterior.",
     review_codes_left: "Restam {{count}} códigos de recuperação.",
     review_codes_left_one: "Resta {{count}} código de recuperação.",
     review_codes_left_other: "Restam {{count}} códigos de recuperação.",
@@ -14815,7 +14930,7 @@ export const pt_br = {
       "Abra o Aster Mail em um dispositivo que já esteja conectado e aprove esta solicitação.",
     sign_in_number_label: "Seu número",
     sign_in_match_number:
-      "Quando o outro dispositivo pedir, digite este número para aprovar.",
+      "Abra o Aster Mail no seu celular ou em outro dispositivo aprovado e digite este número.",
     sign_in_starting: "Iniciando a solicitação…",
     sign_in_completing:
       "Seu login foi aprovado e o Aster está conectando você…",
@@ -15130,7 +15245,6 @@ export const pt_br = {
     held_urgent_body: "Se não foi você, cancele agora e proteja sua conta.",
     held_progress_label: "Período de espera",
     setup_hold_scopes_title: "Alterações a reter",
-    sign_in_waiting_chip: "Aguardando aprovação",
     panic_will_sign_out: "Encerra cada sessão mais nova ou não aprovada",
     panic_will_remove_devices: "Remove aprovadores adicionados depois deste",
     panic_will_cancel_changes: "Cancela cada alteração em espera",
@@ -15243,8 +15357,6 @@ export const pt_br = {
     error_veto_invalid:
       "Você não pode mais interromper este resgate porque ele já terminou ou já foi interrompido.",
     error_offline: "Você está offline. Verifique sua conexão e tente de novo.",
-    sign_in_where_to_approve:
-      "A solicitação aparece no Aster Mail nos seus dispositivos aprovados, como seu celular. Abra o Aster Mail lá para aprová-la.",
     sign_in_paused_until:
       "Houve muitas tentativas, então esta solicitação está pausada até {{time}}.",
     sign_in_again: "Entrar de novo",

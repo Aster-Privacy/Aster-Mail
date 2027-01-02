@@ -18,7 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { CalendarBillingReturn } from "@/components/calendar_billing_return";
@@ -34,6 +41,10 @@ import {
   is_activated_plan,
   wait_for_slow_activation,
 } from "@/lib/billing_activation_poll";
+import {
+  set_checkout_confirming,
+  set_purchase_welcome_open,
+} from "@/lib/checkout_confirmation";
 import { CheckoutReturnHandler } from "@/components/common/checkout_return_handler";
 import { request_cache } from "@/services/api/request_cache";
 import { is_tauri_env } from "@/services/api/client/helpers";
@@ -242,6 +253,7 @@ function BillingSuccessHandler() {
 
     return () => {
       disposed.current = true;
+      set_checkout_confirming(false);
     };
   }, []);
 
@@ -252,6 +264,13 @@ function BillingSuccessHandler() {
     billing: string;
   } | null>(null);
   const [offer_welcome, set_offer_welcome] = useState<string | null>(null);
+  const has_welcome = !!(family_welcome || individual_welcome || offer_welcome);
+
+  useLayoutEffect(() => {
+    set_purchase_welcome_open(has_welcome);
+
+    return () => set_purchase_welcome_open(false);
+  }, [has_welcome]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -345,6 +364,7 @@ function BillingSuccessHandler() {
       return;
     }
 
+    set_checkout_confirming(true);
     (async () => {
       request_cache.invalidate("/payments/v1");
       invalidate_mail_stats();
@@ -397,6 +417,7 @@ function BillingSuccessHandler() {
         const res = await get_subscription();
 
         if (res.data && is_activated_plan(res.data.plan.code, target)) {
+          set_checkout_confirming(false);
           welcome(res.data);
 
           return;
@@ -405,6 +426,7 @@ function BillingSuccessHandler() {
       request_cache.invalidate("/payments/v1");
       invalidate_mail_stats();
       window.dispatchEvent(new CustomEvent("aster:plan-changed"));
+      set_checkout_confirming(false);
       show_toast(
         t("settings.payment_processing_delayed"),
         "info",
@@ -417,7 +439,7 @@ function BillingSuccessHandler() {
       );
 
       if (late) welcome(late);
-    })();
+    })().finally(() => set_checkout_confirming(false));
   }, [is_authenticated, current_account_id, t]);
 
   if (!family_welcome && !individual_welcome && !offer_welcome) return null;

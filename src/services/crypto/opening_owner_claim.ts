@@ -22,6 +22,12 @@ import type { DoubleRatchet } from "./double_ratchet";
 import type { RatchetRecipientData } from "./ratchet_types";
 
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
+import { note_owner_key_evidence } from "./owner_key_evidence";
+import {
+  get_cached_ratchet_sender_key,
+  read_cached_opening,
+  type PlaintextBinding,
+} from "./ratchet_plaintext_cache";
 import { published_owner_fingerprint } from "./ratchet_receive_io";
 import { is_replaced_key } from "./retired_identity_keys";
 import { lookup_owner_key_pin } from "./ratchet_identity_pin";
@@ -33,6 +39,25 @@ export function checked_owner(ratchet: DoubleRatchet) {
   const owner_fingerprint = checked_owners.get(ratchet);
 
   return owner_fingerprint ? { owner_fingerprint } : {};
+}
+
+export async function opened_owner_claim(
+  sender_email: string,
+  dedupe_key: string,
+  binding: PlaintextBinding,
+): Promise<string | undefined> {
+  const opening = await read_cached_opening(dedupe_key, binding);
+
+  if (opening?.owner_fingerprint && !opening.account_unbound) {
+    await note_owner_key_evidence(
+      sender_email,
+      await get_cached_ratchet_sender_key(dedupe_key, binding),
+      opening.owner_fingerprint,
+      opening.sent_at ?? 0,
+    );
+  }
+
+  return opening?.owner_fingerprint;
 }
 
 type OwnerClaimStanding =

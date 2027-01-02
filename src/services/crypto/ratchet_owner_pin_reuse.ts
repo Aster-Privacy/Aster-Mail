@@ -26,6 +26,7 @@ import {
   flag_recipient_untrusted,
   lookup_identity_pin_record,
 } from "./ratchet_identity_pin";
+import type { OwnerPinOrigin } from "./owner_pin_order";
 import type { BundleVerification } from "./ratchet_own_bundle";
 import {
   RecipientKeyUntrustedError,
@@ -54,7 +55,7 @@ export async function commit_verified_owner_pin(
   owner_public_key: string | null | undefined,
   identity_key: string,
   recipient_email: string,
-  opens_contact = false,
+  origin: OwnerPinOrigin = "reused_session",
 ): Promise<void> {
   const status = owner_public_key
     ? await check_owner_key_pin(
@@ -62,7 +63,7 @@ export async function commit_verified_owner_pin(
         owner_public_key,
         identity_key,
         true,
-        opens_contact ? "first_contact" : "later",
+        origin,
       )
     : "unknown";
 
@@ -77,7 +78,7 @@ export async function commit_bundle_owner_pin(
   verification: Pick<BundleVerification, "verdict" | "owner_public_key">,
   identity_key: string,
   recipient_email: string,
-  opens_contact: boolean,
+  origin: OwnerPinOrigin,
 ): Promise<void> {
   if (verification.verdict !== "verified") return;
 
@@ -86,7 +87,7 @@ export async function commit_bundle_owner_pin(
     verification.owner_public_key,
     identity_key,
     recipient_email,
-    opens_contact,
+    origin,
   );
 }
 

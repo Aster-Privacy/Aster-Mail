@@ -342,22 +342,42 @@ describe("constant_time_compare", () => {
     expect(constant_time_compare(a, b)).toBe(true);
   });
 
-  it("should compare in constant time (no early exit)", () => {
-    const a = new Uint8Array([1, 2, 3, 4, 5]);
-    const b = new Uint8Array([0, 2, 3, 4, 5]);
-    const c = new Uint8Array([1, 2, 3, 4, 0]);
+  it("should read every byte wherever the first difference is", () => {
+    const base = new Uint8Array([1, 2, 3, 4, 5]);
+    const differs_first = new Uint8Array([0, 2, 3, 4, 5]);
+    const differs_last = new Uint8Array([1, 2, 3, 4, 0]);
+    const same = new Uint8Array(base);
+    const real_uint8_array = Uint8Array;
+    let reads = 0;
 
-    const start1 = performance.now();
+    const count_reads = (other: Uint8Array): number => {
+      reads = 0;
+      constant_time_compare(base, other);
 
-    constant_time_compare(a, b);
-    const time1 = performance.now() - start1;
+      return reads;
+    };
 
-    const start2 = performance.now();
+    vi.stubGlobal("Uint8Array", function counting_uint8_array(length: number) {
+      return new Proxy(new real_uint8_array(length), {
+        get(target, property) {
+          if (typeof property === "string" && /^\d+$/.test(property)) {
+            reads += 1;
+          }
 
-    constant_time_compare(a, c);
-    const time2 = performance.now() - start2;
+          const value = Reflect.get(target, property, target);
 
-    expect(Math.abs(time1 - time2)).toBeLessThan(1);
+          return typeof value === "function" ? value.bind(target) : value;
+        },
+      });
+    });
+
+    try {
+      expect(count_reads(differs_first)).toBe(base.length * 2);
+      expect(count_reads(differs_last)).toBe(base.length * 2);
+      expect(count_reads(same)).toBe(base.length * 2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("should handle single byte arrays", () => {

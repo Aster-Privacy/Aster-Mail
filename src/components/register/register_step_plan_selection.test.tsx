@@ -26,6 +26,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RegisterStepPlanSelection } from "./register_step_plan_selection";
 
+import { set_checkout_confirming } from "@/lib/checkout_confirmation";
+import { get_available_plans } from "@/services/api/billing";
+
+const subscription = vi.hoisted(() => ({ code: "free" }));
+
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
@@ -33,6 +38,9 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("@/services/api/billing", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/billing")>()),
   get_available_plans: vi.fn(async () => ({ data: { plans: [] } })),
+  get_subscription: vi.fn(async () => ({
+    data: { plan: { code: subscription.code } },
+  })),
 }));
 
 vi.mock("@/components/settings/billing/use_currency_rates", () => ({
@@ -65,6 +73,7 @@ beforeEach(async () => {
     globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
   finalize.mockClear();
+  (document.activeElement as HTMLElement | null)?.blur();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -87,6 +96,35 @@ afterEach(() => {
 });
 
 describe("signup plan step", () => {
+  it("offers every plan and the free choice while the plan list still loads", async () => {
+    act(() => root.unmount());
+    vi.mocked(get_available_plans).mockImplementationOnce(
+      () => new Promise(() => {}),
+    );
+    root = createRoot(container);
+    act(() => {
+      root.render(
+        <RegisterStepPlanSelection
+          reg={
+            {
+              t: (key: string) => key,
+              is_invited: false,
+              finalize_registration: finalize,
+            } as unknown as UseRegistrationReturn
+          }
+        />,
+      );
+    });
+
+    expect(plan_codes()).toEqual(["free", "star", "nova", "supernova"]);
+    await click("auth.plan_continue_as_free");
+    expect(finalize).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves the reading position to the title", () => {
+    expect(document.activeElement?.textContent).toBe("plan_pricing.title");
+  });
+
   it("shows the four personal plans with yearly billing selected", () => {
     expect(plan_codes()).toEqual(["free", "star", "nova", "supernova"]);
     expect(container.textContent).toContain("plan_pricing.per_month_annual");
@@ -105,5 +143,27 @@ describe("signup plan step", () => {
     await click("plan_pricing.cta_free");
 
     expect(finalize).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["nova", 1],
+    ["free", 0],
+  ])(
+    "on a plan change to %s, finishes signup %i times",
+    async (code, times) => {
+      subscription.code = code;
+      await act(async () => {
+        window.dispatchEvent(new CustomEvent("aster:plan-changed"));
+      });
+      expect(finalize).toHaveBeenCalledTimes(times);
+    },
+  );
+
+  it("covers the plans while a payment is being confirmed", async () => {
+    expect(container.querySelector(".fixed.inset-0")).toBeNull();
+    await act(async () => set_checkout_confirming(true));
+    expect(container.querySelector(".fixed.inset-0")).not.toBeNull();
+    await act(async () => set_checkout_confirming(false));
+    expect(container.querySelector(".fixed.inset-0")).toBeNull();
   });
 });

@@ -81,6 +81,7 @@ vi.mock("./crypto/address_identity_entry", () => ({
 }));
 
 vi.mock("./crypto/ratchet_state_store", () => ({
+  has_ratchet_state: async () => true,
   load_ratchet_state: async () => ({
     get_bootstrap: () => ({ recipient_identity_key: h.session_identity }),
     get_remote_identity_key: () => null,
@@ -142,9 +143,11 @@ vi.mock("./send_queue_recipients", () => ({
   assert_owner_key_trusted: async () => undefined,
   assert_pgp_fallback_allowed: async () => undefined,
   identity_pin_before_send: async () => "absent",
+  known_sender_refusal: async () => null,
   owner_key_pinned_before_send: async () => true,
   resolve_own_username_for_key_lookup: async () => "me",
   resolve_username_for_key_lookup: async () => "friend",
+  sender_history_before_send: async () => null,
 }));
 
 vi.mock("@/utils/email_crypto", () => ({
@@ -158,7 +161,10 @@ vi.mock("@/services/crypto/openpgp_loader", () => ({
 const FRIEND = "friend@astermail.org";
 
 async function consent_then_send() {
-  const consent = await ensure_post_quantum_consent([FRIEND], "me@astermail.org");
+  const consent = await ensure_post_quantum_consent(
+    [FRIEND],
+    "me@astermail.org",
+  );
 
   expect(consent.proceed).toBe(true);
 

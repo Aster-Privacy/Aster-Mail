@@ -91,10 +91,12 @@ const PRESETS: Record<string, ProviderPreset> = {
   },
 };
 
-export type ProviderHint = "google";
+export type ProviderHint = "google" | "yahoo" | "icloud";
 
 const HINT_PRESETS: Record<ProviderHint, ProviderPreset> = {
   google: PRESETS["gmail.com"],
+  yahoo: PRESETS["yahoo.com"],
+  icloud: PRESETS["icloud.com"],
 };
 
 export function get_provider_preset(

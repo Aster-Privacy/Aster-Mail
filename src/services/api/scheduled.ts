@@ -39,6 +39,10 @@ import {
   SELF_COPY_REQUIRED_CODE,
 } from "@/services/send_private_bcc";
 import { read_self_addresses } from "@/services/own_address_registry";
+import {
+  account_keys_in_use,
+  note_account_keys_reached,
+} from "@/services/account_key_standing";
 import { plain_text_to_html } from "@/services/send_queue_recipients";
 import { describe_sender_refusal } from "@/services/send_refusal";
 import { is_internal_email } from "@/services/api/keys";
@@ -897,6 +901,7 @@ export async function create_scheduled_email(
     ...(sender_alias_hash ? { sender_alias_hash } : {}),
   };
 
+  const keys_in_use = await account_keys_in_use(all_recipients);
   let response = await with_send_verification((captcha_token) =>
     api_client.post<CreateScheduledApiResponse>("/mail/v1/scheduled", {
       ...request,
@@ -928,6 +933,8 @@ export async function create_scheduled_email(
       server_code: response.server_code,
     };
   }
+
+  await note_account_keys_reached(keys_in_use);
 
   invalidate_mail_stats();
 

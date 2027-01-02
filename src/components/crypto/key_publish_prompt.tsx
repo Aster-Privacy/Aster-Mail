@@ -32,7 +32,7 @@ import {
 interface PendingRequest {
   purpose: KeyPublishPurpose;
   submit: KeyPublishSubmit;
-  resolve: () => void;
+  resolve: (closed?: "replaced") => void;
 }
 
 export function KeyPublishPrompt(): React.ReactElement {
@@ -44,8 +44,8 @@ export function KeyPublishPrompt(): React.ReactElement {
   useEffect(() => {
     const unregister = register_key_publish_prompt(
       (next_purpose, submit) =>
-        new Promise<void>((resolve) => {
-          pending.current?.resolve();
+        new Promise<void | "replaced">((resolve) => {
+          pending.current?.resolve("replaced");
           pending.current = { purpose: next_purpose, submit, resolve };
           set_purpose(next_purpose);
           set_request_count((count) => count + 1);
@@ -54,7 +54,7 @@ export function KeyPublishPrompt(): React.ReactElement {
 
     return () => {
       unregister();
-      pending.current?.resolve();
+      pending.current?.resolve("replaced");
       pending.current = null;
     };
   }, []);

@@ -31,13 +31,13 @@ export function is_new_domain_live(): boolean {
 export function signup_domains(): readonly SignupDomain[] {
   return is_new_domain_live()
     ? [NEW_MAIN_DOMAIN, LEGACY_MAIN_DOMAIN]
-    : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
+    : [LEGACY_MAIN_DOMAIN];
 }
 
 export function owner_address_domains(
   predates_new_domain: boolean | undefined,
 ): readonly SignupDomain[] {
-  return is_new_domain_live() && predates_new_domain === true
+  return !is_new_domain_live() || predates_new_domain === true
     ? primary_address_domains()
     : signup_domains();
 }
@@ -54,6 +54,10 @@ export function primary_address_domains(): readonly SignupDomain[] {
   return is_new_domain_live()
     ? [NEW_MAIN_DOMAIN, LEGACY_MAIN_DOMAIN, SHORT_DOMAIN]
     : [LEGACY_MAIN_DOMAIN, SHORT_DOMAIN];
+}
+
+export function sign_in_menu_domains(): readonly SignupDomain[] {
+  return primary_address_domains().filter((domain) => domain !== SHORT_DOMAIN);
 }
 
 export const ACCOUNT_DOMAINS: readonly SignupDomain[] = [

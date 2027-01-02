@@ -1664,6 +1664,8 @@ export const ar = {
       "لم يفتح هذا الرمز أي بيانات. أدخل رمزًا حفظته قبل إعادة التعيين.",
     recover_data_partial:
       "تم فتح جزء من بريدك السابق. لفتح الباقي، أدخل كلمة السر السابقة.",
+    recover_data_no_room:
+      "تم فتح جزء من بياناتك الأقدم. لا توجد مساحة في حسابك لبقية مفاتيحك الأقدم، لذلك تبقى محفوظة ولكنها مقفلة.",
     recover_data_password_partial:
       "تم فتح جزء من بياناتك الأقدم. لفتح الباقي، جرّب كلمة مرور سابقة أخرى أو رمز استرداد أو ملف مفتاح.",
     recover_data_rate_limited:
@@ -1980,7 +1982,7 @@ export const ar = {
     print_email_title: "بريد إلكتروني",
     save_recovery_codes_title: "رموز استرداد Aster Mail",
     save_recovery_codes_dialog: "حفظ رموز الاسترداد",
-    recovery_pdf_title: "رموز استرداد Aster Mail",
+    recovery_pdf_title: "رموز استرداد Aster",
     recovery_pdf_keep_safe: "احتفظ بهذا المستند في مكان آمن ومحمي",
     recovery_pdf_account: "الحساب:",
     recovery_pdf_generated: "تم الإنشاء:",
@@ -2271,12 +2273,20 @@ export const ar = {
       "{{email}} مفتاح الحساب: الآن {{current}}، ولم يُؤكَّد من قبل.",
     key_trust_identity_key_new_detail:
       "{{email}} مفتاح الهوية: الآن {{current}}، ولم يُؤكَّد من قبل.",
+    key_trust_first_files_title: "إرسال ملفات للمرة الأولى",
+    key_trust_first_files_message:
+      "لم ترسل ملفات إلى {{recipients}} من هذا الجهاز من قبل. للتحقق من مفتاح التشفير أولاً، قارن البصمة مع هذا الشخص بطريقة أخرى. يمكنك أيضًا المتابعة دون مقارنة.",
+    key_trust_earlier_contact_title: "تحقق من المفتاح قبل إرسال الملفات",
+    key_trust_earlier_contact_message:
+      "للتحقق من مفتاح التشفير الخاص بـ {{recipients}}، قارن البصمة مع هذا الشخص بطريقة أخرى. يمكنك أيضًا المتابعة دون مقارنة. قد يطلب Aster Mail ذلك مرة واحدة لجهة اتصال كانت لديك قبل هذا التحديث.",
     key_trust_unconfirmed_title: "مفتاح التشفير غير مؤكد",
     key_trust_unconfirmed_message:
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{recipients}}. قبل المتابعة، قارن البصمة مع هذا الشخص بطريقة أخرى.",
     key_trust_unconfirmed_detail: "البصمة الحالية لـ {{email}}: {{current}}.",
     key_trust_undated_detail:
       "لا يمكن تأكيد تاريخ توقيع المفتاح الجديد لـ {{email}}، لكن مفتاحًا حفظته سابقًا له كان له تاريخ توقيع.",
+    key_trust_account_only_detail:
+      "استخدم {{email}} تشفير Aster في رسائل استلمتها، لكن المنشور له الآن هو مفتاح الحساب فقط.",
     key_trust_unsigned_detail:
       "تعذّر تأكيد هذا المفتاح الجديد باستخدام مفتاح الحساب الذي حفظته لـ {{email}}. يحدث ذلك عندما يعيد أحد جهات الاتصال تعيين حسابه أو يجدّد مفاتيح حسابه، ولكن ربما نشر المفتاح شخص آخر أيضًا. قبل أن تثق به، تواصل مع {{email}} بطريقة أخرى وقارن المفتاح. إذا وثقت به، فلن يعود التحقق السابق من رقم الأمان ساريًا.",
     key_trust_unconfirmed_confirm: "الثقة بالمفتاح",
@@ -10947,6 +10957,8 @@ export const ar = {
       "لم يؤكد هذا الجهاز مفتاح التشفير الخاص بـ {{email}} بعد. يمكنك تأكيده في أي وقت.",
     recipient_identity_untrusted:
       "تغير مفتاح التشفير الخاص بـ {{email}}، ولا يمكن تأكيد المفتاح الجديد. للإرسال إلى هذا العنوان، أكّد التغيير مع هذا الشخص بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
+    recipient_identity_unverifiable:
+      "لم تجتز المفاتيح المنشورة لـ {{email}} التحقق من التوقيع، لذلك لا يمكن استخدامها. حاول مرة أخرى لاحقًا. إذا استمرت المشكلة، فتواصل معه بطريقة أخرى.",
     recipient_identity_retired:
       "مفتاح التشفير المعروض لـ {{email}} مفتاح قديم تم استبداله، لذا لا يمكن الوثوق به. للإرسال إلى هذا العنوان، تحقق من مفتاحه الحالي بطريقة أخرى.",
     sender_identity_retired:
@@ -12294,7 +12306,7 @@ export const ar = {
     setting_up_account: "جارٍ إعداد حسابك",
     save_recovery_codes: "احفظ رموز الاسترداد",
     store_codes_safely:
-      "خزّن هذه الرموز في مكان آمن. إنها الطريقة الوحيدة لاستعادة حسابك إذا نسيت كلمة المرور.",
+      "احفظ هذه الرموز في مكان آمن، مثل مدير كلمات المرور أو نسخة مطبوعة. يعمل كل رمز مرة واحدة.",
     download_key: "تنزيل المفتاح",
     download_as_text: "تنزيل كنص",
     recovery_download_failed: "تعذّر تنزيل الملف. حاول مرة أخرى.",
@@ -12312,7 +12324,7 @@ export const ar = {
       "بالنقر على التالي أعلاه، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     create_a_password: "أنشئ كلمة مرور",
     recommend_strong_password:
-      "استخدم 12 حرفًا على الأقل، مع أحرف كبيرة وصغيرة ورقم.",
+      "استخدم 12 حرفًا على الأقل، مع أحرف كبيرة وصغيرة ورقم",
     downloading: "جارٍ التنزيل...",
     copy_key: "نسخ المفتاح",
     copy_codes: "نسخ الرموز",
@@ -12353,7 +12365,7 @@ export const ar = {
     recovery_email_required_gate_title: "البريد الإلكتروني للاسترداد مطلوب",
     recovery_email_required_gate_desc:
       "البريد الإلكتروني للاسترداد مطلوب لإنشاء حساب إضافي. يساعد هذا في حماية جميع حساباتك.",
-    username_min_length: "استخدم 3 أحرف على الأقل.",
+    username_min_length: "استخدم 3 أحرف على الأقل",
     username_max_length: "استخدم أقل من 40 حرفًا.",
     username_alphanumeric:
       "استخدم الحروف والأرقام والنقاط. لا يمكن أن تكون النقطة في البداية أو النهاية أو مكررة.",
@@ -12370,6 +12382,11 @@ export const ar = {
     password_error_uppercase: "أضف حرفًا كبيرًا واحدًا على الأقل.",
     password_error_lowercase: "أضف حرفًا صغيرًا واحدًا على الأقل.",
     password_error_number: "أضف رقمًا واحدًا على الأقل.",
+    password_hint_length: "استخدم 12 حرفًا أو أكثر",
+    password_hint_case: "أضف أحرفًا كبيرة وصغيرة",
+    password_hint_number: "أضف رقمًا واحدًا على الأقل",
+    password_hint_confirm: "أدخلها مرة أخرى للتأكيد",
+    password_hint_good: "كلمة المرور جيدة",
     password_rule_length: "12 أحرف على الأقل",
     password_rule_case: "أحرف كبيرة وصغيرة",
     password_rule_number: "رقم واحد على الأقل",
@@ -12576,9 +12593,9 @@ export const ar = {
     recovery_previous_password_forgot: "لا أتذكرها",
     recovery_previous_password_use: "إدخال كلمة المرور السابقة",
     recovery_previous_password_skipped_warning:
-      "تتم إعادة تعيين كلمة المرور ويتم الاحتفاظ بمفاتيح التشفير، لكنها تبقى مقفلة بكلمة المرور السابقة. لا يمكن قراءة بريدك حتى تدخل كلمة المرور تلك من شريط استعادة البيانات.",
+      "تحصل على مفتاح تشفير جديد، لذا يمكنك قراءة البريد الذي يصلك من الآن فصاعدًا. يظل بريدك السابق مقفلاً حتى تختار استعادة البيانات وتُدخل كلمة مرورك السابقة.",
     review_keys_left_locked:
-      "تم الاحتفاظ بمفاتيح التشفير لكنها لا تزال مقفلة بكلمة المرور السابقة. لقراءة بريدك، اختر استعادة البيانات في الشريط وأدخل كلمة المرور تلك.",
+      "يحتوي حسابك على مفتاح تشفير جديد. لقراءة بريدك السابق، اختر استعادة البيانات في الشريط وأدخل كلمة مرورك السابقة.",
     review_codes_left: "تبقى {{count}} من رموز الاسترداد.",
     review_codes_left_zero: "لم يتبق أي رمز استرداد.",
     review_codes_left_one: "تبقى رمز استرداد واحد.",
@@ -12610,7 +12627,7 @@ export const ar = {
     display_name_optional: "الاسم المعروض (اختياري)",
     compare_all_features: "مقارنة جميع الميزات",
     encryption_keys_local:
-      "مفاتيح التشفير الخاصة بك مخزنة محليًا على هذا الجهاز ولا يتم إرسالها أبدًا إلى خوادمنا.",
+      "تُشفَّر مفاتيحك الخاصة بكلمة مرورك على هذا الجهاز قبل تخزينها، لذا لا يمكن لـ Aster قراءتها.",
     optional_backup_email_desc:
       "أضف بريدًا إلكترونيًا للاسترداد من مزود آخر. هذا اختياري ولكنه موصى به لاسترداد الحساب.",
     verification_email_sent_to_desc:
@@ -12622,21 +12639,119 @@ export const ar = {
     recovery_email_required_notice:
       "البريد الإلكتروني الاحتياطي مطلوب لمنع الرسائل المزعجة.",
     abuse_flagged_message:
-      "أوقف نظام الأمان لدينا التسجيلات الجديدة من هذه الشبكة حاليًا. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@astermail.org.",
+      "أوقف نظام الأمان لدينا التسجيلات الجديدة من هذه الشبكة حاليًا. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@aster.me.",
     abuse_blocked_device:
-      "أنشأ هذا الجهاز بالفعل الحد الأقصى من حسابات Aster. إذا بدا لك أن هذا خطأ، فتواصل مع hello@astermail.org وأرفق الرقم المرجعي.",
+      "أنشأ هذا الجهاز بالفعل الحد الأقصى من حسابات Aster. إذا بدا لك أن هذا خطأ، فتواصل مع hello@aster.me وأرفق الرقم المرجعي.",
     abuse_blocked_network:
-      "أوقف نظام الأمان لدينا التسجيلات الجديدة من هذه الشبكة مؤقتًا. حاول مرة أخرى لاحقًا، أو انتقل إلى شبكة أخرى، أو أوقف تشغيل VPN. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@astermail.org.",
+      "أوقف نظام الأمان لدينا التسجيلات الجديدة من هذه الشبكة مؤقتًا. حاول مرة أخرى لاحقًا، أو انتقل إلى شبكة أخرى، أو أوقف تشغيل VPN. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@aster.me.",
     abuse_blocked_proof:
-      "لم يُكمل المتصفح فحص الأمان. حدّث التطبيق أو أعد تحميل الصفحة، ثم حاول مرة أخرى. إذا تكرر ذلك، فتواصل مع hello@astermail.org.",
+      "لم يُكمل المتصفح فحص الأمان. حدّث التطبيق أو أعد تحميل الصفحة، ثم حاول مرة أخرى. إذا تكرر ذلك، فتواصل مع hello@aster.me.",
     abuse_blocked_risk:
-      "تعذّر على نظام الأمان لدينا التحقق من هذا التسجيل. لمراجعته، تواصل مع hello@astermail.org وأرفق الرقم المرجعي.",
+      "تعذّر على نظام الأمان لدينا التحقق من هذا التسجيل. لمراجعته، تواصل مع hello@aster.me وأرفق الرقم المرجعي.",
     abuse_block_reference: "الرقم المرجعي: {{reference}}",
     install_limit_title: "لقد وصلت إلى الحد الأقصى للحسابات على هذا الجهاز",
     install_limit_body:
       "يمكن لكل جهاز إنشاء عدد محدد من الحسابات المجانية، وقد وصل هذا الجهاز إلى هذا العدد. للمتابعة، سجّل الدخول إلى حساب لديك بالفعل، أو قم بترقية أحد حساباتك لإضافة المزيد.",
     install_limit_sign_in: "تسجيل الدخول",
     install_limit_upgrade: "ترقية",
+    setup_address_available: "هذا العنوان متاح",
+    setup_address_taken: "هذا العنوان مستخدم",
+    setup_alias_available: "هذا الاسم المستعار متاح",
+    setup_alias_taken: "هذا الاسم المستعار مستخدم",
+    setup_name_label: "الاسم المعروض",
+    setup_source_title: "هل تريد استيراد بريدك القديم؟",
+    setup_source_question: "يمكنك إحضار بريدك القديم معك إلى Aster.",
+    setup_source_other: "أخرى",
+    setup_source_new: "أود أن أبدأ من جديد",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "عنوان بريدك السابق",
+    setup_source_private: "يتم التحقق منه على جهازك.",
+    setup_guide_skip: "أعرف ما عليّ فعله",
+    setup_guide_show: "أرني الطريقة",
+    setup_guide_open: "فتح {{provider}}",
+    setup_guide_next: "التالي",
+    setup_guide_step: "الخطوة {{current}} من {{total}}",
+    setup_guide_two_title: "فعّل التحقق بخطوتين",
+    setup_guide_two_body: "تطلب Google تفعيله قبل السماح لـ Aster بنسخ بريدك. إذا كان مفعّلاً، فاختر التالي.",
+    setup_guide_sign_in: "سجّل الدخول إلى {{provider}}",
+    setup_guide_two_select: "اختر تفعيل التحقق بخطوتين",
+    setup_guide_two_return: "اتبع الخطوات، ثم عُد إلى هنا",
+    setup_guide_code_title: "احصل على رمز من {{provider}}",
+    setup_guide_code_body: "يُسمى هذا الرمز كلمة مرور التطبيق. وهو يتيح لـ Aster نسخ بريدك من دون كلمة مرورك الحقيقية.",
+    setup_guide_gmail_create: "اكتب Aster كاسم للتطبيق، ثم اختر إنشاء",
+    setup_guide_yahoo_create: "ضمن الاتصالات الخارجية، اختر إنشاء كلمة مرور للتطبيق",
+    setup_guide_yahoo_generate: "اكتب Aster، ثم اختر إنشاء كلمة المرور",
+    setup_guide_icloud_open: "اختر كلمات السر الخاصة بالتطبيقات",
+    setup_guide_icloud_generate: "اختر إنشاء كلمة سر خاصة بالتطبيق، ثم اكتب Aster",
+    setup_guide_copy: "انسخ الرمز",
+    setup_guide_example: "يبدو هكذا: «{{example}}»",
+    setup_guide_missing: "لا تجد ذلك؟ ربما لا يسمح حسابك بكلمات مرور التطبيقات. يمكنك استخدام ملف بريد بدلاً من ذلك.",
+    setup_guide_export_title: "نزّل بريدك من {{provider}}",
+    setup_guide_export_body: "تحتاج إلى كمبيوتر لهذا الجزء.",
+    setup_guide_proton_get: "نزّل أداة تصدير Proton Mail وافتحها",
+    setup_guide_proton_run: "سجّل الدخول، واكتب B واضغط على Enter، ثم اكتب yes واضغط على Enter",
+    setup_guide_proton_files: "عند الانتهاء، استورد ملفات EML في Aster على ذلك الكمبيوتر",
+    setup_guide_proton_button: "الحصول على أداة التصدير",
+    setup_guide_other_find: "في إعدادات بريدك القديم، ابحث عن تصدير أو تنزيل",
+    setup_guide_other_format: "إذا كان بإمكانك اختيار التنسيق، فاختر MBOX أو EML",
+    setup_guide_other_choose: "عند انتهاء التنزيل، اختر الملف هنا",
+    setup_guide_outlook_body: "سجّل الدخول إلى Microsoft، ثم اختر قبول. ينسخ Aster رسائلك القديمة.",
+    setup_bring_title: "انقل بريدك القديم",
+    setup_bring_old_provider: "مزوّدك السابق",
+    setup_bring_sign_in: "تسجيل الدخول باستخدام {{provider}}",
+    setup_bring_sign_in_body: "انسخ رسائلك القديمة من {{provider}} إلى Aster.",
+    setup_bring_file: "اختيار ملف بريد",
+    setup_bring_file_body: "ارفع ملف تصدير البريد (MBOX أو EML) من {{provider}}.",
+    setup_bring_started: "بدأ الاستيراد. سيستمر في الخلفية.",
+    setup_bring_storage: "لديك {{total}} غيغابايت من البريد. تنتقل أحدث 10 غيغابايت أولًا. رقِّ خطتك لنقل {{rest}} غيغابايت المتبقية.",
+    setup_bring_see_plans: "عرض الخطط",
+    setup_bring_not_now: "ليس الآن",
+    setup_bring_change: "اختيار مزوّد آخر",
+    setup_import_progress: "جارٍ استيراد {{done}} من {{total}} رسالة",
+    setup_bring_email: "عنوانك على {{provider}}",
+    setup_bring_password_hint: "كلمة مرورك المعتادة لن تعمل هنا.",
+    setup_bring_connect: "ربط {{provider}}",
+    setup_bring_limit:
+      "خطتك لا تتضمن حسابًا متصلًا آخر. يمكنك اختيار ملف بريد بدلًا من ذلك.",
+    setup_bring_sign_in_failed: "تعذّر ربط حسابك. حاول مرة أخرى.",
+    setup_bring_password_refused:
+      "لم تُقبل كلمة المرور هذه. أنشئ كلمة مرور تطبيق وألصقها هنا.",
+    setup_bring_failed: "تعذّر الاتصال. تحقق من عنوانك وكلمة مرور التطبيق، ثم حاول مرة أخرى.",
+    setup_bring_popup: "حظر متصفحك نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة، ثم حاول مرة أخرى.",
+    setup_import_starting: "جارٍ بدء الاستيراد",
+    setup_import_done: "اكتمل الاستيراد",
+    setup_mode_title: "ما الرسائل التي تريدها من {{provider}}؟",
+    setup_mode_all: "كل رسائلي",
+    setup_mode_all_tip: "رسائلك القديمة وكل ما هو جديد.",
+    setup_mode_new: "الرسائل الجديدة فقط",
+    setup_mode_new_tip: "الرسائل التي تصل من الآن فصاعدًا.",
+    setup_mode_done: "تم ربط {{provider}}",
+    setup_import_failed: "توقف الاستيراد. أعد الاتصال لبدئه من جديد.",
+    setup_mail_title: "أعدّ بريدك",
+    setup_stage_keys: "جارٍ إنشاء مفاتيح التشفير",
+    setup_stage_lock: "جارٍ حماية مفاتيحك بكلمة مرورك",
+    setup_stage_inbox: "جارٍ إعداد صندوق الوارد",
+    setup_mail_subtitle: "هذه هي الإعدادات التي نوصي بها. غيّر ما تشاء منها.",
+    setup_mail_images: "حظر الصور البعيدة",
+    setup_mail_images_tip: "لا يعرف المرسلون متى تفتح رسائلهم.",
+    setup_mail_notify: "الإشعارات",
+    setup_mail_notify_tip: "اعرف عند وصول بريد جديد.",
+    setup_mail_conversation: "عرض المحادثات",
+    setup_mail_conversation_tip: "تبقى الردود مجمّعة مع الرسالة الأولى.",
+    setup_mail_undo: "التراجع عن الإرسال",
+    setup_mail_undo_tip: "تدارك أي خطأ بعد الإرسال.",
+    setup_mail_seconds: "{{count}} ث",
+    setup_mail_signature: "التوقيع",
+    setup_mail_signature_tip: "أضف توقيعًا في نهاية كل رسالة ترسلها.",
+    setup_mail_two_factor: "تسجيل الدخول بخطوتين",
+    setup_mail_two_factor_tip: "يطلب رمزًا عند تسجيل الدخول.",
+    setup_mail_two_factor_now: "الإعداد الآن",
+    setup_alias_title: "أسماؤك المستعارة",
+    setup_alias_count: "المستخدم {{used}} من {{limit}}",
+    setup_alias_help: "الاسم المستعار عنوان منفصل للمتاجر والمواقع.",
+    setup_alias_own: "أنشئ اسمك الخاص",
+    setup_mail_later: "يمكنك تغيير هذه الإعدادات في أي وقت من الإعدادات.",
+    setup_mail_continue: "استخدام هذه الإعدادات",
     onboarding_address_label: "عنوان Aster الخاص بك",
     onboarding_address_subtitle:
       "اختر عنوانك. حساب Aster واحد يعمل مع جميع خدمات Aster.",
@@ -14301,7 +14416,8 @@ export const ar = {
     sign_in_waiting_description:
       "افتح Aster Mail على جهاز مسجّل الدخول بالفعل ووافق على هذا الطلب.",
     sign_in_number_label: "رقمك",
-    sign_in_match_number: "عندما يطلب جهازك الآخر، أدخل هذا الرقم للموافقة.",
+    sign_in_match_number:
+      "افتح Aster Mail على هاتفك أو على جهاز آخر معتمد، ثم أدخل هذا الرقم.",
     sign_in_starting: "جارٍ بدء الطلب…",
     sign_in_completing:
       "تمت الموافقة على تسجيل دخولك، ويقوم Aster الآن بتسجيل دخولك…",
@@ -14599,7 +14715,6 @@ export const ar = {
     held_urgent_body: "إذا لم تبدأ هذا بنفسك، فألغه الآن وأمّن حسابك.",
     held_progress_label: "فترة الانتظار",
     setup_hold_scopes_title: "التغييرات المراد تعليقها",
-    sign_in_waiting_chip: "في انتظار الموافقة",
     panic_will_sign_out: "يسجّل الخروج من كل جلسة أحدث أو غير موافق عليها",
     panic_will_remove_devices: "يزيل أجهزة الموافقة المضافة بعد هذا الجهاز",
     panic_will_cancel_changes: "يلغي كل تغيير مؤجل",
@@ -14706,8 +14821,6 @@ export const ar = {
     error_veto_invalid:
       "لم يعد بإمكانك إيقاف عملية الإنقاذ هذه لأنها انتهت أو أُوقفت بالفعل.",
     error_offline: "أنت غير متصل بالإنترنت. تحقّق من اتصالك وحاول مرة أخرى.",
-    sign_in_where_to_approve:
-      "يظهر الطلب في Aster Mail على أجهزتك المعتمدة، مثل هاتفك. افتح Aster Mail هناك لاعتماده.",
     sign_in_paused_until:
       "كانت هناك محاولات كثيرة جدًا، لذا هذا الطلب متوقف مؤقتًا حتى {{time}}.",
     sign_in_again: "سجّل الدخول مرة أخرى",

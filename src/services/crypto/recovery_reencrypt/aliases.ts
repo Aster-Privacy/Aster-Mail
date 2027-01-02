@@ -57,14 +57,35 @@ import { list_alias_contacts } from "@/services/api/alias_contacts";
 import { list_alias_destinations } from "@/services/api/alias_destinations";
 import { list_alias_directories } from "@/services/api/alias_directories";
 import { list_domains, list_domain_addresses } from "@/services/api/domains";
-import { rekey_user_data } from "@/services/api/auth";
-import { ignore_error } from "@/lib/ignore_error";
+import {
+  type RekeyRow,
+  type StepResult,
+  result_of_status,
+  send_rekey_rows,
+  worst_result,
+} from "./rekey_rows";
+
+type OptionalField = { encrypted: string; nonce: string } | null;
+
+async function move_optional_field(
+  encrypted: string,
+  nonce: string,
+  old_aes: CryptoKey,
+  new_aes: CryptoKey,
+): Promise<OptionalField> {
+  return re_encrypt_field(encrypted, nonce, old_aes, new_aes).catch(() => null);
+}
+
+function owner_check(owner_id: string | null | undefined): () => boolean {
+  return () => !owner_id || api_client.get_expected_user_id() === owner_id;
+}
 
 export async function re_encrypt_aliases_contacts(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
   owner_id?: string | null,
-): Promise<void> {
+): Promise<StepResult> {
+  const results: StepResult[] = [];
   const [old_aes, new_aes, new_alias_hmac, new_contacts_hmac, new_contacts_search] =
     await Promise.all([
       import_aes_key(old_raw, ["decrypt"]),
@@ -81,7 +102,10 @@ export async function re_encrypt_aliases_contacts(
   while (true) {
     const resp = await list_aliases({ limit: 100, offset: alias_offset });
 
-    if (resp.error || !resp.data) break;
+    if (resp.error || !resp.data) {
+      results.push(result_of_status(resp.status));
+      break;
+    }
 
     for (const alias of resp.data.aliases) {
       if (!alias.encrypted_local_part || !alias.local_part_nonce) continue;
@@ -118,35 +142,42 @@ export async function re_encrypt_aliases_contacts(
             base64_to_array(alias.display_name_nonce),
             base64_to_array(alias.encrypted_display_name),
             owner_id ? account_row_aad(owner_id, alias.id, "display_name") : undefined,
-          );
-          const rotated = await rotate_account_record(new_aes, display);
+          ).catch(() => null);
 
-          entry.encrypted_display_name = array_to_base64(new Uint8Array(rotated.ciphertext));
-          entry.display_name_nonce = array_to_base64(rotated.nonce);
+          if (display) {
+            const rotated = await rotate_account_record(new_aes, display);
+
+            entry.encrypted_display_name = array_to_base64(new Uint8Array(rotated.ciphertext));
+            entry.display_name_nonce = array_to_base64(rotated.nonce);
+          }
         }
 
         if (alias.encrypted_note && alias.note_nonce) {
-          const { encrypted, nonce } = await re_encrypt_field(
+          const moved = await move_optional_field(
             alias.encrypted_note,
             alias.note_nonce,
             old_aes,
             new_aes,
           );
 
-          entry.encrypted_note = encrypted;
-          entry.note_nonce = nonce;
+          if (moved) {
+            entry.encrypted_note = moved.encrypted;
+            entry.note_nonce = moved.nonce;
+          }
         }
 
         if (alias.encrypted_websites && alias.websites_nonce) {
-          const { encrypted, nonce } = await re_encrypt_field(
+          const moved = await move_optional_field(
             alias.encrypted_websites,
             alias.websites_nonce,
             old_aes,
             new_aes,
           );
 
-          entry.encrypted_websites = encrypted;
-          entry.websites_nonce = nonce;
+          if (moved) {
+            entry.encrypted_websites = moved.encrypted;
+            entry.websites_nonce = moved.nonce;
+          }
         }
 
         re_encrypted_aliases.push(entry);
@@ -170,7 +201,10 @@ export async function re_encrypt_aliases_contacts(
 
     const resp = await list_contacts(params);
 
-    if (resp.error || !resp.data) break;
+    if (resp.error || !resp.data) {
+      results.push(result_of_status(resp.status));
+      break;
+    }
 
     for (const contact of resp.data.items) {
       try {
@@ -197,27 +231,31 @@ export async function re_encrypt_aliases_contacts(
     contact_cursor = resp.data.next_cursor;
   }
 
-  if (re_encrypted_aliases.length > 0 || re_encrypted_contacts.length > 0) {
-    if (owner_id && api_client.get_expected_user_id() !== owner_id) {
-      throw new Error("Account changed");
-    }
+  const rows: RekeyRow[] = [
+    ...re_encrypted_aliases.map((row): RekeyRow => ({
+      list: "re_encrypted_aliases",
+      row,
+    })),
+    ...re_encrypted_contacts.map((row): RekeyRow => ({
+      list: "re_encrypted_contacts",
+      row,
+    })),
+  ];
 
-    await rekey_user_data({
-      re_encrypted_aliases,
-      re_encrypted_contacts,
-    }).catch((caught) =>
-      ignore_error(
-        "services/crypto/recovery_reencrypt/aliases:re_encrypt_aliases_contacts",
-        caught,
-      ),
-    );
-  }
+  results.push(await send_rekey_rows(rows, owner_check(owner_id)));
+
+  return worst_result(results);
 }
 
 export async function re_encrypt_alias_sub_items_recovery(
   old_raw: Uint8Array,
   new_raw: Uint8Array,
-): Promise<void> {
+  owner_id?: string | null,
+): Promise<StepResult> {
+  const results: StepResult[] = [];
+  const note = (resp: { error?: string; status?: number }): void => {
+    if (resp.error) results.push(result_of_status(resp.status));
+  };
   const [old_aes, new_aes, new_domain_hmac] = await Promise.all([
     import_aes_key(old_raw, ["decrypt"]),
     import_aes_key(new_raw, ["encrypt"]),
@@ -235,7 +273,10 @@ export async function re_encrypt_alias_sub_items_recovery(
   while (true) {
     const resp = await list_aliases({ limit: 100, offset: alias_offset });
 
-    if (resp.error || !resp.data) break;
+    if (resp.error || !resp.data) {
+      results.push(result_of_status(resp.status));
+      break;
+    }
 
     for (const alias of resp.data.aliases) {
       if (!alias.encrypted_local_part || !alias.local_part_nonce) continue;
@@ -245,6 +286,8 @@ export async function re_encrypt_alias_sub_items_recovery(
         list_alias_contacts(alias.id),
         list_alias_destinations(alias.id),
       ]);
+
+      [pins_resp, contacts_resp, destinations_resp].forEach(note);
 
       if (!pins_resp.error && pins_resp.data) {
         for (const pin of pins_resp.data.pins) {
@@ -323,6 +366,8 @@ export async function re_encrypt_alias_sub_items_recovery(
 
   const dirs_resp = await list_alias_directories();
 
+  note(dirs_resp);
+
   if (!dirs_resp.error && dirs_resp.data) {
     for (const dir of dirs_resp.data.directories) {
       if (!dir.encrypted_label || !dir.label_nonce) continue;
@@ -347,11 +392,15 @@ export async function re_encrypt_alias_sub_items_recovery(
   }
 
   const domains_resp = await list_domains();
+
+  note(domains_resp);
   let held: ((address: string) => boolean) | null = null;
 
   if (!domains_resp.error && domains_resp.data) {
     for (const domain of domains_resp.data.domains) {
       const addrs_resp = await list_domain_addresses(domain.id);
+
+      note(addrs_resp);
 
       if (addrs_resp.error || !addrs_resp.data) continue;
 
@@ -389,39 +438,45 @@ export async function re_encrypt_alias_sub_items_recovery(
           };
 
           if (address.encrypted_display_name && address.display_name_nonce) {
-            const { encrypted, nonce } = await re_encrypt_field(
+            const moved = await move_optional_field(
               address.encrypted_display_name,
               address.display_name_nonce,
               old_aes,
               new_aes,
             );
 
-            entry.encrypted_display_name = encrypted;
-            entry.display_name_nonce = nonce;
+            entry.encrypted_display_name =
+              moved?.encrypted ?? address.encrypted_display_name;
+            entry.display_name_nonce =
+              moved?.nonce ?? address.display_name_nonce;
           }
 
           if (address.encrypted_note && address.note_nonce) {
-            const { encrypted, nonce } = await re_encrypt_field(
+            const moved = await move_optional_field(
               address.encrypted_note,
               address.note_nonce,
               old_aes,
               new_aes,
             );
 
-            entry.encrypted_note = encrypted;
-            entry.note_nonce = nonce;
+            if (moved) {
+              entry.encrypted_note = moved.encrypted;
+              entry.note_nonce = moved.nonce;
+            }
           }
 
           if (address.encrypted_websites && address.websites_nonce) {
-            const { encrypted, nonce } = await re_encrypt_field(
+            const moved = await move_optional_field(
               address.encrypted_websites,
               address.websites_nonce,
               old_aes,
               new_aes,
             );
 
-            entry.encrypted_websites = encrypted;
-            entry.websites_nonce = nonce;
+            if (moved) {
+              entry.encrypted_websites = moved.encrypted;
+              entry.websites_nonce = moved.nonce;
+            }
           }
 
           re_encrypted_domain_addresses.push(entry);
@@ -432,31 +487,30 @@ export async function re_encrypt_alias_sub_items_recovery(
     }
   }
 
-  const payload: {
-    re_encrypted_pins?: ReEncryptedPin[];
-    re_encrypted_alias_contacts?: ReEncryptedAliasContact[];
-    re_encrypted_destinations?: ReEncryptedDestination[];
-    re_encrypted_directories?: ReEncryptedDirectory[];
-    re_encrypted_domain_addresses?: ReEncryptedDomainAddress[];
-  } = {};
+  const rows: RekeyRow[] = [
+    ...re_encrypted_pins.map((row): RekeyRow => ({
+      list: "re_encrypted_pins",
+      row,
+    })),
+    ...re_encrypted_alias_contacts.map((row): RekeyRow => ({
+      list: "re_encrypted_alias_contacts",
+      row,
+    })),
+    ...re_encrypted_destinations.map((row): RekeyRow => ({
+      list: "re_encrypted_destinations",
+      row,
+    })),
+    ...re_encrypted_directories.map((row): RekeyRow => ({
+      list: "re_encrypted_directories",
+      row,
+    })),
+    ...re_encrypted_domain_addresses.map((row): RekeyRow => ({
+      list: "re_encrypted_domain_addresses",
+      row,
+    })),
+  ];
 
-  if (re_encrypted_pins.length > 0)
-    payload.re_encrypted_pins = re_encrypted_pins;
-  if (re_encrypted_alias_contacts.length > 0)
-    payload.re_encrypted_alias_contacts = re_encrypted_alias_contacts;
-  if (re_encrypted_destinations.length > 0)
-    payload.re_encrypted_destinations = re_encrypted_destinations;
-  if (re_encrypted_directories.length > 0)
-    payload.re_encrypted_directories = re_encrypted_directories;
-  if (re_encrypted_domain_addresses.length > 0)
-    payload.re_encrypted_domain_addresses = re_encrypted_domain_addresses;
+  results.push(await send_rekey_rows(rows, owner_check(owner_id)));
 
-  if (Object.keys(payload).length > 0) {
-    await rekey_user_data(payload).catch((caught) =>
-      ignore_error(
-        "services/crypto/recovery_reencrypt/aliases:re_encrypt_alias_sub_items_recovery",
-        caught,
-      ),
-    );
-  }
+  return worst_result(results);
 }

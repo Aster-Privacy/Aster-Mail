@@ -51,6 +51,7 @@ import {
 import {
   jwk_to_ratchet_keypair,
   resolve_pq_identity_secret,
+  split_pq_pair,
 } from "./ratchet_keys";
 import {
   get_cached_ratchet_sender_key,
@@ -109,6 +110,7 @@ import {
   sender_check_answered,
 } from "./settled_sender_check";
 import { escrow_settled, settles_opening } from "./unsettled_openings";
+import { note_owner_key_evidence } from "./owner_key_evidence";
 import { keeps_handshake_strength, labelled_attempt } from "./unproven_sender";
 import {
   forget_skip_limited_conversation,
@@ -206,6 +208,7 @@ import {
 import {
   checked_owners,
   is_sender_owner_fingerprint,
+  opened_owner_claim,
   owner_claim_standing,
   checked_owner,
 } from "./opening_owner_claim";
@@ -417,8 +420,8 @@ async function settle_cached_plaintext(
   sent_at?: number,
 ): Promise<RatchetDecryptAttempt> {
   const was_unproven = is_unauthenticated_plaintext(cached, dedupe_key);
-  const opened_fingerprint = (await read_cached_opening(dedupe_key, binding))
-    ?.owner_fingerprint;
+  const opened_from = [sender_email, dedupe_key, binding] as const;
+  const opened_fingerprint = await opened_owner_claim(...opened_from);
   const claim = await owner_claim_standing(
     data,
     sender_email,
@@ -791,6 +794,9 @@ async function attempt_ratchet_decrypt(
           : {}),
         ...(await marked(decrypted, sender_email, attributed && first_contact)),
       };
+      const claimed_owner = opening.owner_fingerprint;
+
+      await note_owner_key_evidence(sender_email, identity_key, claimed_owner);
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
@@ -1096,10 +1102,8 @@ function recovery_lane_key_candidates(
     }
   };
 
-  push(vault);
-
-  for (const previous of vault.ratchet_previous_keys ?? []) {
-    push(previous);
+  for (const source of [vault, ...(vault.ratchet_previous_keys ?? [])]) {
+    split_pq_pair(source).forEach(push);
   }
 
   if (address) {
@@ -1973,7 +1977,7 @@ async function open_ratchet_for_recipient(
     }
 
     if ((plaintext === null || !ratchet) && may_bootstrap_again) {
-      const recovered_vault = await recover_ratchet_keys_from_history();
+      const recovered_vault = await recover_ratchet_keys_from_history(sent_at);
 
       if (recovered_vault) {
         const recovered_open = await open_single_bootstrap(

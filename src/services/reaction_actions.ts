@@ -45,6 +45,10 @@ import {
   describe_consent_block,
   ensure_post_quantum_consent,
 } from "./post_quantum_consent";
+import {
+  account_keys_in_use,
+  note_account_keys_reached,
+} from "./account_key_standing";
 import { SendError, type EncryptionResult } from "./send_queue_types";
 
 import {
@@ -341,6 +345,7 @@ export async function send_reaction(
       };
     }
 
+    const keys_in_use = await account_keys_in_use([recipient]);
     const response = await react_to_message({
       target_message_id: message.id,
       message_group_id: message.message_group_id,
@@ -386,6 +391,8 @@ export async function send_reaction(
           get_active_translations().errors.failed_send_reaction,
       };
     }
+
+    await note_account_keys_reached(keys_in_use);
 
     return {
       success: true,

@@ -91,7 +91,7 @@ export function Family2faDialog() {
     is_signing_out.current = true;
 
     try {
-      await logout();
+      await logout({ keeps_keys: true });
     } catch (caught) {
       ignore_error(
         "components/common/family_2fa_dialog:handle_sign_out",

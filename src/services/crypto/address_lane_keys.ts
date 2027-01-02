@@ -24,7 +24,26 @@ import {
   address_entry_forms,
   derive_address_key_set,
 } from "./address_identity_entry";
-import { ensure_lane_key_current } from "./ratchet_lane_key_store";
+import {
+  ensure_lane_key_current,
+  were_own_rows_tried,
+} from "./ratchet_lane_key_store";
+
+export function were_address_rows_tried(
+  vault: EncryptedVault,
+  address: string,
+): boolean {
+  const current = account_key_set(vault);
+
+  return (
+    !!current &&
+    address_entry_forms(address).every((form) => {
+      const derived = derive_address_key_set(current, form);
+
+      return !derived || were_own_rows_tried(derived.ratchet_identity_public);
+    })
+  );
+}
 
 export async function ensure_address_lane_keys(
   vault: EncryptedVault,

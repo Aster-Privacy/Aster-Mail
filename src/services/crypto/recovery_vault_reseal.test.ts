@@ -53,7 +53,10 @@ interface TestKey {
   fingerprint: string;
 }
 
-async function make_key(name: string): Promise<TestKey> {
+async function make_key(
+  name: string,
+  passphrase = OLD_PASSPHRASE,
+): Promise<TestKey> {
   const { privateKey } = await openpgp.generateKey({
     type: "ecc",
     curve: "ed25519Legacy",
@@ -63,7 +66,7 @@ async function make_key(name: string): Promise<TestKey> {
   const read = await openpgp.readPrivateKey({ armoredKey: privateKey });
   const locked = await openpgp.encryptKey({
     privateKey: read,
-    passphrase: OLD_PASSPHRASE,
+    passphrase,
   });
 
   return {
@@ -259,6 +262,31 @@ describe("reseal_recovery_vault", () => {
   );
 
   it(
+    "opens keys with any accent form of the previous password",
+    async () => {
+      const identity = await make_key("identity", "Pass\u00e9-Earlier-1");
+
+      const result = await reseal_recovery_vault(
+        {
+          identity_key: identity.locked,
+          signed_prekey: "",
+          signed_prekey_private: "",
+          recovery_codes: ["CODE-1"],
+        },
+        new Map(),
+        NEW_PASSPHRASE,
+        "Passe\u0301-Earlier-1",
+      );
+
+      expect(result.identity_locked).toBe(false);
+      expect(await opens_with(result.vault.identity_key, NEW_PASSPHRASE)).toBe(
+        true,
+      );
+    },
+    LONG_TEST,
+  );
+
+  it(
     "rejects a wrong previous password without changing the vault",
     async () => {
       const { vault } = await make_vault();
@@ -296,6 +324,47 @@ describe("reseal_recovery_vault", () => {
       expect(await opens_with(result.vault.identity_key, OLD_PASSPHRASE)).toBe(
         true,
       );
+    },
+    LONG_TEST,
+  );
+
+  it(
+    "keeps the data key of the backup in the recovered vault",
+    async () => {
+      const { vault, identity } = await make_vault();
+      const { encrypt_vault, decrypt_vault } =
+        await import("./key_manager_pgp_vault");
+      const memory = await import("./memory_key_store");
+      const data_kek = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+      const older = btoa(String.fromCharCode(...new Uint8Array(32).fill(5)));
+
+      vault.data_kek = data_kek;
+      vault.legacy_keks = [{ k: older, added_at: "2026-01-01T00:00:00Z" }];
+
+      const result = await reseal_recovery_vault(
+        vault,
+        new Map([[identity.locked, identity.unlocked]]),
+        NEW_PASSPHRASE,
+        null,
+      );
+      const sealed = await encrypt_vault(result.vault, NEW_PASSPHRASE);
+      const stored = await decrypt_vault(
+        sealed.encrypted_vault,
+        sealed.vault_nonce,
+        NEW_PASSPHRASE,
+      );
+
+      expect(stored.data_kek).toBe(data_kek);
+
+      await memory.store_vault_in_memory(stored, NEW_PASSPHRASE, "user-a");
+
+      const held = (memory.get_vault_from_memory()?.legacy_keks ?? []).map(
+        (entry) => entry.k,
+      );
+
+      expect(held).toContain(data_kek);
+      expect(held).toContain(older);
+      memory.clear_vault_from_memory();
     },
     LONG_TEST,
   );

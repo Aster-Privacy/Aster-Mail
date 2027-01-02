@@ -388,6 +388,24 @@ describe("pending sign-out", () => {
     expect(read_pending_contact_cleanup()).toEqual({ "acct-a": true });
   });
 
+  it("remembers a kept contact choice after repeated failures", async () => {
+    owners.proven.add("acct-a");
+    owners.caches_cleared = false;
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+      keep_contact_keys: true,
+    });
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await finish_pending_sign_out();
+    }
+
+    expect(read_pending_sign_out()).toBeNull();
+    expect(read_pending_contact_cleanup()).toEqual({ "acct-a": false });
+  });
+
   it("releases a kept marker when the same account signs in again", async () => {
     owners.caches_cleared = false;
     mark_sign_out_pending({

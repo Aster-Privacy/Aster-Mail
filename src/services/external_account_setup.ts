@@ -110,6 +110,27 @@ export function default_selected_folders(folders: PickerFolder[]): string[] {
   return folders.filter((folder) => folder.is_inbox).map((f) => f.name);
 }
 
+export async function save_import_start(
+  account_token: string,
+  import_existing: boolean,
+  now = new Date(),
+): Promise<boolean> {
+  const current = await get_sync_settings(account_token);
+
+  if (!current.data) return false;
+  const saved = await update_sync_settings(account_token, {
+    ...current.data,
+    sync_since_date: resolve_sync_since_date({
+      is_editing: false,
+      import_existing,
+      current_since_date: null,
+      now,
+    }),
+  });
+
+  return !saved.error;
+}
+
 export async function apply_oauth_folder_selection(
   options: FolderSelectionOptions,
 ): Promise<FolderSelectionOutcome> {

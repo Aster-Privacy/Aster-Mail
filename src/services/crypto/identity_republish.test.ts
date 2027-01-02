@@ -161,6 +161,28 @@ describe("identity key repair", () => {
     expect(api.republish_identity_key).not.toHaveBeenCalled();
   });
 
+  it("republishes the vault identity over a key the vault does not hold", async () => {
+    api.republish_identity_key.mockResolvedValue({
+      data: { success: true, republished_at: "2027-01-01T00:00:00Z" },
+    });
+
+    const other = await openpgp.generateKey({
+      type: "ecc",
+      curve: "ed25519Legacy",
+      userIDs: [{ email: "someone@example.com" }],
+      format: "armored",
+    });
+    const outcome = await repair_identity_key(
+      btoa(other.publicKey),
+      vault_identity_key,
+      "correct horse",
+      "user-1",
+    );
+
+    expect(outcome).toBe("repaired");
+    expect(api.republish_identity_key).toHaveBeenCalledTimes(1);
+  });
+
   it("cannot repair a vault that holds a raw identity", async () => {
     const outcome = await repair_identity_key(
       raw_identity_b64(),

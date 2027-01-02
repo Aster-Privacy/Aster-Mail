@@ -322,6 +322,88 @@ describe("history_covered_by", () => {
     ).toBe(true);
   });
 
+  it("is not covered while an identity without a signed prekey exists only in history", async () => {
+    const key = random_key();
+    const current = {
+      ...vault_with(key),
+      ratchet_identity_public: "new-ratchet",
+      ratchet_identity_key: "new-ratchet-private",
+      ratchet_pq_identity_key: "held-secret",
+      ratchet_pq_identity_public: "held-public",
+    };
+    const incomplete = {
+      ratchet_identity_public: "old-ratchet",
+      ratchet_identity_key: "old-ratchet-private",
+    };
+
+    for (const pq of [
+      {},
+      {
+        ratchet_pq_identity_key: "held-secret",
+        ratchet_pq_identity_public: "held-public",
+      },
+    ]) {
+      const archived = [{ ...vault_with(key), ...incomplete, ...pq } as never];
+
+      expect(await history_covered_by(current as never, archived)).toBe(false);
+      expect(
+        await history_covered_by(
+          { ...current, ratchet_previous_keys: [incomplete] } as never,
+          archived,
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("is not covered while another signed prekey of a known identity exists only in history", async () => {
+    const key = random_key();
+    const current = {
+      ...vault_with(key),
+      ratchet_identity_public: "same-ratchet",
+      ratchet_identity_key: '{"kty":"EC","d":"same"}',
+      ratchet_signed_prekey: "new-prekey",
+      ratchet_signed_prekey_public: "new-prekey-public",
+    };
+    const earlier = {
+      ratchet_identity_public: "same-ratchet",
+      ratchet_identity_key: '{"d":"same","kty":"EC","x":"x"}',
+      ratchet_signed_prekey: "old-prekey",
+      ratchet_signed_prekey_public: "old-prekey-public",
+    };
+    const archived = [{ ...vault_with(key), ...earlier } as never];
+
+    expect(await history_covered_by(current as never, archived)).toBe(false);
+    expect(
+      await history_covered_by(
+        { ...current, ratchet_previous_keys: [earlier] } as never,
+        archived,
+      ),
+    ).toBe(true);
+  });
+
+  it("is not covered while a post-quantum secret exists only in history", async () => {
+    const key = random_key();
+    const archived = [
+      {
+        ...vault_with(key),
+        ratchet_previous_keys: [{ ratchet_pq_identity_key: "older-secret" }],
+      } as never,
+    ];
+
+    expect(await history_covered_by(vault_with(key) as never, archived)).toBe(
+      false,
+    );
+    expect(
+      await history_covered_by(
+        {
+          ...vault_with(key),
+          ratchet_pq_identity_key: "older-secret",
+        } as never,
+        archived,
+      ),
+    ).toBe(true);
+  });
+
   it("is not covered when a history key has no readable fingerprint", async () => {
     const key = random_key();
 

@@ -59,6 +59,25 @@ function bytes_to_base64(bytes: Uint8Array): string {
 }
 
 describe("post-quantum identity seed vector", () => {
+  it("uses the seed when the stored key is damaged and the key when it works", () => {
+    const seed = bytes_to_base64(counting_seed);
+    const from_seed = ml_kem768.keygen(counting_seed).secretKey;
+    const other = ml_kem768.keygen(new Uint8Array(64).fill(3)).secretKey;
+    const damaged = from_seed.slice();
+
+    damaged[7] ^= 1;
+    for (const unusable of [bytes_to_base64(damaged), "AAAA", "%"]) {
+      expect(resolve_pq_identity_secret(unusable, seed)).toBe(
+        bytes_to_base64(from_seed),
+      );
+      expect(resolve_pq_identity_secret(unusable, null)).toBe(unusable);
+      expect(resolve_pq_identity_secret(unusable, "%")).toBe(unusable);
+    }
+    expect(resolve_pq_identity_secret(bytes_to_base64(other), seed)).toBe(
+      bytes_to_base64(other),
+    );
+  });
+
   it("derives the pinned cross-client keypair from the shared seed", () => {
     const pair = ml_kem768.keygen(counting_seed);
 
@@ -108,7 +127,9 @@ describe("post-quantum identity seed vector", () => {
 
   it("prefers a stored secret and falls back to the seed", () => {
     const seed_b64 = bytes_to_base64(counting_seed);
-    const stored = "stored-secret";
+    const stored = derive_pq_identity_from_seed(
+      bytes_to_base64(new Uint8Array(64).fill(9)),
+    )!.pq_identity_secret;
 
     expect(resolve_pq_identity_secret(stored, seed_b64)).toBe(stored);
     expect(resolve_pq_identity_secret(null, null)).toBeNull();

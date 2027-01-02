@@ -22,6 +22,7 @@ import { get_sync_progress } from "@/services/api/external_accounts";
 import { show_toast } from "@/components/toast/simple_toast";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { is_on_auth_route } from "@/stores/upgrade_store";
 import { is_low_network } from "@/services/low_network_state";
 import { emit_mail_changed, emit_refresh_requested } from "@/hooks/mail_events";
 
@@ -119,6 +120,8 @@ export function start_sync_polling(
 
     const common = get_active_translations().common;
 
+    const is_shown_on_page = is_on_auth_route();
+
     if (status === "complete") {
       if (error_message?.toLowerCase().includes("quota")) {
         window.dispatchEvent(
@@ -126,9 +129,18 @@ export function start_sync_polling(
             detail: error_message,
           }),
         );
-      } else {
+      } else if (!is_shown_on_page) {
         show_toast(common.sync_complete, "success");
       }
+    } else if (is_shown_on_page) {
+      progress_state.set(account_id, {
+        processed: 0,
+        total: 0,
+        current_folder: "",
+        ...progress_state.get(account_id),
+        status: "error",
+      });
+      notify_listeners();
     } else if (status === "timeout") {
       show_toast(common.sync_timeout, "error");
     } else {

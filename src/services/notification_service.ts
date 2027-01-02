@@ -266,6 +266,10 @@ export async function request_notification_permission(): Promise<NotificationPer
   return await Notification.requestPermission();
 }
 
+export function can_show_notifications(): boolean {
+  return is_tauri() || "Notification" in window;
+}
+
 export function get_notification_permission(): NotificationPermission {
   if (!("Notification" in window)) {
     return "denied";

@@ -20,6 +20,9 @@
 //
 import type { ReactNode } from "react";
 
+import { useEffect, useRef } from "react";
+import { CheckCircleIcon } from "@heroicons/react/24/solid";
+
 import {
   FAMILY_CARDS,
   INDIVIDUAL_CARDS,
@@ -29,8 +32,8 @@ import {
   type PlanBillingPeriod,
   type PlanCard,
   type PlanCode,
-  type PlanRow,
 } from "./plan_pricing_data";
+import { PLAN_ROW_ICONS, PlanRowText } from "./plan_highlights";
 import icon_mail from "./icons/nav_mail_mark.png";
 import icon_calendar from "./icons/nav_calendar_mark.png";
 import icon_messages from "./icons/nav_messages_mark.png";
@@ -42,7 +45,7 @@ import { convert_cents } from "@/components/settings/billing/billing_constants";
 import { format_price } from "@/services/api/billing";
 import { use_i18n } from "@/lib/i18n/context";
 import { pricing_comparison_url } from "@/lib/canonical_urls";
-import { marketing_url } from "@/lib/site_hosts";
+import { sign_up_page_url } from "@/lib/site_hosts";
 
 const APPS: Record<PlanApp, { name: string; src: string }> = {
   mail: { name: "Aster Mail", src: icon_mail },
@@ -58,7 +61,6 @@ interface PlanPricingFrameProps {
   currency: string;
   currency_control?: ReactNode;
   disabled?: boolean;
-  loading_slot?: ReactNode;
   notice_slot?: ReactNode;
   discount_percent?: number | null;
   discounted_cents?: (cents: number) => number;
@@ -66,16 +68,6 @@ interface PlanPricingFrameProps {
   on_billing_change: (period: PlanBillingPeriod) => void;
   on_select_plan: (code: PlanCode) => void;
   on_continue_free: () => void;
-}
-
-type Translate = ReturnType<typeof use_i18n>["t"];
-
-function translate(
-  t: Translate,
-  key: string,
-  params?: Record<string, string | number>,
-): string {
-  return t(key as Parameters<Translate>[0], params);
 }
 
 export function format_plan_price(cents: number, currency: string): string {
@@ -95,7 +87,6 @@ export function PlanPricingFrame({
   currency,
   currency_control,
   disabled = false,
-  loading_slot,
   notice_slot,
   discount_percent,
   discounted_cents = (cents) => cents,
@@ -105,15 +96,19 @@ export function PlanPricingFrame({
   on_continue_free,
 }: PlanPricingFrameProps) {
   const { t } = use_i18n();
+  const title_ref = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      return;
+    }
+    title_ref.current?.focus({ preventScroll: true });
+  }, []);
+
   const is_yearly = billing_period === "yearly";
   const cards = audience === "family" ? FAMILY_CARDS : INDIVIDUAL_CARDS;
   const price = (usd_cents: number) =>
     format_plan_price(convert_cents(usd_cents, currency), currency);
-
-  const row_strong = (row: PlanRow) =>
-    row.strong?.startsWith("plan_pricing.")
-      ? translate(t, row.strong, row.params)
-      : row.strong;
 
   const render_card = (card: PlanCard) => {
     const is_free = card.code === "free";
@@ -222,29 +217,18 @@ export function PlanPricingFrame({
               : t("plan_pricing.list_first", { plan: card.name })}
           </p>
           <ul className="pp_rows">
-            {card.rows.map((row) => (
-              <li key={row.id} className="pp_row">
-                <svg
-                  aria-hidden="true"
-                  className="pp_check"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    d="M4.5 10.5l3.6 3.6L15.5 6.4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.2"
-                  />
-                </svg>
-                <span className="pp_row_text">
-                  {row.strong && <strong>{row_strong(row)}</strong>}
-                  {row.strong ? " " : ""}
-                  {translate(t, row.key, row.params)}
-                </span>
-              </li>
-            ))}
+            {card.rows.map((row) => {
+              const RowIcon = PLAN_ROW_ICONS[row.id] ?? CheckCircleIcon;
+
+              return (
+                <li key={row.id} className="pp_row">
+                  <RowIcon aria-hidden="true" className="pp_check" />
+                  <span className="pp_row_text">
+                    <PlanRowText row={row} />
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </article>
@@ -254,9 +238,26 @@ export function PlanPricingFrame({
   return (
     <div className="pp_section">
       <div className="pp_head">
-        <h1 className="pp_title">{t("plan_pricing.title")}</h1>
+        <h1
+          ref={title_ref}
+          className="pp_title"
+          style={{ outline: "none" }}
+          tabIndex={-1}
+        >
+          {t("plan_pricing.title")}
+        </h1>
         <p className="pp_sub">{t("plan_pricing.subtitle")}</p>
         {notice_slot}
+        {audience === "individual" && (
+          <button
+            className="pp_continue_free pp_free_top"
+            disabled={disabled}
+            type="button"
+            onClick={on_continue_free}
+          >
+            {t("auth.plan_continue_as_free")}
+          </button>
+        )}
       </div>
 
       <div className="pp_frame">
@@ -310,11 +311,9 @@ export function PlanPricingFrame({
           </div>
         </div>
 
-        {loading_slot ?? (
-          <div className={`pp_grid pp_grid_${cards.length}`}>
-            {cards.map(render_card)}
-          </div>
-        )}
+        <div className={`pp_grid pp_grid_${cards.length}`}>
+          {cards.map(render_card)}
+        </div>
 
         <p className="pp_note">
           {currency === "usd"
@@ -339,7 +338,7 @@ export function PlanPricingFrame({
           {t("plan_pricing.discounts_line")}{" "}
           <a
             className="pp_offer_link"
-            href={marketing_url("/discounts")}
+            href={sign_up_page_url("/discounts")}
             rel="noopener noreferrer"
             target="_blank"
           >

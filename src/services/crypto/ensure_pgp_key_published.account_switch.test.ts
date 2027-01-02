@@ -33,6 +33,10 @@ const h = vi.hoisted(() => ({
   on_prepare: () => undefined as void,
 }));
 
+vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
+  sync_vault_with_server: async () => ({ status: "current" }),
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async () => {
@@ -97,8 +101,12 @@ vi.mock("@/services/account_manager", () => ({
       : null,
 }));
 
-const { ensure_pgp_key_published, reset_pgp_publish_attempt } =
-  await import("./ensure_pgp_key_published");
+const { register_key_publish_prompt } = await import("./key_publish_step_up");
+const {
+  ensure_pgp_key_published,
+  republish_identity_key,
+  reset_pgp_publish_attempt,
+} = await import("./ensure_pgp_key_published");
 
 let vault_key = "";
 let public_key = "";
@@ -187,5 +195,31 @@ describe("missing key publish across an account switch", () => {
 
     expect(await ensure_pgp_key_published()).not.toBe("healed");
     expect(h.install).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password only from the key check", async () => {
+    h.send.mockImplementation(async (_key: unknown, proof?: unknown) =>
+      proof
+        ? { data: { success: true } }
+        : { error: "refused", code: "STEP_UP_REQUIRED" },
+    );
+    const prompt = vi.fn(
+      async (
+        _purpose: unknown,
+        submit: (credentials: { password_hash: string }) => Promise<boolean>,
+      ) => {
+        await submit({ password_hash: "hash" });
+      },
+    );
+    const unregister = register_key_publish_prompt(prompt);
+
+    expect(
+      await republish_identity_key(vault_key, "passphrase", "user-a"),
+    ).toBe(false);
+    expect(prompt).not.toHaveBeenCalled();
+
+    expect(await ensure_pgp_key_published()).toBe("healed");
+    expect(prompt).toHaveBeenCalledTimes(1);
+    unregister();
   });
 });

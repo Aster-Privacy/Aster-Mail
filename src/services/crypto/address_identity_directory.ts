@@ -32,7 +32,10 @@ import {
   type SignedAddressEntry,
 } from "./address_identity_entry";
 import { next_signature_wait } from "./entry_signature_wait";
-import { ensure_address_lane_keys } from "./address_lane_keys";
+import {
+  ensure_address_lane_keys,
+  were_address_rows_tried,
+} from "./address_lane_keys";
 import {
   sign_entry_owner,
   verify_entry_owner,
@@ -56,6 +59,7 @@ import { type PrekeyBundle } from "./x3dh";
 const ADDRESS_BUNDLE_PATH = "/crypto/v1/ratchet/address-bundle";
 const IDENTITY_LOOKUP_PATH = "/crypto/v1/ratchet/identity";
 const INACTIVE_RETRY_MS = 10 * 60 * 1000;
+const ROW_RETRY_MS = 10 * 60 * 1000;
 const DEFAULT_PAUSE_SECS = 60;
 const ACTIVE_REFRESH_MS = 6 * 60 * 60 * 1000;
 const REFUSAL_HOLD_MS = 6 * 60 * 60 * 1000;
@@ -111,6 +115,7 @@ interface PublishedState {
   state: AddressEntryState;
   retry_at: number;
   rejected: boolean;
+  rows_tried_at: number;
 }
 
 interface UploadOutcome {
@@ -262,6 +267,7 @@ async function publish_address_forms(
     state: result.state,
     retry_at: Date.now() + result.retry_ms,
     rejected: result.rejected === true,
+    rows_tried_at: Date.now(),
   });
 
   return result.state;
@@ -416,39 +422,77 @@ async function refusal_hold_key(
   );
 }
 
-async function publish_unless_held(
+async function retry_unlisted_rows(
   vault: EncryptedVault,
   address: string,
 ): Promise<void> {
+  const known = published_states.get(address);
+
+  if (known?.state !== "active" || were_address_rows_tried(vault, address)) {
+    return;
+  }
+  if (Date.now() - known.rows_tried_at < ROW_RETRY_MS) return;
+
+  known.rows_tried_at = Date.now();
+  await ensure_address_lane_keys(vault, address);
+}
+
+async function publish_unless_held(
+  vault: EncryptedVault,
+  address: string,
+): Promise<boolean> {
   const key = await refusal_hold_key(vault, address);
   const holds = read_refusal_holds();
 
-  if (holds[key]) return;
+  if (holds[key]) return true;
 
   await ensure_address_entry(vault, address);
+  await retry_unlisted_rows(vault, address);
 
-  if (published_states.get(address)?.rejected !== true) return;
+  if (published_states.get(address)?.rejected !== true) return false;
 
   const latest = read_refusal_holds();
 
   latest[key] = Date.now() + REFUSAL_HOLD_MS;
   write_refusal_holds(latest);
+
+  return true;
+}
+
+function has_settled_rows(
+  vault: EncryptedVault,
+  address: string,
+  is_held: boolean,
+): boolean {
+  const state = published_states.get(address)?.state;
+
+  return state === "active"
+    ? were_address_rows_tried(vault, address)
+    : state === "inactive" || is_held;
 }
 
 export async function publish_address_entries(
   vault: EncryptedVault,
   addresses: string[],
-): Promise<void> {
+): Promise<boolean> {
   const unique = new Set(
     addresses.map(normalize_identity_address).filter(Boolean),
   );
 
-  for (const address of unique) {
-    if (Date.now() < unsupported_until) return;
-    if (Date.now() < paused_until) return;
+  let are_rows_tried = true;
 
-    await publish_unless_held(vault, address).catch(() => undefined);
+  for (const address of unique) {
+    if (Date.now() < unsupported_until) return false;
+    if (Date.now() < paused_until) return false;
+
+    const is_held = await publish_unless_held(vault, address).catch(
+      () => false,
+    );
+
+    are_rows_tried &&= has_settled_rows(vault, address, is_held);
   }
+
+  return are_rows_tried && Date.now() >= unsupported_until;
 }
 
 export async function refresh_held_address_entry(

@@ -353,7 +353,7 @@ export function EncryptionSettingsForm({
           }
         />
 
-        {keyserver_address_rows.length > 1 && (
+        {keyserver_address_rows.length > 0 && (
           <>
             <IslandRow
               description={t("settings.keyserver_addresses_hint")}

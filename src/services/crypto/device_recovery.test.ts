@@ -86,7 +86,8 @@ vi.mock("./key_manager", () => ({
   },
 }));
 
-vi.mock("./memory_key_store", () => ({
+vi.mock("./memory_key_store", async (original) => ({
+  ...(await original<typeof import("./memory_key_store")>()),
   get_vault_from_memory: () => memory_vault,
   get_passphrase_from_memory: () => memory_passphrase,
   get_raw_passphrase_from_memory: () => memory_passphrase,
@@ -154,6 +155,14 @@ import {
 } from "./device_recovery";
 
 const USER = "user-1";
+
+const large_history = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    ratchet_identity_key: `old-${i}-key`.padEnd(5500, "."),
+    ratchet_identity_public: `old-${i}`,
+    ratchet_signed_prekey: "spk",
+    ratchet_signed_prekey_public: "spk-pub",
+  }));
 
 async function make_key(passphrase: string) {
   const { privateKey } = await openpgp.generateKey({
@@ -751,6 +760,79 @@ describe("device recovery", () => {
     expect(commit_recovered_keys.mock.calls[0][0]).toMatchObject({
       unswept_keks: [[unswept]],
     });
+  });
+
+  it("carries a key history of any length", async () => {
+    const old_key = await make_key("old-pw");
+    const old = install_vault("old", old_key.armored, "old-pw");
+
+    old.vault.ratchet_previous_keys = large_history(95);
+    await refresh_device_snapshot(USER);
+
+    const new_key = await make_key("new-pw");
+
+    install_vault("new", new_key.armored, "new-pw");
+    inactive_sets.set("set-1", old.blob);
+    await run_device_recovery(USER);
+
+    const { ratchet_groups } = commit_recovered_keys.mock.calls[0][0] as {
+      ratchet_groups: unknown[][];
+    };
+
+    expect(ratchet_groups[0]).toHaveLength(96);
+  });
+
+  it.each([
+    [87, 0],
+    [40, 1],
+  ])(
+    "consumes an archive only when an older snapshot of %i sets can be complete",
+    async (count, consumed) => {
+      const old_key = await make_key("old-pw");
+      const old = install_vault("old", old_key.armored, "old-pw");
+
+      await refresh_device_snapshot(USER);
+
+      const [record] = [...snapshots.values()];
+      const device = device_key!;
+      const secret = base64_to_array(server_secrets.get(record.snapshot_id)!);
+      const payload = (await open_device_snapshot(record, secret, device))!;
+
+      delete payload.full_history;
+      payload.ratchet_keys = large_history(count);
+      snapshots.set(record.snapshot_id, {
+        ...record,
+        ...(await seal_device_snapshot(payload, secret, device, record)),
+      });
+
+      const new_key = await make_key("new-pw");
+
+      install_vault("new", new_key.armored, "new-pw");
+      inactive_sets.set("set-1", old.blob);
+
+      expect(await run_device_recovery(USER)).toEqual({
+        restored: 1,
+        consumed,
+      });
+    },
+  );
+
+  it("reports nothing restored when a repeat adds no keys", async () => {
+    await reset_with_snapshot();
+    commit_recovered_keys.mockResolvedValue({
+      written: true,
+      verified: false,
+      unchanged: true,
+      dropped_keks: 0,
+      dropped_ratchet_keys: 2,
+    });
+
+    expect(await run_device_recovery(USER)).toEqual({
+      restored: 0,
+      consumed: 0,
+    });
+    await run_device_recovery(USER);
+    expect(commit_recovered_keys).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the archive when recovered ratchet keys would be dropped", async () => {

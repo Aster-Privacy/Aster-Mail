@@ -186,6 +186,15 @@ async function receive(
   );
 }
 
+function without_recovery_copy(envelope_json: string): string {
+  const envelope = JSON.parse(envelope_json);
+
+  expect(envelope.recipients[RECIPIENT].recovery).toBeDefined();
+  delete envelope.recipients[RECIPIENT].recovery;
+
+  return JSON.stringify(envelope);
+}
+
 describe("stale-vault self-heal on ratchet bootstrap decrypt failure", () => {
   beforeEach(() => {
     h.vault = null;
@@ -227,6 +236,57 @@ describe("stale-vault self-heal on ratchet bootstrap decrypt failure", () => {
       "server_vault",
     );
   });
+
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "opens mail with the second copy when the first %s doesn't work",
+    async (field) => {
+      const sender_vault = make_vault((await generate_ratchet_keys())!);
+      const target_vault = make_vault((await generate_ratchet_keys())!);
+      const other_vault = make_vault((await generate_ratchet_keys())!);
+      const good = {
+        ratchet_identity_key: target_vault.ratchet_identity_key!,
+        ratchet_identity_public: target_vault.ratchet_identity_public!,
+        ratchet_signed_prekey: target_vault.ratchet_signed_prekey!,
+        ratchet_signed_prekey_public:
+          target_vault.ratchet_signed_prekey_public!,
+      };
+      const other = { ...good, [field]: other_vault[field]! };
+
+      h.bundle = bundle_for(target_vault);
+
+      const held = without_recovery_copy(
+        await send("held copy", sender_vault),
+      );
+
+      expect(
+        await receive(
+          held,
+          { ...other_vault, ratchet_previous_keys: [other, good] },
+          "c1",
+        ),
+      ).toBe("held copy");
+      expect(h.vault_fetches).toBe(0);
+
+      h.store.clear();
+      h.refreshed_vault = {
+        ...other_vault,
+        ratchet_previous_keys: [other, good],
+      };
+
+      const refreshed = without_recovery_copy(
+        await send("refreshed copy", sender_vault),
+      );
+
+      expect(
+        await receive(
+          refreshed,
+          { ...other_vault, ratchet_previous_keys: [other] },
+          "c2",
+        ),
+      ).toBe("refreshed copy");
+      expect(h.vault_fetches).toBe(1);
+    },
+  );
 
   it("heals multiple failing messages with a single vault fetch", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);

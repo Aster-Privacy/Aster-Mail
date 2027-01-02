@@ -24,6 +24,13 @@ const h = vi.hoisted(() => ({
   status: new Map<string, string>(),
 }));
 
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("@/services/crypto/ratchet_manager", async (import_original) => {
   const actual = await import_original<Record<string, unknown>>();
 
@@ -183,9 +190,9 @@ describe("post-quantum downgrade consent", () => {
 
     expect(coverage.untrusted).toEqual([classical]);
     expect(coverage.missing).toEqual([]);
-    expect(vi.mocked(recipient_post_quantum_status).mock.lastCall?.[4]).not.toBe(
-      false,
-    );
+    expect(
+      vi.mocked(recipient_post_quantum_status).mock.lastCall?.[4],
+    ).not.toBe(false);
     expect(consent).toEqual({
       proceed: false,
       post_quantum_grant: undefined,

@@ -96,8 +96,12 @@ import {
   serialize_kek_for_vault,
 } from "@/services/crypto/legacy_keks";
 import { array_to_base64 } from "@/services/crypto/base64";
+import { plan_rotation_history } from "@/services/crypto/rotation_history";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-import { upload_prekey_bundle } from "@/services/crypto/ratchet_manager";
+import {
+  generate_ratchet_keys,
+  upload_prekey_bundle,
+} from "@/services/crypto/ratchet_manager";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
 import {
   VAULT_JSON_LIMIT_BYTES,
@@ -110,7 +114,13 @@ import {
   perform_key_rotation,
 } from "@/services/key_rotation_service";
 import { storage_key_id } from "@/services/crypto/storage_key_ids";
+import {
+  DELIVERY_LOG_VAULT_LIMIT,
+  pack_delivery_entry,
+} from "@/services/crypto/delivery_log";
 
+const SERVER_REQUEST_LIMIT_BYTES = 1_048_576;
+const LARGEST_FINGERPRINT_LIST_BYTES = 128 * 48;
 const SECRET = "bWFpbGJveC1sb2dpbi1zZWNyZXQtMzItYnl0ZXM=";
 
 async function base_vault(): Promise<EncryptedVault> {
@@ -244,6 +254,47 @@ async function opens_with_vault(
   }
 }
 
+describe("key rotation after an interrupted update", () => {
+  it("signs with the held key the server lists", async () => {
+    const vault = await base_vault();
+    const server = await generate_identity_keypair(
+      "user-a",
+      "user-a@example.test",
+      SECRET,
+    );
+
+    vault.previous_keys = [server.secret_key];
+    vi.mocked(rotate_identity_key).mockClear();
+
+    const result = await perform_key_rotation(
+      vault,
+      SECRET,
+      "user-a@example.test",
+      "user-a",
+      -1,
+      btoa(server.public_key),
+    );
+
+    expect(result.success).toBe(true);
+
+    const [request] = vi.mocked(rotate_identity_key).mock.calls[0];
+    const openpgp = await load_openpgp();
+    const verified = await openpgp.verify({
+      message: await openpgp.createMessage({
+        binary: new TextEncoder().encode(atob(request.new_identity_key)),
+      }),
+      signature: await openpgp.readSignature({
+        armoredSignature: atob(request.rotation_signature_pgp ?? ""),
+      }),
+      verificationKeys: await openpgp.readKey({
+        armoredKey: server.public_key,
+      }),
+    });
+
+    expect(await verified.signatures[0].verified).toBe(true);
+  }, 120000);
+});
+
 describe("storage keys across scheduled rotations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -348,6 +399,66 @@ describe("storage keys across scheduled rotations", () => {
 
     expect(held).toHaveLength(SAVED_CONTEXTS.length);
     expect(new Set(held).size).toBe(held.length);
+  }, 60_000);
+
+  it("rotates on both sides of the size where the oldest key is dropped", async () => {
+    const base = {
+      ...(await base_vault()),
+      previous_keys: await identity_keys(2),
+      delivery_log: Array.from(
+        { length: DELIVERY_LOG_VAULT_LIMIT },
+        (_, index) =>
+          pack_delivery_entry({
+            k: String(index).padStart(22, "k"),
+            m: String(index).padStart(22, "m"),
+            s: "senderAA",
+            t: index,
+          }),
+      ),
+    };
+    const filled = (length: number): EncryptedVault => ({
+      ...base,
+      recovery_codes: ["x".repeat(length)],
+    });
+    let low = 0;
+    let high = VAULT_JSON_LIMIT_BYTES;
+
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+
+      if (plan_rotation_history(filled(middle), 0).removed_key_count === 0) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    for (const [length, kept] of [
+      [low, 3],
+      [low + 1, 2],
+    ]) {
+      vi.mocked(rotate_identity_key).mockClear();
+      vi.mocked(generate_ratchet_keys).mockResolvedValueOnce({
+        identity_jwk: "j".repeat(256),
+        identity_public: "p".repeat(88),
+        signed_prekey_jwk: "j".repeat(256),
+        signed_prekey_public: "p".repeat(88),
+        pq_identity_secret: "s".repeat(3200),
+        pq_identity_public: "p".repeat(1580),
+        pq_identity_seed: "s".repeat(88),
+      });
+
+      const rotated = await rotate(filled(length), 0);
+      const request = JSON.stringify(
+        vi.mocked(rotate_identity_key).mock.calls[0][0],
+      );
+
+      expect(rotated.previous_keys).toHaveLength(kept);
+      expect(json_bytes(JSON.parse(request))).toBe(request.length);
+      expect(request.length + LARGEST_FINGERPRINT_LIST_BYTES).toBeLessThan(
+        SERVER_REQUEST_LIMIT_BYTES,
+      );
+    }
   }, 60_000);
 
   it("changes nothing when the rotated vault would be too large", async () => {

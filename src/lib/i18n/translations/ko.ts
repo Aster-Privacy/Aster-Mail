@@ -1743,6 +1743,8 @@ export const ko = {
       "해당 코드로 잠금 해제된 데이터가 없습니다. 재설정 전에 저장한 코드를 입력하세요.",
     recover_data_partial:
       "이전 메일의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 이전 비밀번호를 입력하세요.",
+    recover_data_no_room:
+      "이전 데이터의 일부가 잠금 해제되었습니다. 계정에 나머지 이전 키를 추가할 공간이 없어 해당 키는 저장된 상태로 잠겨 있습니다.",
     recover_data_password_partial:
       "이전 데이터의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 다른 이전 비밀번호, 복구 코드 또는 키 파일을 사용해 보세요.",
     recover_data_rate_limited:
@@ -2043,7 +2045,7 @@ export const ko = {
     print_date: "날짜:",
     print_no_subject: "(제목 없음)",
     print_email_title: "이메일",
-    recovery_pdf_title: "Aster Mail 복구 코드",
+    recovery_pdf_title: "Aster 복구 코드",
     recovery_pdf_keep_safe: "이 문서를 안전하게 보관하세요",
     recovery_pdf_account: "계정:",
     recovery_pdf_generated: "생성일:",
@@ -2361,12 +2363,20 @@ export const ko = {
       "{{email}} 계정 키: 현재 {{current}}, 이전에 확인되지 않음.",
     key_trust_identity_key_new_detail:
       "{{email}} ID 키: 현재 {{current}}, 이전에 확인되지 않음.",
+    key_trust_first_files_title: "첫 파일 전송",
+    key_trust_first_files_message:
+      "이 기기에서 {{recipients}}에게 파일을 보낸 적이 없습니다. 먼저 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다.",
+    key_trust_earlier_contact_title: "파일을 보내기 전에 키 확인",
+    key_trust_earlier_contact_message:
+      "{{recipients}}의 암호화 키를 확인하려면 다른 방법으로 상대방과 지문을 비교하세요. 비교하지 않고 계속할 수도 있습니다. Aster Mail은 이 업데이트 전부터 있던 연락처에 대해 한 번 물을 수 있습니다.",
     key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
     key_trust_unconfirmed_message:
       "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
     key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
     key_trust_undated_detail:
       "{{email}}의 새 키는 서명 날짜를 확인할 수 없지만, 이전에 저장한 키에는 서명 날짜가 있었습니다.",
+    key_trust_account_only_detail:
+      "받은 메일에서 {{email}} 님은 Aster 암호화를 사용했지만, 지금은 계정 키만 게시되어 있습니다.",
     key_trust_unsigned_detail:
       "{{email}}에 대해 저장한 계정 키로 이 새 키를 확인할 수 없습니다. 연락처가 계정을 재설정하거나 계정 키를 갱신하면 이런 일이 생기지만, 다른 사람이 키를 게시했을 수도 있습니다. 신뢰하기 전에 다른 방법으로 {{email}}에 연락하여 키를 비교하세요. 이 키를 신뢰하면 이전에 한 안전 번호 확인은 더 이상 유효하지 않습니다.",
     key_trust_unconfirmed_confirm: "키 신뢰",
@@ -10815,6 +10825,8 @@ export const ko = {
       "이 기기에서 {{email}}의 암호화 키를 아직 확인하지 않았습니다. 언제든지 확인할 수 있습니다.",
     recipient_identity_untrusted:
       "{{email}}의 암호화 키가 변경되었으며 새 키를 확인할 수 없습니다. 이 주소로 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    recipient_identity_unverifiable:
+      "{{email}} 님의 게시된 키가 서명 확인을 통과하지 못해 사용할 수 없습니다. 나중에 다시 시도하세요. 문제가 계속되면 다른 방법으로 연락하세요.",
     recipient_identity_retired:
       "{{email}}에 제공된 암호화 키는 교체된 이전 키이므로 신뢰할 수 없습니다. 이 주소로 보내려면 다른 방법으로 현재 키를 확인하세요.",
     sender_identity_retired:
@@ -12136,7 +12148,7 @@ export const ko = {
     setting_up_account: "계정 설정 중",
     save_recovery_codes: "복구 코드 저장",
     store_codes_safely:
-      "이 코드를 안전하게 보관하세요. 비밀번호를 잊어버린 경우 계정을 복구할 수 있는 유일한 방법입니다.",
+      "비밀번호 관리자나 인쇄물처럼 안전한 곳에 보관하세요. 각 코드는 한 번만 사용할 수 있습니다.",
     download_key: "키 다운로드",
     download_as_text: "텍스트로 다운로드",
     recovery_download_failed:
@@ -12156,7 +12168,7 @@ export const ko = {
       "위의 다음을 클릭하면 Aster의 다음 문서를 읽고 동의한 것으로 간주됩니다.",
     create_a_password: "비밀번호 만들기",
     recommend_strong_password:
-      "대문자, 소문자, 숫자를 포함해 12자 이상 사용하세요.",
+      "대문자, 소문자, 숫자를 포함해 12자 이상 사용하세요",
     downloading: "다운로드 중...",
     copy_key: "키 복사",
     copy_codes: "코드 복사",
@@ -12199,7 +12211,7 @@ export const ko = {
     recovery_email_required_gate_title: "복구 이메일 필요",
     recovery_email_required_gate_desc:
       "추가 계정을 만들려면 복구 이메일이 필요합니다. 이를 통해 모든 계정을 보호할 수 있습니다.",
-    username_min_length: "3자 이상 입력하세요.",
+    username_min_length: "3자 이상 입력하세요",
     username_max_length: "40자 미만으로 입력하세요.",
     username_alphanumeric:
       "영문자, 숫자, 점을 사용할 수 있습니다. 점은 처음, 끝, 연속으로 쓸 수 없습니다.",
@@ -12217,6 +12229,11 @@ export const ko = {
     password_error_uppercase: "대문자를 하나 이상 포함하세요.",
     password_error_lowercase: "소문자를 하나 이상 포함하세요.",
     password_error_number: "숫자를 하나 이상 포함하세요.",
+    password_hint_length: "12자 이상 사용하세요",
+    password_hint_case: "대문자와 소문자를 모두 넣으세요",
+    password_hint_number: "숫자를 하나 이상 넣으세요",
+    password_hint_confirm: "확인을 위해 다시 입력하세요",
+    password_hint_good: "사용할 수 있는 비밀번호입니다",
     password_rule_length: "12자 이상",
     password_rule_case: "대문자와 소문자",
     password_rule_number: "숫자 1개 이상",
@@ -12423,9 +12440,9 @@ export const ko = {
     recovery_previous_password_forgot: "기억나지 않음",
     recovery_previous_password_use: "이전 비밀번호 입력하기",
     recovery_previous_password_skipped_warning:
-      "비밀번호는 재설정되고 암호화 키는 유지되지만, 이전 비밀번호로 잠긴 상태로 남습니다. 데이터 복구 배너에서 그 비밀번호를 입력할 때까지 메일을 읽을 수 없습니다.",
+      "새 암호화 키가 만들어지므로 지금부터 받는 메일을 읽을 수 있습니다. 이전 메일은 데이터 복구를 선택하고 이전 비밀번호를 입력할 때까지 잠겨 있습니다.",
     review_keys_left_locked:
-      "암호화 키는 유지되었지만 아직 이전 비밀번호로 잠겨 있습니다. 메일을 읽으려면 배너에서 데이터 복구를 선택하고 그 비밀번호를 입력하세요.",
+      "계정에 새 암호화 키가 있습니다. 이전 메일을 읽으려면 배너에서 데이터 복구를 선택하고 이전 비밀번호를 입력하세요.",
     review_codes_left: "복구 코드가 {{count}}개 남았습니다.",
     review_codes_left_other: "복구 코드가 {{count}}개 남았습니다.",
     import_mail_step_title: "메일을 함께 가져오세요",
@@ -12452,7 +12469,7 @@ export const ko = {
     display_name_optional: "표시 이름 (선택사항)",
     compare_all_features: "모든 기능 비교",
     encryption_keys_local:
-      "암호화 키는 이 기기에 로컬로 저장되며 서버로 전송되지 않습니다.",
+      "개인 키는 저장되기 전에 이 기기에서 비밀번호로 암호화되므로 Aster가 읽을 수 없습니다.",
     optional_backup_email_desc:
       "다른 제공업체의 복구 이메일을 추가하세요. 선택사항이지만 계정 복구를 위해 권장됩니다.",
     verification_email_sent_to_desc:
@@ -12464,21 +12481,119 @@ export const ko = {
     recovery_email_required_notice:
       "스팸 방지를 위해 복구 이메일이 필요합니다.",
     abuse_flagged_message:
-      "보안 시스템이 당분간 이 네트워크에서의 신규 가입을 중단했습니다. 잘못되었다고 생각되면 hello@astermail.org로 문의하세요.",
+      "보안 시스템이 당분간 이 네트워크에서의 신규 가입을 중단했습니다. 잘못되었다고 생각되면 hello@aster.me로 문의하세요.",
     abuse_blocked_device:
-      "이 기기에서 만들 수 있는 Aster 계정 수가 이미 최대치에 도달했습니다. 오류라고 생각되면 참조 번호와 함께 hello@astermail.org로 문의하세요.",
+      "이 기기에서 만들 수 있는 Aster 계정 수가 이미 최대치에 도달했습니다. 오류라고 생각되면 참조 번호와 함께 hello@aster.me로 문의하세요.",
     abuse_blocked_network:
-      "보안 시스템이 이 네트워크에서의 신규 가입을 일시적으로 중지했습니다. 나중에 다시 시도하거나, 다른 네트워크로 전환하거나, VPN을 끄세요. 잘못되었다고 생각되면 hello@astermail.org로 문의하세요.",
+      "보안 시스템이 이 네트워크에서의 신규 가입을 일시적으로 중지했습니다. 나중에 다시 시도하거나, 다른 네트워크로 전환하거나, VPN을 끄세요. 잘못되었다고 생각되면 hello@aster.me로 문의하세요.",
     abuse_blocked_proof:
-      "브라우저가 보안 확인을 완료하지 못했습니다. 앱을 업데이트하거나 페이지를 새로 고친 뒤 다시 시도하세요. 계속 반복되면 hello@astermail.org로 문의하세요.",
+      "브라우저가 보안 확인을 완료하지 못했습니다. 앱을 업데이트하거나 페이지를 새로 고친 뒤 다시 시도하세요. 계속 반복되면 hello@aster.me로 문의하세요.",
     abuse_blocked_risk:
-      "보안 시스템이 이 가입을 확인하지 못했습니다. 검토를 요청하려면 참조 번호와 함께 hello@astermail.org로 문의하세요.",
+      "보안 시스템이 이 가입을 확인하지 못했습니다. 검토를 요청하려면 참조 번호와 함께 hello@aster.me로 문의하세요.",
     abuse_block_reference: "참조 번호: {{reference}}",
     install_limit_title: "이 기기의 계정 한도에 도달했습니다",
     install_limit_body:
       "기기마다 만들 수 있는 무료 계정 수가 정해져 있으며, 이 기기는 그 한도에 도달했습니다. 계속하려면 이미 있는 계정으로 로그인하거나, 계정 중 하나를 업그레이드하여 계정을 더 추가하세요.",
     install_limit_sign_in: "로그인",
     install_limit_upgrade: "업그레이드",
+    setup_address_available: "사용할 수 있는 주소입니다",
+    setup_address_taken: "이미 사용 중인 주소입니다",
+    setup_alias_available: "사용할 수 있는 별칭입니다",
+    setup_alias_taken: "이미 사용 중인 별칭입니다",
+    setup_name_label: "표시 이름",
+    setup_source_title: "이전 메일을 가져오시겠습니까?",
+    setup_source_question: "예전 메일을 Aster로 그대로 가져올 수 있습니다.",
+    setup_source_other: "기타",
+    setup_source_new: "새로 시작할게요",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "이전 이메일 주소",
+    setup_source_private: "기기에서 확인합니다.",
+    setup_guide_skip: "방법을 알고 있어요",
+    setup_guide_show: "방법 보기",
+    setup_guide_open: "{{provider}} 열기",
+    setup_guide_next: "다음",
+    setup_guide_step: "{{total}}단계 중 {{current}}단계",
+    setup_guide_two_title: "2단계 인증 사용 설정",
+    setup_guide_two_body: "Aster가 메일을 복사하려면 Google에서 이 기능을 켜야 합니다. 이미 켜져 있으면 다음을 선택하세요.",
+    setup_guide_sign_in: "{{provider}}에 로그인하세요",
+    setup_guide_two_select: "2단계 인증 사용을 선택하세요",
+    setup_guide_two_return: "안내를 따른 다음 여기로 돌아오세요",
+    setup_guide_code_title: "{{provider}}에서 코드 받기",
+    setup_guide_code_body: "이 코드를 앱 비밀번호라고 합니다. 실제 비밀번호 없이도 Aster가 메일을 복사할 수 있습니다.",
+    setup_guide_gmail_create: "앱 이름에 Aster를 입력하고 만들기를 선택하세요",
+    setup_guide_yahoo_create: "외부 연결에서 앱 비밀번호 만들기를 선택하세요",
+    setup_guide_yahoo_generate: "Aster를 입력하고 비밀번호 생성을 선택하세요",
+    setup_guide_icloud_open: "앱 암호를 선택하세요",
+    setup_guide_icloud_generate: "앱 암호 생성을 선택하고 Aster를 입력하세요",
+    setup_guide_copy: "코드를 복사하세요",
+    setup_guide_example: "예: “{{example}}”",
+    setup_guide_missing: "찾을 수 없나요? 계정에서 앱 비밀번호를 허용하지 않을 수 있습니다. 대신 메일 파일을 사용할 수 있습니다.",
+    setup_guide_export_title: "{{provider}}에서 메일 다운로드",
+    setup_guide_export_body: "이 단계에는 컴퓨터가 필요합니다.",
+    setup_guide_proton_get: "Proton Mail 내보내기 도구를 다운로드하고 여세요",
+    setup_guide_proton_run: "로그인하고 B를 입력한 뒤 Enter 키를 누르고, yes를 입력한 뒤 다시 Enter 키를 누르세요",
+    setup_guide_proton_files: "완료되면 해당 컴퓨터의 Aster에서 EML 파일을 가져오세요",
+    setup_guide_proton_button: "내보내기 도구 받기",
+    setup_guide_other_find: "이전 이메일 설정에서 내보내기 또는 다운로드를 찾으세요",
+    setup_guide_other_format: "형식을 선택할 수 있으면 MBOX 또는 EML을 선택하세요",
+    setup_guide_other_choose: "다운로드가 끝나면 여기에서 파일을 선택하세요",
+    setup_guide_outlook_body: "Microsoft에 로그인하고 수락을 선택하세요. Aster가 이전 이메일을 복사합니다.",
+    setup_bring_title: "이전 메일 옮기기",
+    setup_bring_old_provider: "이전 제공업체",
+    setup_bring_sign_in: "{{provider}}(으)로 로그인",
+    setup_bring_sign_in_body: "{{provider}}의 이전 이메일을 Aster로 복사하세요.",
+    setup_bring_file: "메일 파일 선택",
+    setup_bring_file_body: "{{provider}}에서 내보낸 메일(MBOX 또는 EML 파일)을 업로드하세요.",
+    setup_bring_started: "가져오기가 시작되었습니다. 백그라운드에서 진행됩니다.",
+    setup_bring_storage: "메일이 {{total}}GB 있습니다. 최신 10GB를 먼저 가져옵니다. 나머지 {{rest}}GB를 가져오려면 업그레이드하세요.",
+    setup_bring_see_plans: "요금제 보기",
+    setup_bring_not_now: "나중에 하기",
+    setup_bring_change: "다른 제공업체 선택",
+    setup_import_progress: "{{total}}개 중 {{done}}개 이메일 가져오는 중",
+    setup_bring_email: "{{provider}} 주소",
+    setup_bring_password_hint: "평소에 쓰는 비밀번호는 여기에서 사용할 수 없습니다.",
+    setup_bring_connect: "{{provider}} 연결",
+    setup_bring_limit:
+      "현재 요금제에서는 계정을 더 연결할 수 없습니다. 대신 메일 파일을 선택할 수 있습니다.",
+    setup_bring_sign_in_failed: "계정을 연결하지 못했습니다. 다시 시도하세요.",
+    setup_bring_password_refused:
+      "이 비밀번호를 사용할 수 없습니다. 앱 비밀번호를 만들어 여기에 붙여넣으세요.",
+    setup_bring_failed: "연결할 수 없습니다. 주소와 앱 비밀번호를 확인한 후 다시 시도하세요.",
+    setup_bring_popup: "브라우저가 로그인 창을 차단했습니다. 팝업을 허용한 후 다시 시도하세요.",
+    setup_import_starting: "가져오기를 시작하는 중",
+    setup_import_done: "가져오기가 완료되었습니다",
+    setup_mode_title: "{{provider}}에서 어떤 메일을 가져올까요?",
+    setup_mode_all: "모든 메일",
+    setup_mode_all_tip: "이전 메일과 새 메일.",
+    setup_mode_new: "새 메일만",
+    setup_mode_new_tip: "지금부터 도착하는 메일.",
+    setup_mode_done: "{{provider}} 연결됨",
+    setup_import_failed: "가져오기가 중단되었습니다. 다시 시작하려면 다시 연결하세요.",
+    setup_mail_title: "메일 설정",
+    setup_stage_keys: "암호화 키를 만드는 중",
+    setup_stage_lock: "비밀번호로 키를 보호하는 중",
+    setup_stage_inbox: "받은편지함을 준비하는 중",
+    setup_mail_subtitle: "권장 설정입니다. 원하는 항목을 바꾸세요.",
+    setup_mail_images: "원격 이미지 차단",
+    setup_mail_images_tip: "보낸 사람은 언제 이메일을 열었는지 알 수 없습니다.",
+    setup_mail_notify: "알림",
+    setup_mail_notify_tip: "새 메일이 도착하면 알려 드립니다.",
+    setup_mail_conversation: "대화 보기",
+    setup_mail_conversation_tip: "답장이 첫 이메일과 함께 묶입니다.",
+    setup_mail_undo: "보내기 취소",
+    setup_mail_undo_tip: "보낸 뒤에도 실수를 바로잡으세요.",
+    setup_mail_seconds: "{{count}}초",
+    setup_mail_signature: "서명",
+    setup_mail_signature_tip: "보내는 모든 이메일 끝에 서명을 추가합니다.",
+    setup_mail_two_factor: "2단계 로그인",
+    setup_mail_two_factor_tip: "로그인할 때 코드를 확인합니다.",
+    setup_mail_two_factor_now: "지금 설정",
+    setup_alias_title: "내 별칭",
+    setup_alias_count: "{{limit}}개 중 {{used}}개 사용",
+    setup_alias_help: "별칭은 쇼핑몰과 사이트에 쓰는 별도의 주소입니다.",
+    setup_alias_own: "직접 만들기",
+    setup_mail_later: "설정에서 언제든지 바꿀 수 있습니다.",
+    setup_mail_continue: "이 설정 사용",
     onboarding_address_label: "Aster 주소",
     onboarding_address_subtitle:
       "주소를 선택하세요. 하나의 Aster 계정으로 모든 Aster 서비스를 이용할 수 있습니다.",
@@ -14164,7 +14279,8 @@ export const ko = {
     sign_in_waiting_description:
       "이미 로그인된 기기에서 Aster Mail을 열고 이 요청을 승인하세요.",
     sign_in_number_label: "내 번호",
-    sign_in_match_number: "다른 기기에서 요청하면 이 번호를 입력해 승인하세요.",
+    sign_in_match_number:
+      "휴대전화나 승인된 다른 기기에서 Aster Mail을 연 다음 이 번호를 입력하세요.",
     sign_in_starting: "요청을 시작하는 중…",
     sign_in_completing: "로그인이 승인되어 Aster가 로그인을 진행하고 있습니다…",
     sign_in_paused:
@@ -14468,7 +14584,6 @@ export const ko = {
     held_urgent_body: "직접 시작하지 않았다면 지금 취소하고 계정을 보호하세요.",
     held_progress_label: "대기 기간",
     setup_hold_scopes_title: "보류할 변경 사항",
-    sign_in_waiting_chip: "승인 대기 중",
     panic_will_sign_out: "최근 또는 미승인 세션을 모두 로그아웃",
     panic_will_remove_devices: "이 기기 이후 추가된 승인 기기 제거",
     panic_will_cancel_changes: "보류 중인 변경을 모두 취소",
@@ -14577,8 +14692,6 @@ export const ko = {
     error_veto_invalid:
       "이 복구는 이미 완료되었거나 중지되어 더 이상 중지할 수 없습니다.",
     error_offline: "오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.",
-    sign_in_where_to_approve:
-      "요청은 휴대폰과 같은 승인된 기기의 Aster Mail에 표시됩니다. 그 기기에서 Aster Mail을 열어 승인하세요.",
     sign_in_paused_until:
       "시도 횟수가 너무 많아 이 요청은 {{time}}까지 일시 중지됩니다.",
     sign_in_again: "다시 로그인",

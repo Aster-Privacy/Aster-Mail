@@ -70,6 +70,7 @@ function make_deps(overrides: Partial<EnvelopeCapabilityDeps> = {}) {
       } satisfies EnvelopeCapabilityResult;
     },
     platform: () => "web",
+    recovery_lane_version: async () => 3,
     identity_fingerprint: async () => fingerprint,
     pq_identity_fingerprint: async () => pq_fingerprint,
     ...overrides,
@@ -149,6 +150,27 @@ describe("report_envelope_capability_if_due", () => {
     expect(ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS).toBeLessThan(
       90 * 24 * 60 * 60 * 1000,
     );
+  });
+
+  it("sends nothing while the lane version is unknown after an earlier report", async () => {
+    let version = 3;
+    let is_known = true;
+    const helper = make_deps({
+      recovery_lane_version: async () => version,
+      lane_version_is_known: () => is_known,
+    });
+    const report = () =>
+      report_envelope_capability_if_due(user_id, false, helper.deps);
+
+    await report();
+    version = 2;
+    is_known = false;
+    await report();
+    expect(helper.posts).toHaveLength(1);
+
+    is_known = true;
+    await report();
+    expect(helper.posts).toHaveLength(2);
   });
 
   it("retries after a failed report", async () => {
@@ -465,7 +487,7 @@ describe("held identity report", () => {
     const sent: unknown[] = [];
     const base = make_deps();
     const post: EnvelopeCapabilityDeps["post"] = async (...args) => {
-      sent.push(args[10]);
+      sent.push(args[11]);
 
       return base.deps.post(...args);
     };

@@ -1247,6 +1247,12 @@ const common_id_additional = {
     "{{email}} kunci akun: sekarang {{current}}, belum pernah dikonfirmasi.",
   key_trust_identity_key_new_detail:
     "{{email}} kunci identitas: sekarang {{current}}, belum pernah dikonfirmasi.",
+  key_trust_first_files_title: "Mengirim file untuk pertama kali",
+  key_trust_first_files_message:
+    "Anda belum pernah mengirim file ke {{recipients}} dari perangkat ini. Untuk memeriksa kunci enkripsinya terlebih dahulu, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya.",
+    key_trust_earlier_contact_title: "Periksa kunci sebelum mengirim file",
+    key_trust_earlier_contact_message:
+      "Untuk memeriksa kunci enkripsi {{recipients}}, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain. Anda juga dapat melanjutkan tanpa membandingkannya. Aster Mail mungkin menanyakan ini satu kali untuk kontak yang Anda miliki sebelum pembaruan ini.",
   key_trust_unconfirmed_title: "Kunci enkripsi belum dikonfirmasi",
   key_trust_unconfirmed_message:
     "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
@@ -1254,6 +1260,8 @@ const common_id_additional = {
     "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
   key_trust_undated_detail:
     "Tanggal penandatanganan kunci baru untuk {{email}} tidak dapat dikonfirmasi, tetapi kunci yang Anda simpan sebelumnya memilikinya.",
+  key_trust_account_only_detail:
+    "{{email}} menggunakan enkripsi Aster dalam email yang Anda terima, tetapi sekarang hanya kunci akun yang dipublikasikan.",
   key_trust_unsigned_detail:
     "Kunci baru ini tidak dapat dikonfirmasi dengan kunci akun yang Anda simpan untuk {{email}}. Hal ini terjadi saat kontak mengatur ulang akunnya atau memperbarui kunci akunnya, tetapi mungkin juga orang lain yang menerbitkan kunci tersebut. Sebelum memercayainya, hubungi {{email}} dengan cara lain dan bandingkan kuncinya. Jika Anda memercayainya, pemeriksaan nomor keamanan sebelumnya tidak berlaku lagi.",
   key_trust_unconfirmed_confirm: "Percayai kunci",
@@ -1529,6 +1537,8 @@ const common_id_additional = {
     "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
   recover_data_partial:
     "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
+  recover_data_no_room:
+    "Sebagian data lama Anda berhasil dibuka. Akun Anda tidak memiliki ruang untuk kunci lama lainnya, jadi kunci tersebut tetap tersimpan tetapi terkunci.",
   recover_data_password_partial:
     "Sebagian data lama Anda berhasil dibuka. Untuk membuka sisanya, coba kata sandi sebelumnya yang lain, kode pemulihan, atau file kunci.",
   recover_data_rate_limited:
@@ -7813,6 +7823,104 @@ export const id: Translations = {
   },
 
   auth: {
+    setup_address_available: "Alamat ini tersedia",
+    setup_address_taken: "Alamat ini sudah dipakai",
+    setup_alias_available: "Alias ini tersedia",
+    setup_alias_taken: "Alias ini sudah dipakai",
+    setup_name_label: "Nama tampilan",
+    setup_source_title: "Ingin mengimpor email lama Anda?",
+    setup_source_question: "Anda bisa membawa email lama Anda ke Aster.",
+    setup_source_other: "Lainnya",
+    setup_source_new: "Saya ingin mulai dari awal",
+    setup_source_old_placeholder: "nama@contoh.com",
+    setup_source_old_address: "Alamat email lama Anda",
+    setup_source_private: "Ini diperiksa di perangkat Anda.",
+    setup_guide_skip: "Saya sudah tahu caranya",
+    setup_guide_show: "Tunjukkan caranya",
+    setup_guide_open: "Buka {{provider}}",
+    setup_guide_next: "Berikutnya",
+    setup_guide_step: "Langkah {{current}} dari {{total}}",
+    setup_guide_two_title: "Aktifkan Verifikasi 2 Langkah",
+    setup_guide_two_body: "Google memerlukan ini sebelum mengizinkan Aster menyalin email Anda. Jika sudah aktif, pilih Berikutnya.",
+    setup_guide_sign_in: "Masuk ke {{provider}}",
+    setup_guide_two_select: "Pilih Aktifkan Verifikasi 2 Langkah",
+    setup_guide_two_return: "Ikuti langkah-langkahnya, lalu kembali ke sini",
+    setup_guide_code_title: "Dapatkan kode dari {{provider}}",
+    setup_guide_code_body: "Kode ini disebut kata sandi aplikasi. Dengan kode ini, Aster dapat menyalin email tanpa sandi asli Anda.",
+    setup_guide_gmail_create: "Ketik Aster sebagai nama aplikasi, lalu pilih Buat",
+    setup_guide_yahoo_create: "Di bagian Koneksi eksternal, pilih Buat kata sandi aplikasi",
+    setup_guide_yahoo_generate: "Ketik Aster, lalu pilih Buat kata sandi",
+    setup_guide_icloud_open: "Pilih Kata Sandi Khusus App",
+    setup_guide_icloud_generate: "Pilih Buat kata sandi khusus app, lalu ketik Aster",
+    setup_guide_copy: "Salin kodenya",
+    setup_guide_example: "Tampilannya seperti “{{example}}”",
+    setup_guide_missing: "Tidak menemukannya? Akun Anda mungkin tidak mengizinkan kata sandi aplikasi. Anda dapat menggunakan file email.",
+    setup_guide_export_title: "Unduh email Anda dari {{provider}}",
+    setup_guide_export_body: "Anda memerlukan komputer untuk bagian ini.",
+    setup_guide_proton_get: "Unduh alat ekspor Proton Mail, lalu buka",
+    setup_guide_proton_run: "Masuk, ketik B dan tekan Enter, lalu ketik yes dan tekan Enter",
+    setup_guide_proton_files: "Setelah selesai, impor file EML di Aster pada komputer itu",
+    setup_guide_proton_button: "Dapatkan alat ekspor",
+    setup_guide_other_find: "Di setelan email lama Anda, cari Ekspor atau Unduh",
+    setup_guide_other_format: "Jika dapat memilih format, pilih MBOX atau EML",
+    setup_guide_other_choose: "Setelah unduhan selesai, pilih filenya di sini",
+    setup_guide_outlook_body: "Masuk ke Microsoft, lalu pilih Terima. Aster akan menyalin email lama Anda.",
+    setup_bring_title: "Transfer email lama Anda",
+    setup_bring_old_provider: "penyedia lama Anda",
+    setup_bring_sign_in: "Masuk dengan {{provider}}",
+    setup_bring_sign_in_body: "Salin email lama Anda dari {{provider}} ke Aster.",
+    setup_bring_file: "Pilih file email",
+    setup_bring_file_body: "Unggah ekspor email (file MBOX atau EML) dari {{provider}}.",
+    setup_bring_started: "Impor Anda sudah dimulai. Impor akan berjalan di latar belakang.",
+    setup_bring_storage: "Anda punya {{total}} GB email. 10 GB terbaru dipindahkan lebih dulu. Tingkatkan paket untuk memindahkan {{rest}} GB sisanya.",
+    setup_bring_see_plans: "Lihat paket",
+    setup_bring_not_now: "Nanti saja",
+    setup_bring_change: "Pilih penyedia lain",
+    setup_import_progress: "Mengimpor {{done}} dari {{total}} email",
+    setup_bring_email: "Alamat {{provider}} Anda",
+    setup_bring_password_hint: "Kata sandi biasa Anda tidak berfungsi di sini.",
+    setup_bring_connect: "Hubungkan {{provider}}",
+    setup_bring_limit:
+      "Paket Anda tidak menyertakan akun terhubung lainnya. Sebagai gantinya, Anda dapat memilih file email.",
+    setup_bring_sign_in_failed: "Akun Anda tidak dapat terhubung. Coba lagi.",
+    setup_bring_password_refused:
+      "Kata sandi itu tidak diterima. Buat kata sandi aplikasi, lalu tempelkan di sini.",
+    setup_bring_failed: "Tidak dapat terhubung. Periksa alamat dan kata sandi aplikasi Anda, lalu coba lagi.",
+    setup_bring_popup: "Browser Anda memblokir jendela masuk. Izinkan pop-up, lalu coba lagi.",
+    setup_import_starting: "Memulai impor",
+    setup_import_done: "Impor Anda telah selesai",
+    setup_mode_title: "Email mana yang Anda inginkan dari {{provider}}?",
+    setup_mode_all: "Semua email saya",
+    setup_mode_all_tip: "Email lama dan semua yang baru.",
+    setup_mode_new: "Hanya email baru",
+    setup_mode_new_tip: "Email yang masuk mulai sekarang.",
+    setup_mode_done: "{{provider}} terhubung",
+    setup_import_failed: "Impor terhenti. Hubungkan lagi untuk memulainya kembali.",
+    setup_mail_title: "Atur email Anda",
+    setup_stage_keys: "Membuat kunci enkripsi Anda",
+    setup_stage_lock: "Melindungi kunci Anda dengan kata sandi Anda",
+    setup_stage_inbox: "Menyiapkan kotak masuk Anda",
+    setup_mail_subtitle: "Ini pengaturan yang kami sarankan. Ubah sesuai keinginan Anda.",
+    setup_mail_images: "Blokir gambar jarak jauh",
+    setup_mail_images_tip: "Pengirim tidak tahu kapan Anda membuka emailnya.",
+    setup_mail_notify: "Notifikasi",
+    setup_mail_notify_tip: "Ketahui saat email baru masuk.",
+    setup_mail_conversation: "Tampilan percakapan",
+    setup_mail_conversation_tip: "Balasan tetap dikelompokkan dengan email pertama.",
+    setup_mail_undo: "Urungkan kirim",
+    setup_mail_undo_tip: "Batalkan kesalahan setelah mengirim.",
+    setup_mail_seconds: "{{count}} dtk",
+    setup_mail_signature: "Tanda tangan",
+    setup_mail_signature_tip: "Tambahkan tanda tangan di akhir setiap email yang Anda kirim.",
+    setup_mail_two_factor: "Masuk dua langkah",
+    setup_mail_two_factor_tip: "Meminta kode saat Anda masuk.",
+    setup_mail_two_factor_now: "Atur sekarang",
+    setup_alias_title: "Alias Anda",
+    setup_alias_count: "{{used}} dari {{limit}} terpakai",
+    setup_alias_help: "Alias adalah alamat terpisah untuk toko dan situs.",
+    setup_alias_own: "Buat sendiri",
+    setup_mail_later: "Anda bisa mengubahnya kapan saja di Pengaturan.",
+    setup_mail_continue: "Gunakan pengaturan ini",
     mail_mobile_platforms: "iPhone, iPad, dan Android",
     mail_desktop_platforms: "Windows, Mac, dan Linux",
     download_apps_sync_note:
@@ -8078,7 +8186,7 @@ export const id: Translations = {
     setting_up_account: "Menyiapkan akun",
     save_recovery_codes: "Simpan kode pemulihan Anda",
     store_codes_safely:
-      "Simpan kode ini di tempat yang aman. Kode tersebut satu-satunya cara untuk memulihkan akun jika Anda lupa kata sandi.",
+      "Simpan kode ini di tempat yang aman, seperti pengelola kata sandi atau salinan cetak. Setiap kode hanya dapat digunakan satu kali.",
     download_key: "Unduh kunci",
     download_as_text: "Unduh sebagai teks",
     recovery_download_failed: "File tidak dapat diunduh. Coba lagi.",
@@ -8097,7 +8205,7 @@ export const id: Translations = {
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
     recommend_strong_password:
-      "Gunakan minimal 12 karakter, dengan huruf besar dan kecil serta angka.",
+      "Gunakan minimal 12 karakter, dengan huruf besar dan kecil serta angka",
     downloading: "Mengunduh...",
     copy_key: "Salin kunci",
     copy_codes: "Salin kode",
@@ -8141,7 +8249,7 @@ export const id: Translations = {
       "Email pemulihan diperlukan untuk membuat akun tambahan. Ini membantu melindungi semua akun Anda.",
     recovery_email_required_notice:
       "Email pemulihan diperlukan untuk mencegah spam.",
-    username_min_length: "Gunakan setidaknya 3 karakter.",
+    username_min_length: "Gunakan setidaknya 3 karakter",
     username_max_length: "Gunakan kurang dari 40 karakter.",
     username_alphanumeric:
       "Gunakan huruf, angka, dan titik. Titik tidak boleh berada di awal atau akhir, maupun digunakan berurutan.",
@@ -8161,6 +8269,11 @@ export const id: Translations = {
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
     password_error_lowercase: "Sertakan setidaknya satu huruf kecil.",
     password_error_number: "Sertakan setidaknya satu angka.",
+    password_hint_length: "Gunakan 12 karakter atau lebih",
+    password_hint_case: "Tambahkan huruf besar dan huruf kecil",
+    password_hint_number: "Tambahkan minimal satu angka",
+    password_hint_confirm: "Masukkan sekali lagi untuk konfirmasi",
+    password_hint_good: "Kata sandi Anda sudah bagus",
     password_rule_length: "Minimal 12 karakter",
     password_rule_case: "Huruf kapital dan huruf kecil",
     password_rule_number: "Minimal satu angka",
@@ -8171,15 +8284,15 @@ export const id: Translations = {
     registration_failed:
       "Pendaftaran tidak selesai dan akun belum dibuat. Mulai dari awal, lalu coba lagi.",
     abuse_flagged_message:
-      "Sistem keamanan kami untuk sementara menghentikan pendaftaran baru dari jaringan ini. Jika menurut Anda ini keliru, hubungi hello@astermail.org.",
+      "Sistem keamanan kami untuk sementara menghentikan pendaftaran baru dari jaringan ini. Jika menurut Anda ini keliru, hubungi hello@aster.me.",
     abuse_blocked_device:
-      "Perangkat ini sudah membuat jumlah maksimum akun Aster. Jika menurut Anda ini keliru, hubungi hello@astermail.org dan sertakan kode referensi Anda.",
+      "Perangkat ini sudah membuat jumlah maksimum akun Aster. Jika menurut Anda ini keliru, hubungi hello@aster.me dan sertakan kode referensi Anda.",
     abuse_blocked_network:
-      "Sistem keamanan kami untuk sementara menghentikan pendaftaran baru dari jaringan ini. Coba lagi nanti, gunakan jaringan lain, atau matikan VPN. Jika menurut Anda ini keliru, hubungi hello@astermail.org.",
+      "Sistem keamanan kami untuk sementara menghentikan pendaftaran baru dari jaringan ini. Coba lagi nanti, gunakan jaringan lain, atau matikan VPN. Jika menurut Anda ini keliru, hubungi hello@aster.me.",
     abuse_blocked_proof:
-      "Browser Anda tidak menyelesaikan pemeriksaan keamanan. Perbarui aplikasi atau muat ulang halaman, lalu coba lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
+      "Browser Anda tidak menyelesaikan pemeriksaan keamanan. Perbarui aplikasi atau muat ulang halaman, lalu coba lagi. Jika masalah berlanjut, hubungi hello@aster.me.",
     abuse_blocked_risk:
-      "Sistem keamanan kami tidak dapat memverifikasi pendaftaran ini. Untuk meminta peninjauan, hubungi hello@astermail.org dan sertakan kode referensi Anda.",
+      "Sistem keamanan kami tidak dapat memverifikasi pendaftaran ini. Untuk meminta peninjauan, hubungi hello@aster.me dan sertakan kode referensi Anda.",
     abuse_block_reference: "Referensi: {{reference}}",
     install_limit_title: "Batas akun pada perangkat ini tercapai",
     install_limit_body:
@@ -8401,9 +8514,9 @@ export const id: Translations = {
     recovery_previous_password_forgot: "Saya tidak mengingatnya",
     recovery_previous_password_use: "Masukkan kata sandi sebelumnya",
     recovery_previous_password_skipped_warning:
-      "Kata sandi Anda sudah diatur ulang dan kunci enkripsi tetap dipertahankan, tetapi kunci tersebut masih terkunci dengan kata sandi sebelumnya. Email Anda belum dapat dibaca sampai kata sandi itu dimasukkan melalui banner Pulihkan data.",
+      "Anda mendapatkan kunci enkripsi baru, jadi Anda dapat membaca email yang diterima mulai sekarang. Email lama tetap terkunci sampai Anda memilih Pulihkan data dan memasukkan kata sandi sebelumnya.",
     review_keys_left_locked:
-      "Kunci enkripsi Anda dipertahankan, tetapi masih terkunci dengan kata sandi sebelumnya. Untuk membaca email, pilih Pulihkan data pada banner dan masukkan kata sandi tersebut.",
+      "Akun Anda memiliki kunci enkripsi baru. Untuk membaca email lama, pilih Pulihkan data di banner dan masukkan kata sandi sebelumnya.",
     review_codes_left: "Tersisa {{count}} kode pemulihan.",
     review_codes_left_one: "Tersisa {{count}} kode pemulihan.",
     review_codes_left_other: "Tersisa {{count}} kode pemulihan.",
@@ -8444,7 +8557,7 @@ export const id: Translations = {
     display_name_optional: "Nama tampilan (opsional)",
     compare_all_features: "Bandingkan semua fitur",
     encryption_keys_local:
-      "Kunci enkripsi Anda disimpan secara lokal di perangkat ini dan tidak pernah dikirim ke server kami.",
+      "Kunci pribadi Anda dienkripsi dengan kata sandi Anda di perangkat ini sebelum disimpan, jadi Aster tidak dapat membacanya.",
     optional_backup_email_desc:
       "Tambahkan email pemulihan dari penyedia lain. Opsi ini tidak wajib, tetapi disarankan untuk pemulihan akun.",
     verification_email_sent_to_desc:
@@ -9665,7 +9778,7 @@ export const id: Translations = {
       "Buka Aster Mail di perangkat yang sudah masuk, lalu setujui permintaan ini.",
     sign_in_number_label: "Nomor Anda",
     sign_in_match_number:
-      "Saat diminta oleh perangkat lain, masukkan nomor ini untuk menyetujui.",
+      "Buka Aster Mail di ponsel Anda atau perangkat lain yang disetujui, lalu masukkan angka ini.",
     sign_in_starting: "Memulai permintaan…",
     sign_in_completing:
       "Proses masuk Anda disetujui. Aster sedang memasukkan Anda…",
@@ -9977,7 +10090,6 @@ export const id: Translations = {
       "Jika Anda tidak memulai perubahan ini, batalkan sekarang dan amankan akun Anda.",
     held_progress_label: "Masa tunggu",
     setup_hold_scopes_title: "Perubahan yang akan ditahan",
-    sign_in_waiting_chip: "Menunggu persetujuan",
     panic_will_sign_out:
       "Mengeluarkan semua sesi yang lebih baru atau belum disetujui",
     panic_will_remove_devices:
@@ -10091,8 +10203,6 @@ export const id: Translations = {
     error_veto_invalid:
       "Anda tidak dapat lagi menghentikan pemulihan darurat ini karena prosesnya sudah selesai atau dihentikan.",
     error_offline: "Anda sedang luring. Periksa koneksi, lalu coba lagi.",
-    sign_in_where_to_approve:
-      "Permintaan ini muncul di Aster Mail pada perangkat yang Anda setujui, seperti ponsel. Buka Aster Mail di perangkat tersebut untuk menyetujuinya.",
     sign_in_paused_until:
       "Terlalu banyak percobaan, sehingga permintaan ini dijeda hingga {{time}}.",
     sign_in_again: "Masuk lagi",
@@ -10163,6 +10273,8 @@ export const id: Translations = {
       "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{email}}. Anda dapat mengonfirmasinya kapan saja.",
     recipient_identity_untrusted:
       "Kunci enkripsi untuk {{email}} berubah dan kunci baru tidak dapat dikonfirmasi. Untuk mengirim ke alamat ini, konfirmasikan perubahan tersebut kepada penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_identity_unverifiable:
+      "Kunci yang dipublikasikan untuk {{email}} gagal dalam pemeriksaan tanda tangan, sehingga tidak dapat digunakan. Coba lagi nanti. Jika masalah berlanjut, hubungi orang tersebut dengan cara lain.",
     recipient_identity_retired:
       "Kunci enkripsi yang ditawarkan untuk {{email}} adalah kunci lama yang sudah diganti, sehingga tidak dapat dipercaya. Untuk mengirim ke alamat ini, konfirmasikan kunci saat ini dengan cara lain.",
     sender_identity_retired:

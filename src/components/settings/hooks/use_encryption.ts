@@ -231,8 +231,7 @@ export function use_encryption() {
     return rows;
   }, [keyserver_candidates, keyserver_selected, keyserver_addresses]);
 
-  const keyserver_can_publish =
-    keyserver_candidates.length <= 1 || keyserver_selected.length > 0;
+  const keyserver_can_publish = keyserver_selected.length > 0;
 
   const wkd_description = useMemo(() => {
     const base = t("settings.publish_keys_wkd_description");
@@ -803,26 +802,6 @@ export function use_encryption() {
     }
   };
 
-  const handle_keyserver_toggle = async () => {
-    const new_value = !preferences.publish_to_keyservers;
-
-    update_preference("publish_to_keyservers", new_value, true);
-
-    if (new_value) {
-      const result = await publish_key_to_keyserver();
-
-      if (result.error) {
-        update_preference("publish_to_keyservers", false, true);
-        show_toast(t("settings.failed_publish_keyserver"), "error");
-        await refresh_keyserver_status();
-      } else {
-        show_keyserver_publish_result(await refresh_keyserver_status());
-      }
-    } else {
-      show_toast(t("settings.keys_cannot_remove_keyservers"), "info");
-    }
-  };
-
   const handle_publish_to_keyservers = async () => {
     if (!keyserver_can_publish) return;
 
@@ -862,9 +841,7 @@ export function use_encryption() {
         }
       }
 
-      const result = await publish_key_to_keyserver(
-        selected.length > 0 ? selected : undefined,
-      );
+      const result = await publish_key_to_keyserver(selected);
 
       if (result.error || result.data?.success === false) {
         show_toast(t("settings.failed_publish_keyserver"), "error");
@@ -1026,7 +1003,6 @@ export function use_encryption() {
     handle_copy_public_key,
     handle_wkd_toggle,
     wkd_description,
-    handle_keyserver_toggle,
     handle_auto_discover_keys_toggle,
     alias_pgp_enabled,
     handle_alias_pgp_toggle,

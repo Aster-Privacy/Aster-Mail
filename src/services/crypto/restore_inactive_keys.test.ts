@@ -308,6 +308,253 @@ describe("restore_inactive_key_sets", () => {
     expect(consume_inactive_key_set).toHaveBeenCalled();
   });
 
+  it.each(["ratchet_identity_key", "ratchet_signed_prekey"] as const)(
+    "saves the archived copy before it removes the archive when the held %s differs",
+    async (field) => {
+      const archived = key_set("shared-public");
+      const held = { ...archived, [field]: "other" };
+
+      get_vault_from_memory.mockReturnValue({
+        ...current_vault(),
+        ratchet_previous_keys: [held],
+      });
+      decrypt_vault.mockResolvedValue({ ...archived });
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+      const saved = encrypt_vault.mock.calls.at(-1)![0] as ReturnType<
+        typeof current_vault
+      >;
+
+      expect(saved.ratchet_previous_keys).toEqual([
+        held,
+        expect.objectContaining(archived),
+      ]);
+      expect(result.incomplete).toBe(0);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(["current", "previous"])(
+    "clears the archive when the public key of its %s set can be worked out",
+    async (place) => {
+      const unnamed = {
+        ...key_set("unnamed"),
+        ratchet_identity_key: JSON.stringify({
+          kty: "EC",
+          crv: "P-256",
+          d: `${"A".repeat(42)}E`,
+        }),
+        ratchet_identity_public: "",
+      };
+
+      get_vault_from_memory.mockReturnValue(current_vault());
+      decrypt_vault.mockResolvedValue(
+        place === "current"
+          ? unnamed
+          : {
+              ...key_set("archived-public"),
+              ratchet_previous_keys: [unnamed],
+            },
+      );
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+
+      expect(result.incomplete).toBe(0);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("keeps the archive when a set in it has a private key and no public key", async () => {
+    get_vault_from_memory.mockReturnValue(current_vault());
+    decrypt_vault.mockResolvedValue({
+      ...key_set("archived-public"),
+      ratchet_previous_keys: [
+        { ...key_set("unnamed"), ratchet_identity_public: "" },
+      ],
+    });
+    merge_recovered_identity_keys.mockResolvedValue({
+      previous_keys: ["identity", "archived-identity-relocked"],
+      legacy_identity_keys: [],
+      absorbed: [true],
+    });
+
+    const result = await restore_inactive_key_sets("old-password");
+
+    expect(result.incomplete).toBe(1);
+    expect(consume_inactive_key_set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an identity without its public key", { ratchet_identity_public: "" }, 1],
+    ["only a signed prekey", { ratchet_identity_key: "", ratchet_identity_public: "" }, 1],
+    ["an identity without a signed prekey", { ratchet_signed_prekey: "", ratchet_signed_prekey_public: "" }, 0],
+  ])(
+    "accounts for an archive whose current set has %s",
+    async (_name, missing, incomplete) => {
+      get_vault_from_memory.mockReturnValue(current_vault());
+      decrypt_vault.mockResolvedValue({
+        ...key_set("archived-public"),
+        ...missing,
+      });
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      const result = await restore_inactive_key_sets("old-password");
+
+      expect(result.incomplete).toBe(incomplete);
+      expect(consume_inactive_key_set).toHaveBeenCalledTimes(1 - incomplete);
+    },
+  );
+
+  describe("with a long key history", () => {
+    const HISTORY_LIMIT = 480 * 1024;
+    const large_sets = (name: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        ...key_set(`${name}-${i}`),
+        ratchet_identity_key: `${name}-${i}-key`.padEnd(5500, "."),
+      }));
+    const large_archive = (name: string, count: number) => {
+      const [current, ...previous] = large_sets(name, count);
+
+      return { ...current, ratchet_previous_keys: previous };
+    };
+    const hold = (sets: ReturnType<typeof large_sets>) =>
+      get_vault_from_memory.mockReturnValue({
+        ...current_vault(),
+        ratchet_previous_keys: sets,
+      });
+    const saved_vault = () =>
+      encrypt_vault.mock.calls.at(-1)![0] as ReturnType<typeof current_vault>;
+    const saved_publics = () =>
+      saved_vault().ratchet_previous_keys.map(
+        (set) => set.ratchet_identity_public,
+      );
+    const names = (name: string, count: number) =>
+      Array.from({ length: count }, (_, i) => `${name}-${i}`);
+
+    it("adds the newest restored sets that fit next to every held set", async () => {
+      hold(large_sets("held", 84));
+      decrypt_vault.mockResolvedValue(large_archive("archived", 10));
+      merge_recovered_identity_keys.mockResolvedValue({
+        previous_keys: ["identity", "archived-identity-relocked"],
+        legacy_identity_keys: [],
+        absorbed: [true],
+      });
+
+      expect(await restore_inactive_key_sets("old-password")).toEqual({
+        restored: 1,
+        incomplete: 1,
+        wrong_password: false,
+        no_room: true,
+      });
+
+      const saved = saved_publics();
+      const added = saved.filter((name) => name.startsWith("archived"));
+
+      expect(saved.slice(0, 84)).toEqual(names("held", 84));
+      expect(added.length).toBeGreaterThan(0);
+      expect(added).toEqual(names("archived", added.length));
+      expect(
+        JSON.stringify(saved_vault().ratchet_previous_keys).length,
+      ).toBeLessThan(HISTORY_LIMIT + 10_000);
+      expect(saved_vault()).toMatchObject({
+        previous_keys: ["identity", "archived-identity-relocked"],
+      });
+      expect(saved_vault().legacy_keks.length).toBeGreaterThan(1);
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    });
+
+    it("keeps an archive listed when its own history is too long to restore", async () => {
+      hold([]);
+      decrypt_vault.mockResolvedValue(large_archive("archived", 95));
+
+      expect(await restore_inactive_key_sets("old-password")).toMatchObject({
+        restored: 1,
+        incomplete: 1,
+        no_room: true,
+      });
+      expect(saved_publics()[0]).toBe("archived-0");
+      expect(saved_publics()).not.toContain("archived-94");
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    });
+
+    it("shares the room between two archives that are too large together", async () => {
+      hold(large_sets("held", 1));
+      list_inactive_key_sets.mockResolvedValue({
+        data: {
+          inactive_key_sets: [{ id: "archived-1" }, { id: "archived-2" }],
+        },
+      });
+      decrypt_vault
+        .mockResolvedValueOnce(large_archive("first", 50))
+        .mockResolvedValueOnce(large_archive("second", 50));
+
+      expect(await restore_inactive_key_sets("old-password")).toMatchObject({
+        restored: 2,
+        incomplete: 2,
+        no_room: true,
+      });
+
+      const saved = saved_publics();
+
+      for (const name of ["first", "second"]) {
+        const added = saved.filter((entry) => entry.startsWith(name));
+
+        expect(added.length).toBeGreaterThan(40);
+        expect(added).toEqual(names(name, added.length));
+      }
+      expect(saved).toContain("held-0");
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    });
+
+    it("saves nothing when the same restore runs again", async () => {
+      hold(large_sets("held", 84));
+      decrypt_vault.mockResolvedValue(large_archive("archived", 10));
+      await restore_inactive_key_sets("old-password");
+
+      const first = saved_vault();
+
+      get_vault_from_memory.mockReturnValue(first);
+
+      expect(await restore_inactive_key_sets("old-password")).toMatchObject({
+        incomplete: 1,
+        no_room: true,
+      });
+      expect(push_vault_to_server).toHaveBeenCalledTimes(1);
+      expect(new Set(saved_publics()).size).toBe(saved_publics().length);
+      expect(consume_inactive_key_set).not.toHaveBeenCalled();
+    });
+
+    it("restores everything when the history stays under the limit", async () => {
+      hold(large_sets("held", 40));
+      decrypt_vault.mockResolvedValue(large_archive("archived", 40));
+
+      expect(await restore_inactive_key_sets("old-password")).toEqual({
+        restored: 1,
+        incomplete: 0,
+        wrong_password: false,
+      });
+      expect(saved_publics()).toEqual([
+        ...names("held", 40),
+        ...names("archived", 40),
+      ]);
+      expect(consume_inactive_key_set).toHaveBeenCalledWith("archived-1");
+    });
+  });
+
   it("keeps post-quantum key entries that carry no identity key", async () => {
     get_vault_from_memory.mockReturnValue({
       ...current_vault(),
@@ -388,6 +635,25 @@ describe("restore_inactive_key_sets", () => {
       set_aside_storage_keks: [kek("g"), kek("h")],
     };
     const stored = { ...written, [field]: written[field].slice(0, 1) };
+
+    expect(holds_recovered_keys(written, written)).toBe(true);
+    expect(holds_recovered_keys(stored, written)).toBe(false);
+  });
+
+  it("finds every stored copy of a key set that differs only in its secret", () => {
+    const copy = (secret: string) => ({
+      ...key_set("r1"),
+      ratchet_pq_identity_public: "pq-public",
+      ratchet_pq_identity_key: secret,
+    });
+    const written = {
+      ...current_vault(),
+      ratchet_previous_keys: [copy("first"), copy("second")],
+    };
+    const stored = {
+      ...written,
+      ratchet_previous_keys: [copy("second")],
+    };
 
     expect(holds_recovered_keys(written, written)).toBe(true);
     expect(holds_recovered_keys(stored, written)).toBe(false);

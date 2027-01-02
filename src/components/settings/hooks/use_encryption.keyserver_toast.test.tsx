@@ -108,6 +108,12 @@ describe("use_encryption keyserver publish toast", () => {
     ensure_identity_key_addresses.mockReset();
     ensure_identity_key_addresses.mockResolvedValue("updated");
     sender_options.length = 0;
+    sender_options.push({
+      id: "primary",
+      email: "me@astermail.org",
+      type: "primary",
+      is_enabled: true,
+    });
     publish_key_to_keyserver.mockResolvedValue({ data: { success: true } });
     get_keyserver_publication_status.mockResolvedValue({ data: null });
     container = document.createElement("div");
@@ -131,6 +137,34 @@ describe("use_encryption keyserver publish toast", () => {
       await hook!.handle_publish_to_keyservers();
     });
   };
+
+  it("names the only address and publishes exactly that one", async () => {
+    expect(hook!.keyserver_address_rows).toEqual([
+      {
+        email: "me@astermail.org",
+        selected: true,
+        disabled: false,
+        state: null,
+      },
+    ]);
+
+    await publish();
+
+    expect(publish_key_to_keyserver).toHaveBeenCalledWith(["me@astermail.org"]);
+  });
+
+  it("does not publish before the addresses are known", async () => {
+    sender_options.length = 0;
+    await act(async () => {
+      root.render(<Harness />);
+    });
+
+    expect(hook!.keyserver_can_publish).toBe(false);
+
+    await publish();
+
+    expect(publish_key_to_keyserver).not.toHaveBeenCalled();
+  });
 
   it("says to check the inbox while the keyserver awaits confirmation", async () => {
     get_keyserver_publication_status.mockResolvedValue({

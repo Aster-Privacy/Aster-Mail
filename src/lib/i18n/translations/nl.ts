@@ -1726,6 +1726,8 @@ export const nl = {
       "Die code heeft geen gegevens ontgrendeld. Voer een code in die je vóór het herstel hebt opgeslagen.",
     recover_data_partial:
       "Een deel van je eerdere e-mail is ontgrendeld. Voer je vorige wachtwoord in om de rest te ontgrendelen.",
+    recover_data_no_room:
+      "Een deel van je oudere gegevens is ontgrendeld. Je account heeft geen ruimte voor de rest van je oudere sleutels. Ze blijven bewaard, maar vergrendeld.",
     recover_data_password_partial:
       "Een deel van je oudere gegevens is ontgrendeld. Probeer een ander vorig wachtwoord, een herstelcode of een sleutelbestand om de rest te ontgrendelen.",
     recover_data_rate_limited:
@@ -2201,7 +2203,7 @@ export const nl = {
     recovery_email_delivery_failed:
       "Herstelmail kon niet worden ingeschakeld. Probeer het opnieuw.",
     recovery_pdf_account: "Account:",
-    recovery_pdf_code_used_once: "Elke code kan maar een keer worden gebruikt",
+    recovery_pdf_code_used_once: "Elke code werkt één keer.",
     recovery_pdf_footer: "Aster Mail - End-to-end versleutelde e-mail",
     recovery_pdf_generated: "Aangemaakt op:",
     recovery_pdf_important_warning: "Belangrijk",
@@ -2210,7 +2212,7 @@ export const nl = {
     recovery_pdf_no_digital:
       "Sla dit niet digitaal op als je niet zeker bent van de beveiliging",
     recovery_pdf_store_secure: "Bewaar op een veilige, offline locatie",
-    recovery_pdf_title: "Herstelcodes voor Aster Mail",
+    recovery_pdf_title: "Herstelcodes voor Aster",
     recovery_pdf_unrecoverable:
       "Zonder deze codes kan niemand je weer toegang tot je account geven als je je wachtwoord vergeet, en is je versleutelde e-mail voorgoed verloren.",
     recovery_pdf_used: "Gebruikt op:",
@@ -2360,6 +2362,12 @@ export const nl = {
       "{{email}} accountsleutel: nu {{current}}, niet eerder bevestigd.",
     key_trust_identity_key_new_detail:
       "{{email}} identiteitssleutel: nu {{current}}, niet eerder bevestigd.",
+    key_trust_first_files_title: "Voor het eerst bestanden verzenden",
+    key_trust_first_files_message:
+      "Je hebt vanaf dit apparaat nog geen bestanden naar {{recipients}} verzonden. Als je eerst de versleutelingssleutel wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken.",
+    key_trust_earlier_contact_title: "Controleer de sleutel voordat je bestanden verzendt",
+    key_trust_earlier_contact_message:
+      "Als je de versleutelingssleutel van {{recipients}} wilt controleren, vergelijk je de vingerafdruk op een andere manier met deze persoon. Je kunt ook doorgaan zonder te vergelijken. Aster Mail vraagt dit mogelijk één keer voor een contact dat je vóór deze update had.",
     key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
     key_trust_unconfirmed_message:
       "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",
@@ -2367,6 +2375,8 @@ export const nl = {
       "Huidige vingerafdruk van {{email}}: {{current}}.",
     key_trust_undated_detail:
       "De ondertekeningsdatum van de nieuwe sleutel van {{email}} kan niet worden bevestigd, maar een sleutel die je eerder hebt opgeslagen had er wel een.",
+    key_trust_account_only_detail:
+      "{{email}} gebruikte Aster-versleuteling in e-mail die je hebt ontvangen, maar nu is alleen een accountsleutel gepubliceerd.",
     key_trust_unsigned_detail:
       "Deze nieuwe sleutel kon niet worden bevestigd met de accountsleutel die je voor {{email}} hebt opgeslagen. Dit gebeurt wanneer een contact het account opnieuw instelt of de accountsleutels vernieuwt, maar iemand anders kan de sleutel ook hebben gepubliceerd. Neem op een andere manier contact op met {{email}} en vergelijk de sleutel voordat je deze vertrouwt. Als je deze sleutel vertrouwt, geldt een eerdere controle van het veiligheidsnummer niet meer.",
     key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
@@ -11278,6 +11288,8 @@ export const nl = {
       "Dit apparaat heeft de versleutelingssleutel van {{email}} nog niet bevestigd. Je kunt deze op elk moment bevestigen.",
     recipient_identity_untrusted:
       "De versleutelingssleutel voor {{email}} is gewijzigd en de nieuwe sleutel kan niet worden bevestigd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen om naar dit adres te versturen.",
+    recipient_identity_unverifiable:
+      "De sleutels die voor {{email}} zijn gepubliceerd, zijn niet door de handtekeningcontrole gekomen en kunnen niet worden gebruikt. Probeer het later opnieuw. Blijft dit gebeuren, neem dan op een andere manier contact op.",
     recipient_identity_retired:
       "De versleutelingssleutel voor {{email}} is een oudere sleutel die is vervangen en kan daarom niet worden vertrouwd. Bevestig de huidige sleutel op een andere manier om naar dit adres te verzenden.",
     sender_identity_retired:
@@ -12657,7 +12669,7 @@ export const nl = {
     setting_up_account: "Je account instellen",
     save_recovery_codes: "Sla je herstelcodes op",
     store_codes_safely:
-      "Bewaar deze codes op een veilige plek. Ze zijn de enige manier om je account te herstellen als je je wachtwoord vergeet.",
+      "Bewaar ze op een veilige plek, zoals een wachtwoordmanager of een afdruk. Elke code werkt één keer.",
     download_key: "Sleutel downloaden",
     download_as_text: "Downloaden als tekst",
     recovery_download_failed:
@@ -12677,7 +12689,7 @@ export const nl = {
       "Door hierboven op Volgende te klikken bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     create_a_password: "Maak een wachtwoord aan",
     recommend_strong_password:
-      "Gebruik minstens 12 tekens, met hoofdletters, kleine letters en een cijfer.",
+      "Gebruik minstens 12 tekens, met hoofdletters, kleine letters en een cijfer",
     downloading: "Downloaden...",
     copy_key: "Sleutel kopiëren",
     copy_codes: "Codes kopiëren",
@@ -12721,7 +12733,7 @@ export const nl = {
     recovery_email_required_gate_title: "Herstel-e-mail vereist",
     recovery_email_required_gate_desc:
       "Voor het aanmaken van een extra account is een herstel-e-mail vereist. Dit helpt al je accounts te beveiligen.",
-    username_min_length: "Gebruik minstens 3 tekens.",
+    username_min_length: "Gebruik minstens 3 tekens",
     username_max_length: "Gebruik minder dan 40 tekens.",
     username_not_available:
       "Deze gebruikersnaam is niet beschikbaar. Probeer een andere.",
@@ -12738,6 +12750,11 @@ export const nl = {
     password_error_uppercase: "Gebruik minimaal één hoofdletter.",
     password_error_lowercase: "Gebruik minimaal één kleine letter.",
     password_error_number: "Gebruik minimaal één cijfer.",
+    password_hint_length: "Gebruik minimaal 12 tekens",
+    password_hint_case: "Voeg hoofdletters en kleine letters toe",
+    password_hint_number: "Voeg minimaal één cijfer toe",
+    password_hint_confirm: "Voer het nog een keer in om te bevestigen",
+    password_hint_good: "Je wachtwoord is in orde",
     password_rule_length: "Minimaal 12 tekens",
     password_rule_case: "Hoofdletters en kleine letters",
     password_rule_number: "Minimaal één cijfer",
@@ -12956,9 +12973,9 @@ export const nl = {
     recovery_previous_password_forgot: "Ik weet het niet meer",
     recovery_previous_password_use: "Mijn vorige wachtwoord invoeren",
     recovery_previous_password_skipped_warning:
-      "Je wachtwoord wordt gereset en je versleutelingssleutels blijven behouden, maar ze blijven vergrendeld met je vorige wachtwoord. Je e-mail is pas leesbaar nadat je dat wachtwoord invoert via de banner Gegevens herstellen.",
+      "Je krijgt een nieuwe versleutelingssleutel, zodat je de e-mail kunt lezen die je vanaf nu ontvangt. Je eerdere e-mail blijft vergrendeld tot je Gegevens herstellen selecteert en je vorige wachtwoord invoert.",
     review_keys_left_locked:
-      "Je versleutelingssleutels blijven behouden, maar zijn nog vergrendeld met je vorige wachtwoord. Selecteer Gegevens herstellen in de banner en voer dat wachtwoord in om je e-mail te lezen.",
+      "Je account heeft een nieuwe versleutelingssleutel. Als je je eerdere e-mail wilt lezen, selecteer je Gegevens herstellen in de banner en voer je je vorige wachtwoord in.",
     review_codes_left: "Nog {{count}} herstelcodes over.",
     review_codes_left_one: "Nog {{count}} herstelcode over.",
     review_codes_left_other: "Nog {{count}} herstelcodes over.",
@@ -12986,7 +13003,7 @@ export const nl = {
     display_name_optional: "Weergavenaam (optioneel)",
     compare_all_features: "Alle functies vergelijken",
     encryption_keys_local:
-      "Je versleutelingssleutels worden lokaal op dit apparaat opgeslagen en worden nooit naar onze servers verzonden.",
+      "Je privésleutels worden op dit apparaat met je wachtwoord versleuteld voordat ze worden opgeslagen, dus Aster kan ze niet lezen.",
     optional_backup_email_desc:
       "Voeg een herstel-e-mailadres toe van een andere provider. Dit is optioneel maar aanbevolen voor accountherstel.",
     verification_email_sent_to_desc:
@@ -13006,21 +13023,119 @@ export const nl = {
     username_alphanumeric:
       "Gebruik letters, cijfers en punten. Punten mogen niet aan het begin, aan het eind of dubbel staan.",
     abuse_flagged_message:
-      "Ons beveiligingssysteem heeft nieuwe aanmeldingen vanaf dit netwerk voorlopig stopgezet. Denk je dat dit een vergissing is, neem dan contact op met hello@astermail.org.",
+      "Ons beveiligingssysteem heeft nieuwe aanmeldingen vanaf dit netwerk voorlopig stopgezet. Denk je dat dit een vergissing is, neem dan contact op met hello@aster.me.",
     abuse_blocked_device:
-      "Op dit apparaat is al het maximale aantal Aster-accounts aangemaakt. Lijkt dit een vergissing, neem dan contact op met hello@astermail.org en vermeld je referentienummer.",
+      "Op dit apparaat is al het maximale aantal Aster-accounts aangemaakt. Lijkt dit een vergissing, neem dan contact op met hello@aster.me en vermeld je referentienummer.",
     abuse_blocked_network:
-      "Ons beveiligingssysteem heeft nieuwe aanmeldingen vanaf dit netwerk voorlopig gepauzeerd. Probeer het later opnieuw, stap over op een ander netwerk of zet je vpn uit. Denk je dat dit een vergissing is, neem dan contact op met hello@astermail.org.",
+      "Ons beveiligingssysteem heeft nieuwe aanmeldingen vanaf dit netwerk voorlopig gepauzeerd. Probeer het later opnieuw, stap over op een ander netwerk of zet je vpn uit. Denk je dat dit een vergissing is, neem dan contact op met hello@aster.me.",
     abuse_blocked_proof:
-      "Je browser heeft de beveiligingscontrole niet afgerond. Werk de app bij of laad de pagina opnieuw en probeer het nog eens. Blijft dit gebeuren, neem dan contact op met hello@astermail.org.",
+      "Je browser heeft de beveiligingscontrole niet afgerond. Werk de app bij of laad de pagina opnieuw en probeer het nog eens. Blijft dit gebeuren, neem dan contact op met hello@aster.me.",
     abuse_blocked_risk:
-      "Ons beveiligingssysteem kon deze aanmelding niet verifiëren. Neem voor een controle contact op met hello@astermail.org en vermeld je referentienummer.",
+      "Ons beveiligingssysteem kon deze aanmelding niet verifiëren. Neem voor een controle contact op met hello@aster.me en vermeld je referentienummer.",
     abuse_block_reference: "Referentie: {{reference}}",
     install_limit_title: "Je hebt het accountlimiet op dit apparaat bereikt",
     install_limit_body:
       "Op elk apparaat kun je een vast aantal gratis accounts aanmaken, en dit apparaat heeft dat aantal bereikt. Log in op een account dat je al hebt om verder te gaan, of upgrade een van je accounts om er meer toe te voegen.",
     install_limit_sign_in: "Inloggen",
     install_limit_upgrade: "Upgraden",
+    setup_address_available: "Dit adres is beschikbaar",
+    setup_address_taken: "Dit adres is al bezet",
+    setup_alias_available: "Deze alias is beschikbaar",
+    setup_alias_taken: "Deze alias is al bezet",
+    setup_name_label: "Weergavenaam",
+    setup_source_title: "Wil je je oude e-mail importeren?",
+    setup_source_question: "Je kunt je oude mail meenemen naar Aster.",
+    setup_source_other: "Anders",
+    setup_source_new: "Ik begin liever opnieuw",
+    setup_source_old_placeholder: "naam@example.com",
+    setup_source_old_address: "Je oude e-mailadres",
+    setup_source_private: "Dit wordt op je apparaat gecontroleerd.",
+    setup_guide_skip: "Ik weet hoe het werkt",
+    setup_guide_show: "Laat zien hoe het werkt",
+    setup_guide_open: "{{provider}} openen",
+    setup_guide_next: "Volgende",
+    setup_guide_step: "Stap {{current}} van {{total}}",
+    setup_guide_two_title: "Zet verificatie in 2 stappen aan",
+    setup_guide_two_body: "Google vereist dit voordat Aster je e-mail mag kopiëren. Staat het al aan, selecteer dan Volgende.",
+    setup_guide_sign_in: "Log in bij {{provider}}",
+    setup_guide_two_select: "Selecteer Verificatie in 2 stappen aanzetten",
+    setup_guide_two_return: "Volg de stappen en kom dan hier terug",
+    setup_guide_code_title: "Haal een code op bij {{provider}}",
+    setup_guide_code_body: "De code heet een app-wachtwoord. Hiermee kan Aster je e-mail kopiëren zonder je echte wachtwoord.",
+    setup_guide_gmail_create: "Typ Aster als app-naam en selecteer Maken",
+    setup_guide_yahoo_create: "Selecteer onder Externe verbindingen de optie App-wachtwoord maken",
+    setup_guide_yahoo_generate: "Typ Aster en selecteer Wachtwoord genereren",
+    setup_guide_icloud_open: "Selecteer App-specifieke wachtwoorden",
+    setup_guide_icloud_generate: "Selecteer Genereer een app-specifiek wachtwoord en typ Aster",
+    setup_guide_copy: "Kopieer de code",
+    setup_guide_example: "De code lijkt op “{{example}}”",
+    setup_guide_missing: "Niet gevonden? Misschien staat je account geen app-wachtwoorden toe. Je kunt in plaats daarvan een e-mailbestand gebruiken.",
+    setup_guide_export_title: "Download je e-mail van {{provider}}",
+    setup_guide_export_body: "Voor dit deel heb je een computer nodig.",
+    setup_guide_proton_get: "Download de exporttool van Proton Mail en open die",
+    setup_guide_proton_run: "Log in, typ B en druk op Enter, typ daarna yes en druk op Enter",
+    setup_guide_proton_files: "Importeer daarna de EML-bestanden in Aster op die computer",
+    setup_guide_proton_button: "Exporttool downloaden",
+    setup_guide_other_find: "Zoek in de instellingen van je oude e-mail naar Exporteren of Downloaden",
+    setup_guide_other_format: "Als je een indeling kunt kiezen, selecteer dan MBOX of EML",
+    setup_guide_other_choose: "Kies het bestand hier als de download klaar is",
+    setup_guide_outlook_body: "Log in bij Microsoft en selecteer Accepteren. Aster kopieert dan je oude e-mails.",
+    setup_bring_title: "Zet je oude e-mail over",
+    setup_bring_old_provider: "je oude provider",
+    setup_bring_sign_in: "Inloggen met {{provider}}",
+    setup_bring_sign_in_body: "Kopieer je oude e-mails van {{provider}} naar Aster.",
+    setup_bring_file: "E-mailbestand kiezen",
+    setup_bring_file_body: "Upload een e-mailexport (MBOX- of EML-bestand) van {{provider}}.",
+    setup_bring_started: "Je import is gestart. Deze loopt op de achtergrond verder.",
+    setup_bring_storage: "Je hebt {{total}} GB aan e-mail. De nieuwste 10 GB komt eerst. Upgrade om ook de overige {{rest}} GB over te zetten.",
+    setup_bring_see_plans: "Abonnementen bekijken",
+    setup_bring_not_now: "Niet nu",
+    setup_bring_change: "Andere provider kiezen",
+    setup_import_progress: "{{done}} van {{total}} e-mails importeren",
+    setup_bring_email: "Je {{provider}}-adres",
+    setup_bring_password_hint: "Je gewone wachtwoord werkt hier niet.",
+    setup_bring_connect: "{{provider}} koppelen",
+    setup_bring_limit:
+      "Je abonnement bevat geen extra gekoppeld account. Je kunt in plaats daarvan een mailbestand kiezen.",
+    setup_bring_sign_in_failed: "Je account kon niet worden gekoppeld. Probeer het opnieuw.",
+    setup_bring_password_refused:
+      "Dat wachtwoord is niet geaccepteerd. Maak een app-wachtwoord en plak het hier.",
+    setup_bring_failed: "Verbinden is niet gelukt. Controleer je adres en app-wachtwoord en probeer het opnieuw.",
+    setup_bring_popup: "Je browser heeft het inlogvenster geblokkeerd. Sta pop-ups toe en probeer het opnieuw.",
+    setup_import_starting: "Je import wordt gestart",
+    setup_import_done: "Je import is voltooid",
+    setup_mode_title: "Welke e-mail wil je van {{provider}}?",
+    setup_mode_all: "Al mijn e-mail",
+    setup_mode_all_tip: "Je oude e-mail en alles wat nieuw is.",
+    setup_mode_new: "Alleen nieuwe e-mail",
+    setup_mode_new_tip: "E-mail die vanaf nu binnenkomt.",
+    setup_mode_done: "{{provider}} is verbonden",
+    setup_import_failed: "De import is gestopt. Maak opnieuw verbinding om hem te herstarten.",
+    setup_mail_title: "Stel je e-mail in",
+    setup_stage_keys: "Je versleutelingssleutels worden gemaakt",
+    setup_stage_lock: "Je sleutels worden beveiligd met je wachtwoord",
+    setup_stage_inbox: "Je inbox wordt ingesteld",
+    setup_mail_subtitle: "Dit zijn onze aanbevolen instellingen. Pas aan wat je wilt.",
+    setup_mail_images: "Externe afbeeldingen blokkeren",
+    setup_mail_images_tip: "Afzenders zien niet wanneer je hun e-mail opent.",
+    setup_mail_notify: "Meldingen",
+    setup_mail_notify_tip: "Weet wanneer er nieuwe e-mail is.",
+    setup_mail_conversation: "Gespreksweergave",
+    setup_mail_conversation_tip: "Antwoorden blijven gegroepeerd bij de eerste e-mail.",
+    setup_mail_undo: "Verzenden ongedaan maken",
+    setup_mail_undo_tip: "Herstel een fout na het verzenden.",
+    setup_mail_seconds: "{{count}} sec",
+    setup_mail_signature: "Handtekening",
+    setup_mail_signature_tip: "Voeg een handtekening toe aan het einde van elke e-mail die je verstuurt.",
+    setup_mail_two_factor: "Inloggen in twee stappen",
+    setup_mail_two_factor_tip: "Vraagt een code als je inlogt.",
+    setup_mail_two_factor_now: "Nu instellen",
+    setup_alias_title: "Je aliassen",
+    setup_alias_count: "{{used}} van {{limit}} in gebruik",
+    setup_alias_help: "Een alias is een apart adres voor winkels en sites.",
+    setup_alias_own: "Zelf maken",
+    setup_mail_later: "Je kunt dit altijd wijzigen in Instellingen.",
+    setup_mail_continue: "Deze instellingen gebruiken",
     onboarding_address_label: "Je Aster-adres",
     onboarding_address_subtitle:
       "Kies je adres. Eén Aster-account voor alle Aster-diensten.",
@@ -14760,7 +14875,7 @@ export const nl = {
       "Open Aster Mail op een apparaat waarop je al bent aangemeld en keur dit verzoek goed.",
     sign_in_number_label: "Jouw nummer",
     sign_in_match_number:
-      "Voer dit nummer in wanneer je andere apparaat erom vraagt om goed te keuren.",
+      "Open Aster Mail op je telefoon of een ander goedgekeurd apparaat en voer dit nummer in.",
     sign_in_starting: "Verzoek starten…",
     sign_in_completing:
       "Je aanmelding is goedgekeurd en Aster meldt je nu aan…",
@@ -15074,7 +15189,6 @@ export const nl = {
       "Heb je dit niet zelf gestart, annuleer het dan nu en beveilig je account.",
     held_progress_label: "Wachttijd",
     setup_hold_scopes_title: "Wijzigingen om tegen te houden",
-    sign_in_waiting_chip: "Wachten op goedkeuring",
     panic_will_sign_out: "Meldt elke nieuwere of niet-goedgekeurde sessie af",
     panic_will_remove_devices:
       "Verwijdert goedkeurders die na dit apparaat zijn toegevoegd",
@@ -15189,8 +15303,6 @@ export const nl = {
       "Je kunt dit herstel niet meer stoppen, omdat het al is voltooid of gestopt.",
     error_offline:
       "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-    sign_in_where_to_approve:
-      "Het verzoek verschijnt in Aster Mail op je goedgekeurde apparaten, zoals je telefoon. Open daar Aster Mail om het goed te keuren.",
     sign_in_paused_until:
       "Er waren te veel pogingen, dus dit verzoek is gepauzeerd tot {{time}}.",
     sign_in_again: "Opnieuw inloggen",
@@ -15903,7 +16015,7 @@ export const nl = {
       "toelaten, geblokkeerde afzenders, beslissing wijzigen",
   },
   plan_pricing: {
-    title: "Eén abonnement voor heel Aster.",
+    title: "Eén abonnement voor heel Aster",
     subtitle:
       "Elk abonnement bevat end-to-end versleutelde e-mail en agenda, en elk betaald abonnement heeft 30 dagen geld-terug-garantie.",
     tabs_label: "Type abonnement",

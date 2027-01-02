@@ -1752,6 +1752,8 @@ export const ja = {
       "そのコードではデータのロックを解除できませんでした。リセット前に保存したコードを入力してください。",
     recover_data_partial:
       "以前のメールの一部のロックが解除されました。残りを解除するには、以前のパスワードを入力してください。",
+    recover_data_no_room:
+      "古いデータの一部のロックを解除しました。アカウントに残りの古い鍵を追加する空きがないため、それらの鍵は保存されたまま、ロックされた状態になります。",
     recover_data_password_partial:
       "古いデータの一部のロックを解除しました。残りのロックを解除するには、別の以前のパスワード、リカバリーコード、または鍵ファイルを試してください。",
     recover_data_rate_limited:
@@ -2264,7 +2266,7 @@ export const ja = {
     recovery_pdf_no_digital: "デジタルで保存したり他人と共有しないでください",
     recovery_pdf_store_secure:
       "この書類を安全な場所（金庫、貸金庫など）に保管してください",
-    recovery_pdf_title: "Aster Mail リカバリーコード",
+    recovery_pdf_title: "Aster リカバリーコード",
     recovery_pdf_unrecoverable:
       "これらのコードがないと、パスワードを忘れた場合にアカウントに戻ることができず、暗号化されたメールは永久に失われます。",
     recovery_pdf_used: "使用済み",
@@ -2378,6 +2380,12 @@ export const ja = {
       "{{email}} のアカウントキー: 現在は {{current}}、これまで未確認。",
     key_trust_identity_key_new_detail:
       "{{email}} の ID キー: 現在は {{current}}、これまで未確認。",
+    key_trust_first_files_title: "初めてのファイル送信",
+    key_trust_first_files_message:
+      "このデバイスから {{recipients}} にファイルを送信するのは初めてです。先に暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。",
+    key_trust_earlier_contact_title: "ファイルを送信する前に鍵を確認",
+    key_trust_earlier_contact_message:
+      "{{recipients}} の暗号化鍵を確認するには、別の方法で相手とフィンガープリントを照合してください。照合せずに続けることもできます。Aster Mail は、この更新より前からの連絡先について 1 回確認することがあります。",
     key_trust_unconfirmed_title: "暗号化鍵が未確認です",
     key_trust_unconfirmed_message:
       "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
@@ -2385,6 +2393,8 @@ export const ja = {
       "{{email}} の現在のフィンガープリント: {{current}}。",
     key_trust_undated_detail:
       "{{email}} の新しい鍵の署名日は確認できませんが、以前に保存した鍵には署名日がありました。",
+    key_trust_account_only_detail:
+      "{{email}} から受信したメールでは Aster の暗号化が使われていましたが、現在公開されているのはアカウントキーのみです。",
     key_trust_unsigned_detail:
       "この新しい鍵は、{{email}} について保存したアカウントキーで確認できませんでした。連絡先がアカウントをリセットした場合や、アカウントキーを更新した場合にも起こりますが、別の人が鍵を公開した可能性もあります。信頼する前に、別の方法で {{email}} に連絡し、鍵を比較してください。この鍵を信頼すると、以前に行った安全番号の確認は無効になります。",
     key_trust_unconfirmed_confirm: "鍵を信頼する",
@@ -11065,6 +11075,8 @@ export const ja = {
       "このデバイスでは {{email}} の暗号化鍵がまだ確認されていません。いつでも確認できます。",
     recipient_identity_untrusted:
       "{{email}} の暗号鍵が変更され、新しい鍵を確認できません。このアドレスに送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    recipient_identity_unverifiable:
+      "{{email}} の公開キーは署名の検証に失敗したため、使用できません。後でもう一度お試しください。問題が続く場合は、別の方法で相手に連絡してください。",
     recipient_identity_retired:
       "{{email}} に提示された暗号化キーは置き換え済みの古いキーのため、信頼できません。このアドレスに送信するには、別の方法で現在のキーを確認してください。",
     sender_identity_retired:
@@ -12410,7 +12422,7 @@ export const ja = {
     setting_up_account: "アカウントを設定中",
     save_recovery_codes: "リカバリーコードを保存してください",
     store_codes_safely:
-      "これらのコードを安全に保管してください。パスワードを忘れた場合にアカウントを復旧する唯一の方法です。",
+      "パスワードマネージャーや印刷したコピーなど、安全な場所に保管してください。各コードは一度だけ使用できます。",
     download_key: "キーをダウンロード",
     download_as_text: "テキストとしてダウンロード",
     recovery_download_failed:
@@ -12430,7 +12442,7 @@ export const ja = {
       "上の「次へ」をクリックすると、Asterの以下の文書を読み、同意したものとみなされます。",
     create_a_password: "パスワードを作成",
     recommend_strong_password:
-      "大文字、小文字、数字を含む 12 文字以上を使用してください。",
+      "大文字、小文字、数字を含む 12 文字以上を使用してください",
     downloading: "ダウンロード中...",
     copy_key: "キーをコピー",
     copy_codes: "コードをコピー",
@@ -12473,7 +12485,7 @@ export const ja = {
     recovery_email_required_gate_title: "復旧用メールアドレスが必要です",
     recovery_email_required_gate_desc:
       "追加アカウントを作成するには回復用メールアドレスが必要です。これによりすべてのアカウントが保護されます。",
-    username_min_length: "3 文字以上で入力してください。",
+    username_min_length: "3 文字以上で入力してください",
     username_max_length: "40 文字未満で入力してください。",
     username_alphanumeric:
       "英数字とドットが使えます。ドットは先頭・末尾・連続では使用できません。",
@@ -12492,6 +12504,11 @@ export const ja = {
     password_error_uppercase: "大文字を 1 文字以上含めてください。",
     password_error_lowercase: "小文字を 1 文字以上含めてください。",
     password_error_number: "数字を 1 文字以上含めてください。",
+    password_hint_length: "12文字以上にしてください",
+    password_hint_case: "大文字と小文字の両方を含めてください",
+    password_hint_number: "数字を1つ以上含めてください",
+    password_hint_confirm: "確認のためもう一度入力してください",
+    password_hint_good: "このパスワードは使用できます",
     password_rule_length: "12 文字以上",
     password_rule_case: "大文字と小文字",
     password_rule_number: "数字を 1 文字以上",
@@ -12704,9 +12721,9 @@ export const ja = {
     recovery_previous_password_forgot: "覚えていません",
     recovery_previous_password_use: "以前のパスワードを入力する",
     recovery_previous_password_skipped_warning:
-      "パスワードはリセットされ、暗号鍵は保持されますが、以前のパスワードでロックされたままです。「データを復元」バナーからそのパスワードを入力するまで、メールは読めません。",
+      "新しい暗号鍵が作成されるため、これから届くメールは読むことができます。以前のメールは、「データを復元」を選択して以前のパスワードを入力するまでロックされたままです。",
     review_keys_left_locked:
-      "暗号鍵は保持されていますが、以前のパスワードでロックされたままです。メールを読むには、バナーで「データを復元」を選択し、そのパスワードを入力してください。",
+      "アカウントに新しい暗号鍵が設定されました。以前のメールを読むには、バナーの「データを復元」を選択し、以前のパスワードを入力してください。",
     review_codes_left: "リカバリーコードは残り {{count}} 個です。",
     review_codes_left_other: "リカバリーコードは残り {{count}} 個です。",
     import_mail_step_title: "メールを一緒に持ってくる",
@@ -12733,7 +12750,7 @@ export const ja = {
     display_name_optional: "表示名（任意）",
     compare_all_features: "すべての機能を比較",
     encryption_keys_local:
-      "暗号化キーはこのデバイスにローカル保存され、サーバーに送信されることはありません。",
+      "秘密鍵は保存される前にこのデバイス上でパスワードを使って暗号化されるため、Aster が読み取ることはできません。",
     optional_backup_email_desc:
       "他のプロバイダーの復旧用メールを追加してください。これは任意ですが、アカウント復旧のために推奨されます。",
     verification_email_sent_to_desc:
@@ -12745,15 +12762,15 @@ export const ja = {
     recovery_email_required_notice:
       "スパム防止のため復旧用メールアドレスが必要です。",
     abuse_flagged_message:
-      "セキュリティシステムにより、現在このネットワークからの新規登録は停止されています。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
+      "セキュリティシステムにより、現在このネットワークからの新規登録は停止されています。誤りだと思われる場合は、hello@aster.me までご連絡ください。",
     abuse_blocked_device:
-      "この端末では、作成できる Aster アカウントの上限に達しています。心当たりがない場合は、参照番号を添えて hello@astermail.org にお問い合わせください。",
+      "この端末では、作成できる Aster アカウントの上限に達しています。心当たりがない場合は、参照番号を添えて hello@aster.me にお問い合わせください。",
     abuse_blocked_network:
-      "セキュリティシステムにより、現在このネットワークからの新規登録は一時停止されています。時間をおいてもう一度お試しいただくか、別のネットワークに切り替えるか、VPN をオフにしてください。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
+      "セキュリティシステムにより、現在このネットワークからの新規登録は一時停止されています。時間をおいてもう一度お試しいただくか、別のネットワークに切り替えるか、VPN をオフにしてください。誤りだと思われる場合は、hello@aster.me までご連絡ください。",
     abuse_blocked_proof:
-      "ブラウザがセキュリティチェックを完了できませんでした。アプリを更新するかページを再読み込みしてから、もう一度お試しください。繰り返し発生する場合は、hello@astermail.org までご連絡ください。",
+      "ブラウザがセキュリティチェックを完了できませんでした。アプリを更新するかページを再読み込みしてから、もう一度お試しください。繰り返し発生する場合は、hello@aster.me までご連絡ください。",
     abuse_blocked_risk:
-      "セキュリティシステムでこの登録を確認できませんでした。確認をご希望の場合は、参照番号を添えて hello@astermail.org にお問い合わせください。",
+      "セキュリティシステムでこの登録を確認できませんでした。確認をご希望の場合は、参照番号を添えて hello@aster.me にお問い合わせください。",
     abuse_block_reference: "参照番号: {{reference}}",
     install_limit_title:
       "このデバイスで作成できるアカウント数の上限に達しました",
@@ -12761,6 +12778,104 @@ export const ja = {
       "各デバイスで作成できる無料アカウントの数には上限があり、このデバイスはその上限に達しています。続けるには、お持ちのアカウントにサインインするか、いずれかのアカウントをアップグレードしてアカウントを追加してください。",
     install_limit_sign_in: "サインイン",
     install_limit_upgrade: "アップグレード",
+    setup_address_available: "このアドレスは使用できます",
+    setup_address_taken: "このアドレスはすでに使われています",
+    setup_alias_available: "このエイリアスは使用できます",
+    setup_alias_taken: "このエイリアスはすでに使われています",
+    setup_name_label: "表示名",
+    setup_source_title: "以前のメールをインポートしますか？",
+    setup_source_question: "これまでのメールを Aster に移せます。",
+    setup_source_other: "その他",
+    setup_source_new: "新しく始めたい",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "以前のメールアドレス",
+    setup_source_private: "お使いの端末上で確認します。",
+    setup_guide_skip: "やり方はわかっています",
+    setup_guide_show: "手順を見る",
+    setup_guide_open: "{{provider}} を開く",
+    setup_guide_next: "次へ",
+    setup_guide_step: "ステップ {{current}}/{{total}}",
+    setup_guide_two_title: "2 段階認証プロセスを有効にする",
+    setup_guide_two_body: "Aster がメールをコピーする前に、Google で有効にする必要があります。すでに有効な場合は「次へ」を選択してください。",
+    setup_guide_sign_in: "{{provider}} にログインします",
+    setup_guide_two_select: "「2 段階認証プロセスを有効にする」を選択します",
+    setup_guide_two_return: "手順に沿って設定し、ここに戻ります",
+    setup_guide_code_title: "{{provider}} でコードを取得する",
+    setup_guide_code_body: "このコードは「アプリパスワード」と呼ばれます。普段のパスワードを使わずに、Aster がメールをコピーできます。",
+    setup_guide_gmail_create: "アプリ名に「Aster」と入力し、「作成」を選択します",
+    setup_guide_yahoo_create: "「外部接続」で「アプリパスワードを作成」を選択します",
+    setup_guide_yahoo_generate: "「Aster」と入力し、「パスワードを生成」を選択します",
+    setup_guide_icloud_open: "「アプリ用パスワード」を選択します",
+    setup_guide_icloud_generate: "「アプリ用パスワードを生成」を選択し、「Aster」と入力します",
+    setup_guide_copy: "コードをコピーします",
+    setup_guide_example: "例: 「{{example}}」",
+    setup_guide_missing: "見つからない場合、アカウントでアプリパスワードを使えない可能性があります。代わりにメールファイルを使用できます。",
+    setup_guide_export_title: "{{provider}} からメールをダウンロードする",
+    setup_guide_export_body: "この手順にはパソコンが必要です。",
+    setup_guide_proton_get: "Proton Mail のエクスポートツールをダウンロードして開きます",
+    setup_guide_proton_run: "ログインし、「B」と入力して Enter キーを押し、次に「yes」と入力して Enter キーを押します",
+    setup_guide_proton_files: "完了したら、そのパソコンの Aster で EML ファイルをインポートします",
+    setup_guide_proton_button: "エクスポートツールを入手",
+    setup_guide_other_find: "以前のメールの設定で「エクスポート」または「ダウンロード」を探します",
+    setup_guide_other_format: "形式を選べる場合は、MBOX または EML を選択します",
+    setup_guide_other_choose: "ダウンロードが完了したら、ここでファイルを選択します",
+    setup_guide_outlook_body: "Microsoft にログインし、「承諾」を選択してください。Aster が以前のメールをコピーします。",
+    setup_bring_title: "以前のメールを移行する",
+    setup_bring_old_provider: "以前のプロバイダ",
+    setup_bring_sign_in: "{{provider}}でサインイン",
+    setup_bring_sign_in_body: "{{provider}}の以前のメールをAsterにコピーします。",
+    setup_bring_file: "メールファイルを選択",
+    setup_bring_file_body: "{{provider}}から書き出したメール（MBOXまたはEMLファイル）をアップロードします。",
+    setup_bring_started: "インポートを開始しました。バックグラウンドで実行されます。",
+    setup_bring_storage: "メールは{{total}} GBあります。新しいものから10 GBを先に移行します。残りの{{rest}} GBを移行するにはアップグレードしてください。",
+    setup_bring_see_plans: "プランを見る",
+    setup_bring_not_now: "今はしない",
+    setup_bring_change: "別のプロバイダを選択",
+    setup_import_progress: "{{total}}件中{{done}}件をインポート中",
+    setup_bring_email: "{{provider}}のアドレス",
+    setup_bring_password_hint: "普段のパスワードはここでは使えません。",
+    setup_bring_connect: "{{provider}}を接続",
+    setup_bring_limit:
+      "ご利用のプランでは、これ以上アカウントを接続できません。代わりにメールファイルを選択できます。",
+    setup_bring_sign_in_failed: "アカウントを接続できませんでした。もう一度お試しください。",
+    setup_bring_password_refused:
+      "このパスワードは受け付けられませんでした。アプリパスワードを作成して、ここに貼り付けてください。",
+    setup_bring_failed: "接続できませんでした。アドレスとアプリパスワードを確認して、もう一度お試しください。",
+    setup_bring_popup: "ブラウザがサインイン画面をブロックしました。ポップアップを許可して、もう一度お試しください。",
+    setup_import_starting: "インポートを開始しています",
+    setup_import_done: "インポートが完了しました",
+    setup_mode_title: "{{provider}}からどのメールを取り込みますか？",
+    setup_mode_all: "すべてのメール",
+    setup_mode_all_tip: "以前のメールと新着メール。",
+    setup_mode_new: "新着メールのみ",
+    setup_mode_new_tip: "これから届くメール。",
+    setup_mode_done: "{{provider}}に接続しました",
+    setup_import_failed: "インポートが停止しました。再開するには、もう一度接続してください。",
+    setup_mail_title: "メールを設定する",
+    setup_stage_keys: "暗号化キーを作成しています",
+    setup_stage_lock: "パスワードで鍵を保護しています",
+    setup_stage_inbox: "受信トレイを準備しています",
+    setup_mail_subtitle: "おすすめの設定です。自由に変更できます。",
+    setup_mail_images: "リモート画像をブロック",
+    setup_mail_images_tip: "メールを開いたことが送信者に知られません。",
+    setup_mail_notify: "通知",
+    setup_mail_notify_tip: "新着メールをお知らせします。",
+    setup_mail_conversation: "スレッド表示",
+    setup_mail_conversation_tip: "返信は最初のメールとまとめて表示されます。",
+    setup_mail_undo: "送信取り消し",
+    setup_mail_undo_tip: "送信後に間違いを取り消せます。",
+    setup_mail_seconds: "{{count}}秒",
+    setup_mail_signature: "署名",
+    setup_mail_signature_tip: "送信するすべてのメールの末尾に署名を追加します。",
+    setup_mail_two_factor: "2段階サインイン",
+    setup_mail_two_factor_tip: "ログイン時にコードを確認します。",
+    setup_mail_two_factor_now: "今すぐ設定",
+    setup_alias_title: "エイリアス",
+    setup_alias_count: "{{limit}}件中{{used}}件を使用中",
+    setup_alias_help: "エイリアスは、ショップやサイト用の別のアドレスです。",
+    setup_alias_own: "自分で作成",
+    setup_mail_later: "これらは「設定」でいつでも変更できます。",
+    setup_mail_continue: "この設定を使う",
     onboarding_address_label: "Aster アドレス",
     onboarding_address_subtitle:
       "アドレスを選んでください。1 つの Aster アカウントで、すべての Aster サービスを利用できます。",
@@ -14494,7 +14609,7 @@ export const ja = {
       "すでにサインインしているデバイスで Aster Mail を開き、このリクエストを承認してください。",
     sign_in_number_label: "あなたの番号",
     sign_in_match_number:
-      "もう一方のデバイスで求められたら、この番号を入力して承認してください。",
+      "スマートフォンまたは承認済みの別のデバイスで Aster Mail を開き、この番号を入力してください。",
     sign_in_starting: "リクエストを開始しています…",
     sign_in_completing:
       "サインインが承認されたので、Aster がサインインを進めています…",
@@ -14811,7 +14926,6 @@ export const ja = {
       "心当たりがない場合は、今すぐ取り消してアカウントを保護してください。",
     held_progress_label: "待機期間",
     setup_hold_scopes_title: "保留する変更",
-    sign_in_waiting_chip: "承認を待っています",
     panic_will_sign_out:
       "新しいセッションと未承認のセッションをすべてサインアウト",
     panic_will_remove_devices:
@@ -14926,8 +15040,6 @@ export const ja = {
     error_veto_invalid:
       "このレスキューはすでに完了したか停止されたため、停止できません。",
     error_offline: "オフラインです。接続を確認して、もう一度お試しください。",
-    sign_in_where_to_approve:
-      "リクエストは、スマートフォンなどの承認済みデバイスの Aster Mail に表示されます。そこで Aster Mail を開いて承認してください。",
     sign_in_paused_until:
       "試行回数が多すぎるため、このリクエストは {{time}} まで一時停止されています。",
     sign_in_again: "もう一度サインイン",

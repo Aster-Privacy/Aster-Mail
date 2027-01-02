@@ -34,8 +34,11 @@ import {
   abuse_message_key,
   build_registration_ratchet_fields,
   publish_registration_prekey_bundle,
+  read_resume_state,
   register_error_message,
 } from "./use_registration";
+
+import { REGISTRATION_RESUME_KEY } from "@/lib/registration_resume";
 
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
@@ -179,6 +182,31 @@ describe("registration prekey bundle", () => {
 const fake_t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}:${JSON.stringify(params)}` : key;
 
+describe("unfinished setup after a reload", () => {
+  const saved = (mail_source: unknown) =>
+    sessionStorage.setItem(
+      REGISTRATION_RESUME_KEY,
+      JSON.stringify({ step: "bring_mail", username: "lucas", mail_source }),
+    );
+
+  it("returns to the same step with the chosen provider", () => {
+    saved("gmail");
+    expect(read_resume_state()).toMatchObject({
+      step: "bring_mail",
+      username: "lucas",
+      mail_source: "gmail",
+    });
+  });
+
+  it("keeps the step when the saved provider is not one we know", () => {
+    saved("nope");
+    expect(read_resume_state()).toMatchObject({
+      step: "bring_mail",
+      mail_source: null,
+    });
+  });
+});
+
 describe("registration block messages", () => {
   it("maps each block kind to its own message", () => {
     expect(abuse_message_key("device")).toBe("auth.abuse_blocked_device");
@@ -203,7 +231,11 @@ describe("registration block messages", () => {
   it("translates known register error codes instead of the server text", () => {
     expect(
       register_error_message(
-        { error: "raw", code: "SERVER_ERROR", server_code: "SERVICE_UNAVAILABLE" },
+        {
+          error: "raw",
+          code: "SERVER_ERROR",
+          server_code: "SERVICE_UNAVAILABLE",
+        },
         fake_t,
       ),
     ).toBe("auth.sign_up_temporarily_unavailable");
@@ -220,8 +252,17 @@ describe("registration block messages", () => {
       ),
     ).toBe("settings.fam_kids_claim_invalid_title");
     expect(
-      register_error_message({ error: "raw", code: "RATE_LIMIT_EXCEEDED" }, fake_t),
+      register_error_message(
+        { error: "raw", code: "RATE_LIMIT_EXCEEDED" },
+        fake_t,
+      ),
     ).toBe("errors.rate_limited");
+    expect(
+      register_error_message(
+        { error: "Bad Gateway", code: "SERVER_ERROR" },
+        fake_t,
+      ),
+    ).toBe("auth.sign_up_temporarily_unavailable");
     expect(register_error_message({ error: "kept" }, fake_t)).toBe("kept");
     expect(register_error_message({}, fake_t)).toBe("auth.registration_failed");
   });

@@ -37,6 +37,10 @@ import {
   publish_owner_is_current,
 } from "@/services/crypto/publish_owner";
 import {
+  allow_key_publish_request,
+  publish_key_with_request,
+} from "@/services/crypto/key_publish_request";
+import {
   adopt_refreshed_vault,
   fetch_refreshed_vault,
 } from "@/services/crypto/vault_refresh";
@@ -96,6 +100,7 @@ export async function ensure_pgp_key_published(options?: {
   const account_id = account?.user?.id;
 
   if (!account_id) return "skipped";
+  if (options?.force) allow_key_publish_request(account_id);
   if (!options?.force && attempted_account_ids.has(account_id)) {
     return "skipped";
   }
@@ -428,6 +433,12 @@ async function heal_identity_key(
       armored_identity_key,
       passphrase,
       owner_user_id,
+      (pgp_key_data) =>
+        publish_key_with_request({
+          pgp_key_data,
+          identity_key: armored_identity_key,
+          owner_user_id,
+        }),
     );
   }
   if (state === "expired") {
@@ -466,10 +477,21 @@ async function identity_key_state(
     : "publishable";
 }
 
+type KeyPublisher = (pgp_key_data: Record<string, unknown>) => Promise<boolean>;
+
+async function publish_key_once(
+  pgp_key_data: Record<string, unknown>,
+): Promise<boolean> {
+  const result = await republish_pgp_key(pgp_key_data);
+
+  return result.data?.success === true;
+}
+
 export async function republish_identity_key(
   armored_identity_key: string,
   passphrase: string,
   owner_user_id: string | null,
+  publish: KeyPublisher = publish_key_once,
 ): Promise<boolean> {
   const openpgp = await load_openpgp();
 
@@ -493,11 +515,7 @@ export async function republish_identity_key(
 
     if (!(await publish_owner_is_current(owner_user_id))) return false;
 
-    const result = await republish_pgp_key(
-      pgp_key_data as unknown as Record<string, unknown>,
-    );
-
-    return result.data?.success === true;
+    return await publish(pgp_key_data as unknown as Record<string, unknown>);
   } catch {
     return false;
   }

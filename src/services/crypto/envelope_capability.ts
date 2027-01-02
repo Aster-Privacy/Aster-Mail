@@ -27,7 +27,11 @@ import {
 import { array_to_base64, base64_to_array } from "./base64";
 import { note_account_bound_start } from "./handshake_keys/account_bound_start";
 import { get_vault_from_memory } from "./memory_key_store";
-import { RECOVERY_LANE_CAPABILITY_VERSION } from "./ratchet_lane_key_store";
+import {
+  KEYED_LANE_CAPABILITY_VERSION,
+  is_lane_version_known,
+  readable_lane_version,
+} from "./ratchet_lane_key_store";
 import {
   derive_pq_identity_from_seed,
   resolve_pq_identity_secret,
@@ -76,11 +80,14 @@ export interface EnvelopeCapabilityDeps {
     address_identity_version: number,
     bound_envelope_version: number,
     stored_key_version: number,
+    recovery_lane_version: number,
     held_identity?: HeldIdentity | null,
   ) => Promise<EnvelopeCapabilityResult | null>;
   platform: () => string;
   identity_fingerprint: () => Promise<string | null>;
   pq_identity_fingerprint: () => Promise<string | null>;
+  recovery_lane_version: () => Promise<number>;
+  lane_version_is_known?: () => boolean;
   one_time_prekeys_readable?: () => Promise<boolean>;
   account_bound_published?: () => Promise<boolean>;
   vault_marker?: (user_id: string) => string;
@@ -130,6 +137,7 @@ async function post_capability(
   address_identity_version: number,
   bound_envelope_version: number,
   stored_key_version: number,
+  recovery_lane_version: number,
   held_identity?: HeldIdentity | null,
 ): Promise<EnvelopeCapabilityResult | null> {
   const response = await api_client.post<EnvelopeCapabilityResult>(
@@ -148,7 +156,7 @@ async function post_capability(
       stored_field_version: ENVELOPE_CAPABILITY_STORED_FIELD_VERSION,
       ratchet_sync_version: RATCHET_SYNC_VERSION_BOUND,
       recovery_backup_version: RECOVERY_BACKUP_VERSION_BOUND,
-      recovery_lane_version: RECOVERY_LANE_CAPABILITY_VERSION,
+      recovery_lane_version,
       ...(held_identity
         ? {
             held_identity_key_sha256: held_identity.identity_key_sha256,
@@ -252,6 +260,8 @@ const default_deps: EnvelopeCapabilityDeps = {
   platform: current_platform,
   identity_fingerprint: current_identity_fingerprint,
   pq_identity_fingerprint: current_pq_identity_fingerprint,
+  recovery_lane_version: readable_lane_version,
+  lane_version_is_known: is_lane_version_known,
   one_time_prekeys_readable: current_one_time_prekeys_readable,
   account_bound_published: current_account_bound_published,
 };
@@ -306,7 +316,10 @@ export async function report_envelope_capability_if_due(
   );
   const bound_marker = String(ENVELOPE_CAPABILITY_BOUND_VERSION);
   const stored_key_marker = `${ENVELOPE_CAPABILITY_STORED_KEY_VERSION}.${ENVELOPE_CAPABILITY_STORED_FIELD_VERSION}`;
-  const lane_marker = String(RECOVERY_LANE_CAPABILITY_VERSION);
+  const recovery_lane_version = await deps
+    .recovery_lane_version()
+    .catch(() => KEYED_LANE_CAPABILITY_VERSION);
+  const lane_marker = String(recovery_lane_version);
   const reported_x3dh_version = await resolve_reported_x3dh_version(
     deps.one_time_prekeys_readable,
     deps.account_bound_published,
@@ -328,6 +341,9 @@ export async function report_envelope_capability_if_due(
     last_x3dh = "",
     last_vault = "",
   ] = (deps.read(LAST_REPORTED_PREFIX + user_id) ?? "").split("|");
+  const is_lane_current =
+    lane_marker === last_lane ||
+    (last_lane !== "" && deps.lane_version_is_known?.() === false);
   const last = Number(last_at);
   const elapsed = now - last;
 
@@ -339,7 +355,7 @@ export async function report_envelope_capability_if_due(
     address_identity_marker === last_address_identity &&
     bound_marker === last_bound &&
     stored_key_marker === last_stored_key &&
-    lane_marker === last_lane &&
+    is_lane_current &&
     x3dh_marker === last_x3dh &&
     vault_marker === last_vault &&
     Number.isFinite(last) &&
@@ -379,6 +395,7 @@ export async function report_envelope_capability_if_due(
       ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION,
       ENVELOPE_CAPABILITY_BOUND_VERSION,
       ENVELOPE_CAPABILITY_STORED_KEY_VERSION,
+      recovery_lane_version,
       held_identity,
     )
     .catch(() => null);
@@ -397,4 +414,42 @@ export async function report_envelope_capability_if_due(
   }
 
   return result;
+}
+
+export function report_again_after(user_id: string, wait_ms: number): void {
+  const key = LAST_REPORTED_PREFIX + user_id;
+  const [last_at, ...fields] = (browser_read(key) ?? "").split("|");
+
+  if (!last_at) return;
+
+  const due_from =
+    Date.now() - ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS + wait_ms;
+
+  browser_write(key, [due_from, ...fields].join("|"));
+}
+
+export async function report_lane_version_if_changed(
+  user_id: string,
+  deps: EnvelopeCapabilityDeps = default_deps,
+): Promise<boolean> {
+  let is_sent = true;
+  const post: EnvelopeCapabilityDeps["post"] = async (...report) => {
+    is_sent = false;
+
+    const result = await deps.post(...report);
+
+    is_sent = result?.success === true;
+
+    return result;
+  };
+  const result = await report_envelope_capability_if_due(user_id, false, {
+    ...deps,
+    post,
+  });
+
+  if (result?.success && !result.identity_verified) {
+    report_again_after(user_id, 0);
+  }
+
+  return is_sent;
 }

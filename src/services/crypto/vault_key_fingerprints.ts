@@ -96,11 +96,7 @@ export async function collect_vault_key_fingerprints(
         ? identity_public_from_jwk(previous.ratchet_identity_key)
         : null);
 
-    if (!previous_public) {
-      if (previous.ratchet_identity_key) return [];
-    } else {
-      public_keys.push(previous_public);
-    }
+    if (previous_public) public_keys.push(previous_public);
 
     if (previous.ratchet_pq_identity_public) {
       public_keys.push(previous.ratchet_pq_identity_public);

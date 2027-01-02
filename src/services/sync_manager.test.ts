@@ -44,11 +44,18 @@ vi.mock("@/services/low_network_state", () => ({
   is_low_network: () => false,
 }));
 
+const route = vi.hoisted(() => ({ is_auth: false }));
+
+vi.mock("@/stores/upgrade_store", () => ({
+  is_on_auth_route: () => route.is_auth,
+}));
+
 vi.mock("@/hooks/mail_events", () => ({
   emit_mail_changed: vi.fn(),
   emit_refresh_requested: vi.fn(),
 }));
 
+import { show_toast } from "@/components/toast/simple_toast";
 import {
   get_sync_progress_state,
   is_syncing,
@@ -147,4 +154,37 @@ describe("sync_manager polling lifecycle", () => {
     expect(get_sync_progress).toHaveBeenCalledTimes(3);
     expect(is_syncing("acct")).toBe(true);
   });
+});
+
+describe("messages during sign-up", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(show_toast).mockClear();
+    get_sync_progress.mockReset();
+  });
+
+  afterEach(() => {
+    route.is_auth = false;
+    stop_all_sync_polling();
+    vi.useRealTimers();
+  });
+
+  it.each(["complete", "error"])(
+    "leaves a %s import to the sign-up page",
+    async (status) => {
+      get_sync_progress.mockResolvedValue({
+        data: { ...syncing_result(100).data, status },
+      });
+      route.is_auth = true;
+      start_sync_polling("signup", "token");
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(show_toast).not.toHaveBeenCalled();
+      expect(get_sync_progress_state("signup")?.status).toBe(status);
+
+      route.is_auth = false;
+      start_sync_polling("signup", "token");
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(show_toast).toHaveBeenCalledTimes(1);
+    },
+  );
 });

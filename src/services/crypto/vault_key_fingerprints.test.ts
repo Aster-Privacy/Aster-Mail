@@ -116,12 +116,25 @@ describe("collect_vault_key_fingerprints", () => {
     expect(fingerprints).toEqual([]);
   });
 
-  it("attests nothing when a retired identity key cannot be fingerprinted", async () => {
-    const fingerprints = await collect_vault_key_fingerprints({
+  it("leaves out only a retired identity key that cannot be fingerprinted", async () => {
+    const encode = (fill: number) =>
+      btoa(String.fromCharCode(...new Uint8Array(65).fill(fill)));
+    const readable = {
+      ratchet_identity_key: "old_private",
+      ratchet_identity_public: encode(3),
+      ratchet_signed_prekey: "old_signed",
+      ratchet_signed_prekey_public: "old_public",
+    };
+    const vault = {
       ...base_vault(),
-      ratchet_identity_public: btoa(
-        String.fromCharCode(...new Uint8Array(65).fill(1)),
-      ),
+      ratchet_identity_public: encode(1),
+    };
+    const expected = await collect_vault_key_fingerprints({
+      ...vault,
+      ratchet_previous_keys: [readable],
+    });
+    const fingerprints = await collect_vault_key_fingerprints({
+      ...vault,
       ratchet_previous_keys: [
         {
           ratchet_identity_key: JSON.stringify({
@@ -132,10 +145,12 @@ describe("collect_vault_key_fingerprints", () => {
           ratchet_signed_prekey: "old_signed",
           ratchet_signed_prekey_public: "old_public",
         },
+        readable,
       ] as unknown as EncryptedVault["ratchet_previous_keys"],
     });
 
-    expect(fingerprints).toEqual([]);
+    expect(expected).toHaveLength(2);
+    expect(fingerprints).toEqual(expected);
   });
 
   it("reports nothing when the vault holds no ratchet public keys", async () => {

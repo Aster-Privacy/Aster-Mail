@@ -23,6 +23,11 @@ import {
   extract_username_from_email,
   get_recipient_public_key,
 } from "./api/keys";
+import {
+  file_key_review,
+  is_account_key_unproven,
+} from "./account_key_standing";
+import type { OwnerPinOrigin } from "./crypto/owner_pin_order";
 import { is_internal_recipient } from "./recipient_classification";
 import {
   create_error,
@@ -38,7 +43,16 @@ import {
   type IdentityPinPresence,
 } from "./crypto/ratchet_identity_pin";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
-import { get_peer_identity_event } from "./crypto/ratchet_verification_status";
+import {
+  is_account_key_only_from_mail,
+  is_contact_history_readable,
+  unpinned_sender_refusal,
+  type SenderHistoryRefusal,
+} from "./crypto/sender_history_refusal";
+import {
+  get_peer_identity_event,
+  record_peer_identity_event,
+} from "./crypto/ratchet_verification_status";
 
 import {
   is_ghost_email,
@@ -95,20 +109,109 @@ export function identity_pin_before_send(
   return identity_pin_presence(recipient.trim().toLowerCase());
 }
 
+export function sender_history_before_send(
+  recipient: string,
+): Promise<SenderHistoryRefusal> {
+  return unpinned_sender_refusal(recipient.trim().toLowerCase());
+}
+
+async function refuse_known_sender(
+  recipient: string,
+  refusal: SenderHistoryRefusal,
+): Promise<void> {
+  if (refusal === null) return;
+
+  const errors = get_active_translations().errors;
+
+  if (refusal === "unreadable") {
+    throw create_error("encryption_failed", errors.recipient_key_unreadable);
+  }
+
+  record_peer_identity_event(recipient, "untrusted");
+
+  throw create_error("encryption_failed", errors.recipient_key_untrusted);
+}
+
+async function account_key_refusal(
+  recipient: string,
+  owner_pinned: boolean,
+  history: SenderHistoryRefusal,
+): Promise<SenderHistoryRefusal> {
+  if (history === null) return null;
+
+  const pin_id = recipient.trim().toLowerCase();
+
+  if (owner_pinned) {
+    return (await is_account_key_only_from_mail(pin_id)) ? history : null;
+  }
+
+  return (await lookup_owner_key_pin(pin_id)) === "unreadable"
+    ? "unreadable"
+    : history;
+}
+
+export async function known_sender_refusal(
+  recipient: string,
+  has_session = false,
+): Promise<SenderHistoryRefusal> {
+  if ((await identity_pin_before_send(recipient)) !== "absent") return null;
+
+  return account_key_refusal(
+    recipient,
+    await owner_key_pinned_before_send(recipient),
+    (await sender_history_before_send(recipient)) ??
+      (has_session ? "drift" : null),
+  );
+}
+
+export async function assert_account_key_proven(
+  recipient: string,
+): Promise<void> {
+  if (!(await is_account_key_unproven(recipient))) return;
+
+  const pin_id = recipient.trim().toLowerCase();
+
+  await flag_recipient_untrusted(pin_id);
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.recipient_key_untrusted,
+  );
+}
+
 export async function assert_pgp_fallback_allowed(
   recipient: string,
   owner_pinned_before_send: boolean | undefined,
   identity_before_send: IdentityPinPresence | undefined,
+  history_before_send?: SenderHistoryRefusal,
 ): Promise<void> {
   const owner_pinned =
     owner_pinned_before_send ?? (await owner_key_pinned_before_send(recipient));
-
-  if (owner_pinned) return;
-
   const presence =
     identity_before_send ?? (await identity_pin_before_send(recipient));
 
-  if (presence === "absent") return;
+  if (presence === "absent") {
+    const history =
+      history_before_send === undefined
+        ? await sender_history_before_send(recipient)
+        : history_before_send;
+
+    const refusal = await account_key_refusal(recipient, owner_pinned, history);
+
+    if (
+      refusal === "drift" &&
+      (await sender_history_before_send(recipient)) === null
+    ) {
+      await flag_recipient_untrusted(recipient.trim().toLowerCase());
+    }
+
+    return refuse_known_sender(recipient, refusal);
+  }
+
+  const pin_id = recipient.trim().toLowerCase();
+  const downgraded = get_peer_identity_event(pin_id)?.event === "downgraded";
+
+  if (owner_pinned) return;
 
   const errors = get_active_translations().errors;
   const message =
@@ -117,12 +220,8 @@ export async function assert_pgp_fallback_allowed(
       : presence === "unreadable"
         ? errors.recipient_key_unreadable
         : errors.key_trust_check_failed;
-  const pin_id = recipient.trim().toLowerCase();
 
-  if (
-    presence === "present" &&
-    get_peer_identity_event(pin_id)?.event === "downgraded"
-  ) {
+  if (presence === "present" && downgraded) {
     await flag_recipient_untrusted(pin_id);
   }
 
@@ -133,19 +232,24 @@ export async function assert_owner_key_trusted(
   recipient: string,
   armored_public_key: string,
   pinned_before_send?: boolean,
+  origin: OwnerPinOrigin = "later",
 ): Promise<void> {
   const pin_id = recipient.trim().toLowerCase();
 
-  const status = await check_owner_key_pin(pin_id, armored_public_key).catch(
-    (caught) => {
-      if (!(caught instanceof RecipientPinUnreadableError)) throw caught;
+  const status = await check_owner_key_pin(
+    pin_id,
+    armored_public_key,
+    undefined,
+    true,
+    origin,
+  ).catch((caught) => {
+    if (!(caught instanceof RecipientPinUnreadableError)) throw caught;
 
-      throw create_error(
-        "encryption_failed",
-        get_active_translations().errors.recipient_key_unreadable,
-      );
-    },
-  );
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unreadable,
+    );
+  });
 
   if (status === "ok" && pinned_before_send === false) {
     throw create_error(
@@ -179,9 +283,26 @@ export async function assert_owner_key_confirmed(
   );
 }
 
+async function assert_contact_history_readable(
+  recipient: string,
+): Promise<void> {
+  const pin_id = recipient.trim().toLowerCase();
+
+  const saved = await lookup_owner_key_pin(pin_id);
+
+  if (saved !== null && saved !== "unreadable") return;
+  if (saved === null && (await is_contact_history_readable(pin_id))) return;
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.recipient_key_unreadable,
+  );
+}
+
 async function fetch_recipient_public_key(
   recipient: string,
   first_contact: boolean,
+  origin: OwnerPinOrigin,
 ): Promise<string> {
   const username = await resolve_username_for_key_lookup(recipient);
 
@@ -202,9 +323,21 @@ async function fetch_recipient_public_key(
     throw missing_recipient_key_error(recipient, key_response);
   }
 
-  await assert_owner_key_trusted(recipient, key_response.data.public_key);
+  await assert_contact_history_readable(recipient);
+  await assert_owner_key_trusted(
+    recipient,
+    key_response.data.public_key,
+    undefined,
+    origin,
+  );
 
   if (!first_contact) await assert_owner_key_confirmed(recipient);
+  if ((await file_key_review(recipient)) !== "none") {
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unconfirmed,
+    );
+  }
 
   return key_response.data.public_key;
 }
@@ -212,6 +345,7 @@ async function fetch_recipient_public_key(
 export async function fetch_internal_public_keys(
   recipients: string[],
   first_contacts: ReadonlySet<string> = new Set(),
+  origin: OwnerPinOrigin = "later",
 ): Promise<string[]> {
   const internal_recipients = recipients.filter(is_internal_recipient);
   const public_keys: string[] = [];
@@ -221,6 +355,7 @@ export async function fetch_internal_public_keys(
       await fetch_recipient_public_key(
         recipient,
         first_contacts.has(recipient.trim().toLowerCase()),
+        origin,
       ),
     );
   }

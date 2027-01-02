@@ -33,8 +33,9 @@ vi.mock("@/lib/i18n/context", () => ({
   }),
 }));
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 function state(patch: Partial<GuardSignInState> = {}): GuardSignInState {
   return {
@@ -65,8 +66,8 @@ function render(s: GuardSignInState) {
 }
 
 function button(text: string): HTMLButtonElement {
-  const found = Array.from(container.querySelectorAll("button")).find(
-    (b) => b.textContent?.includes(text),
+  const found = Array.from(container.querySelectorAll("button")).find((b) =>
+    b.textContent?.includes(text),
   );
 
   if (!found) throw new Error(`no button ${text}`);
@@ -106,6 +107,16 @@ describe("GuardWaitingScreen", () => {
       container.querySelector('[data-testid="guard_number"]')?.textContent,
     ).toBe("07");
     expect(container.textContent).toContain("guard.sign_in_match_number");
+  });
+
+  it("shows the number as plain text with one instruction", () => {
+    render(state({ number: 42 }));
+    const number = container.querySelector('[data-testid="guard_number"]');
+    const instruction = "guard.sign_in_match_number";
+
+    expect(number?.children.length).toBe(0);
+    expect(number?.textContent).toBe("42");
+    expect(container.textContent?.split(instruction).length).toBe(2);
   });
 
   it("shows a starting note before the number exists", () => {
@@ -176,9 +187,7 @@ describe("GuardWaitingScreen", () => {
       "guard.sign_in_no_approver_title",
     );
     expect(container.textContent).not.toContain("guard.sign_in_waiting_title");
-    expect(container.textContent).not.toContain(
-      "guard.sign_in_where_to_approve",
-    );
+    expect(container.textContent).not.toContain("guard.sign_in_match_number");
   });
 
   it("keeps the approval title when a device can approve", () => {
@@ -245,7 +254,7 @@ describe("GuardWaitingScreen", () => {
 
   it("says where to approve the request", () => {
     render(state({ phase: "waiting", number: 42 }));
-    expect(container.textContent).toContain("guard.sign_in_where_to_approve");
+    expect(container.textContent).toContain("guard.sign_in_match_number");
   });
 
   it("shows when a started rescue finishes", () => {

@@ -372,14 +372,15 @@ describe("contact known only from received mail", () => {
     expect(await get_recipient_identity_status(CONTACT)).toBe("unchanged");
   });
 
-  it("keeps a second send with attachments open to that contact", async () => {
+  it("asks before attachments and keeps text open to that contact", async () => {
     await settle_mail_signed_by(first_owner);
     await publish(first_owner, first_keys);
+    h.bundle = { ...(h.bundle as object), x3dh_max_version: 3 };
     expect(await send("one")).not.toBeNull();
 
     await expect(
       attachment_first_contacts([CONTACT], SENDER),
-    ).resolves.toEqual(new Set());
+    ).rejects.toThrow();
     await expect(assert_owner_key_confirmed(CONTACT)).resolves.toBeUndefined();
     expect(await send("two")).not.toBeNull();
     expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");

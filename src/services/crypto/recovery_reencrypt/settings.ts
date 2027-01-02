@@ -25,18 +25,20 @@ import type { BlockedSenderResponse } from "@/services/api/blocked_senders";
 import type { AllowedSenderResponse } from "@/services/api/allowed_senders";
 
 import { base64_to_array } from "../base64";
+import { open_resealed_or_legacy } from "../reseal_mark";
 
 import { re_encrypt_collection } from "./key_helpers";
 
 import {
   block_sender,
   bulk_unblock_senders_by_tokens,
+  generate_sender_token as generate_blocked_token,
   parse_block_mode,
-  type BlockMode,
 } from "@/services/api/blocked_senders";
 import {
   allow_sender,
   bulk_remove_allowed_senders_by_tokens,
+  generate_sender_token as generate_allowed_token,
 } from "@/services/api/allowed_senders";
 import {
   delete_all_recent_recipients,
@@ -91,8 +93,92 @@ export async function re_encrypt_templates(
 
 const ALLOWED_SENDERS_PAGE_SIZE = 500;
 
+interface SenderRow {
+  sender_token: string;
+  encrypted_sender_data: string;
+  sender_data_nonce: string;
+  is_domain: boolean;
+}
+
+interface SenderText {
+  email: string;
+  name?: string;
+}
+
+async function open_sender(
+  row: SenderRow,
+  key: CryptoKey,
+): Promise<SenderText | null> {
+  try {
+    const plaintext = await open_resealed_or_legacy(
+      key,
+      base64_to_array(row.sender_data_nonce),
+      base64_to_array(row.encrypted_sender_data),
+    );
+    const parsed = JSON.parse(new TextDecoder().decode(plaintext));
+
+    return typeof parsed.email === "string" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function move_sender_rows<Row extends SenderRow>(
+  rows: Row[],
+  old_aes: CryptoKey,
+  new_aes: CryptoKey,
+  token_of: (email: string, is_domain: boolean) => Promise<string>,
+  save: (row: Row, text: SenderText) => Promise<{ error?: string }>,
+  remove: (tokens: string[]) => Promise<{ error?: string }>,
+): Promise<boolean> {
+  const current = new Set<string>();
+  const waiting: Array<{ row: Row; text: SenderText }> = [];
+  const moved: string[] = [];
+  let ok = true;
+
+  for (const row of rows) {
+    const text = await open_sender(row, old_aes);
+
+    if (text) {
+      waiting.push({ row, text });
+    } else if (await open_sender(row, new_aes)) {
+      current.add(row.sender_token);
+    } else {
+      ok = false;
+    }
+  }
+
+  for (const { row, text } of waiting) {
+    try {
+      const token = await token_of(text.email, row.is_domain);
+
+      if (!current.has(token)) {
+        const saved = await save(row, text);
+
+        if (saved.error) {
+          ok = false;
+          continue;
+        }
+
+        current.add(token);
+      }
+
+      if (!current.has(row.sender_token)) moved.push(row.sender_token);
+    } catch {
+      ok = false;
+    }
+  }
+
+  if (moved.length === 0) return ok;
+
+  const removed = await remove(moved).catch(() => null);
+
+  return ok && !!removed && !removed.error;
+}
+
 export async function re_encrypt_blocked_senders(
   old_aes: CryptoKey,
+  new_aes: CryptoKey,
 ): Promise<boolean> {
   const resp = await api_client.get<{
     blocked_senders: BlockedSenderResponse[];
@@ -101,66 +187,24 @@ export async function re_encrypt_blocked_senders(
 
   if (resp.error || !resp.data) return false;
 
-  if (resp.data.blocked_senders.length === 0) return true;
+  const is_blocked = (row: BlockedSenderResponse): boolean =>
+    parse_block_mode(row) === "block";
+  const rows = resp.data.blocked_senders;
 
-  const decrypted: Array<{
-    email: string;
-    name?: string;
-    mode: BlockMode;
-    is_domain: boolean;
-  }> = [];
-
-  let ok = true;
-
-  for (const item of resp.data.blocked_senders) {
-    try {
-      const ct = base64_to_array(item.encrypted_sender_data);
-      const iv = base64_to_array(item.sender_data_nonce);
-      const pt = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        old_aes,
-        ct,
-      );
-      const parsed = JSON.parse(new TextDecoder().decode(pt));
-
-      decrypted.push({
-        email: parsed.email,
-        name: parsed.name,
-        mode: parse_block_mode(item),
-        is_domain: item.is_domain,
-      });
-    } catch {
-      ok = false;
-      continue;
-    }
-  }
-
-  if (decrypted.length === 0) return ok;
-
-  const old_tokens = resp.data.blocked_senders.map((b) => b.sender_token);
-
-  const unblocked = await bulk_unblock_senders_by_tokens(old_tokens).catch(
-    () => null,
+  return move_sender_rows(
+    [...rows.filter(is_blocked), ...rows.filter((row) => !is_blocked(row))],
+    old_aes,
+    new_aes,
+    generate_blocked_token,
+    (row, text) =>
+      block_sender(text.email, text.name, parse_block_mode(row), row.is_domain),
+    bulk_unblock_senders_by_tokens,
   );
-
-  if (!unblocked || unblocked.error) ok = false;
-
-  for (const item of decrypted) {
-    const result = await block_sender(
-      item.email,
-      item.name,
-      item.mode,
-      item.is_domain,
-    ).catch(() => null);
-
-    if (!result || result.error) ok = false;
-  }
-
-  return ok;
 }
 
 export async function re_encrypt_allowed_senders(
   old_aes: CryptoKey,
+  new_aes: CryptoKey,
 ): Promise<boolean> {
   const allowed_senders: AllowedSenderResponse[] = [];
 
@@ -179,55 +223,14 @@ export async function re_encrypt_allowed_senders(
     if (page.data.allowed_senders.length < ALLOWED_SENDERS_PAGE_SIZE) break;
   }
 
-  if (allowed_senders.length === 0) return true;
-
-  const decrypted: Array<{
-    email: string;
-    name?: string;
-    is_domain: boolean;
-  }> = [];
-
-  let ok = true;
-
-  for (const item of allowed_senders) {
-    try {
-      const ct = base64_to_array(item.encrypted_sender_data);
-      const iv = base64_to_array(item.sender_data_nonce);
-      const pt = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        old_aes,
-        ct,
-      );
-      const parsed = JSON.parse(new TextDecoder().decode(pt));
-
-      decrypted.push({
-        email: parsed.email,
-        name: parsed.name,
-        is_domain: item.is_domain,
-      });
-    } catch {
-      ok = false;
-      continue;
-    }
-  }
-
-  if (decrypted.length === 0) return ok;
-
-  const old_tokens = allowed_senders.map((a) => a.sender_token);
-
-  const removed = await bulk_remove_allowed_senders_by_tokens(old_tokens).catch(
-    () => null,
+  return move_sender_rows(
+    allowed_senders,
+    old_aes,
+    new_aes,
+    generate_allowed_token,
+    (row, text) => allow_sender(text.email, text.name, row.is_domain),
+    bulk_remove_allowed_senders_by_tokens,
   );
-
-  if (!removed || removed.error) ok = false;
-
-  for (const item of decrypted) {
-    await allow_sender(item.email, item.name, item.is_domain).catch(() => {
-      ok = false;
-    });
-  }
-
-  return ok;
 }
 
 export async function re_encrypt_recent_recipients(

@@ -39,6 +39,8 @@ import {
   type LegacyDerivedKek,
   type RatchetKeySet,
 } from "./key_manager_core";
+import { private_key_ids, with_derived_publics } from "./private_key_copies";
+import { restorable_key_sets, restore_key_history } from "./recovered_key_sets";
 import { append_keks_to_list, serialize_kek_for_vault } from "./legacy_keks";
 import { base64_to_array } from "./base64";
 import { merge_set_aside_keks } from "./retired_storage_keks";
@@ -179,6 +181,7 @@ export interface PasswordRestoreResult {
   restored: number;
   incomplete: number;
   wrong_password: boolean;
+  no_room?: boolean;
 }
 
 const NO_PASSWORD_RESTORE: PasswordRestoreResult = {
@@ -288,6 +291,7 @@ async function restore_inactive_key_sets_now(
       restored === 0 &&
       incomplete === 0 &&
       (archived.wrong_password || repair_rejected),
+    ...(archived.no_room && { no_room: true }),
   };
 }
 
@@ -335,7 +339,7 @@ async function restore_archived_key_sets(
       }
 
       try {
-        recovered.push(retain_previous_ratchet_keys(old_vault));
+        recovered.push(restorable_key_sets(old_vault));
         recovered_keks.push(
           ...(await harvest_storage_keys(old_vault, old_password)),
         );
@@ -394,6 +398,7 @@ async function restore_archived_key_sets(
       restored: unlocked.length,
       incomplete: unlocked.length - absorbed.length,
       wrong_password: false,
+      ...(committed.dropped_ratchet_keys > 0 && { no_room: true }),
     };
   });
 }
@@ -403,6 +408,7 @@ export const RECOVERY_CODE_RATE_LIMITED = "recovery_code_rate_limited";
 export interface CodeRestoreResult {
   restored: number;
   incomplete: number;
+  no_room?: boolean;
 }
 
 export async function restore_inactive_key_sets_with_code(
@@ -497,7 +503,7 @@ async function restore_inactive_key_sets_with_code_now(
           unlocked_keys.set(locked, open);
         }
 
-        recovered.push(retain_previous_ratchet_keys(old_vault));
+        recovered.push(restorable_key_sets(old_vault));
         recovered_keks.push(...harvest_vault_storage_keys(old_vault));
         opened.push(key_set.inactive_vault_id);
         password_bound.push(!carries_master_key(old_vault));
@@ -545,6 +551,7 @@ async function restore_inactive_key_sets_with_code_now(
     return {
       restored: opened.length,
       incomplete: opened.length - absorbed.length,
+      ...(committed.dropped_ratchet_keys > 0 && { no_room: true }),
     };
   });
 }
@@ -566,6 +573,7 @@ export interface RecoveredKeyCommitResult {
   unreadable?: boolean;
   dropped_keks: number;
   dropped_ratchet_keys: number;
+  unchanged?: boolean;
   roundtrip_failed?: boolean;
 }
 
@@ -592,26 +600,23 @@ function holds_ratchet_sets(
   stored: EncryptedVault,
   needed: RatchetKeySet[],
 ): boolean {
-  const held = new Map(
-    dedupe_ratchet_keys(
-      stored.ratchet_previous_keys,
-      retain_previous_ratchet_keys(stored),
-    ).map((set) => [ratchet_key_set_id(set), set]),
-  );
+  const held = dedupe_ratchet_keys(
+    stored.ratchet_previous_keys?.map(with_derived_publics),
+    retain_previous_ratchet_keys(stored).map(with_derived_publics),
+  ).map((set) => ({ id: ratchet_key_set_id(set), set }));
 
-  return needed.every((set) => {
+  return needed.map(with_derived_publics).every((set) => {
     const id = ratchet_key_set_id(set);
 
-    if (id === null) return true;
+    if (id === null) return private_key_ids(set).length === 0;
 
-    const match = held.get(id);
-
-    return (
-      !!match &&
-      Object.entries(set).every(
-        ([field, value]) =>
-          !value || match[field as keyof RatchetKeySet] === value,
-      )
+    return held.some(
+      (match) =>
+        match.id === id &&
+        Object.entries(set).every(
+          ([field, value]) =>
+            !value || match.set[field as keyof RatchetKeySet] === value,
+        ),
     );
   });
 }
@@ -653,6 +658,30 @@ export function holds_recovered_keys(
   );
 }
 
+const RESTORED_LISTS = [
+  "previous_keys",
+  "legacy_identity_keys",
+  "legacy_keks",
+  "ratchet_previous_keys",
+  "set_aside_storage_keks",
+  "unswept_server_known_keks",
+] as const satisfies readonly (keyof EncryptedVault)[];
+
+function restores_nothing(
+  vault: EncryptedVault,
+  next_vault: EncryptedVault,
+): boolean {
+  return (
+    vault.identity_key === next_vault.identity_key &&
+    vault.signed_prekey_private === next_vault.signed_prekey_private &&
+    RESTORED_LISTS.every(
+      (field) =>
+        JSON.stringify(vault[field] ?? []) ===
+        JSON.stringify(next_vault[field] ?? []),
+    )
+  );
+}
+
 export async function commit_recovered_keys(
   commit: RecoveredKeyCommit,
 ): Promise<RecoveredKeyCommitResult> {
@@ -669,10 +698,7 @@ export async function commit_recovered_keys(
     harvested_entries,
   );
 
-  const ratchet_previous_keys = dedupe_ratchet_keys(
-    vault.ratchet_previous_keys,
-    ...commit.ratchet_groups,
-  );
+  const history = restore_key_history(vault, commit.ratchet_groups);
   const next_vault: EncryptedVault = {
     ...vault,
     identity_key: identity_keys.identity_key ?? vault.identity_key,
@@ -681,7 +707,7 @@ export async function commit_recovered_keys(
     previous_keys: identity_keys.previous_keys,
     legacy_identity_keys: identity_keys.legacy_identity_keys,
     legacy_keks: absorbed_keks.list,
-    ratchet_previous_keys,
+    ratchet_previous_keys: history.kept,
     vault_generation: next_vault_generation(user_id, vault),
   };
   const set_aside = merge_set_aside_keks(
@@ -697,6 +723,16 @@ export async function commit_recovered_keys(
   );
 
   if (unswept.length > 0) next_vault.unswept_server_known_keks = unswept;
+
+  if (history.missing.length > 0 && restores_nothing(vault, next_vault)) {
+    return {
+      written: true,
+      verified: false,
+      unchanged: true,
+      dropped_keks: absorbed_keks.dropped,
+      dropped_ratchet_keys: history.missing.length,
+    };
+  }
 
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
     next_vault,
@@ -741,7 +777,7 @@ export async function commit_recovered_keys(
     verified,
     unreadable: !stored,
     dropped_keks: absorbed_keks.dropped,
-    dropped_ratchet_keys: 0,
+    dropped_ratchet_keys: history.missing.length,
   };
 }
 

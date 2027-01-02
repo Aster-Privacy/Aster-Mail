@@ -1502,6 +1502,12 @@ export const en: Translations = {
       "{{email}} account key: now {{current}}, not confirmed before.",
     key_trust_identity_key_new_detail:
       "{{email}} identity key: now {{current}}, not confirmed before.",
+    key_trust_first_files_title: "Sending files for the first time",
+    key_trust_first_files_message:
+      "You haven't sent files to {{recipients}} from this device before. To check their encryption key first, compare the fingerprint with them another way. You can also continue without comparing.",
+    key_trust_earlier_contact_title: "Check the key before you send files",
+    key_trust_earlier_contact_message:
+      "To check the encryption key for {{recipients}}, compare the fingerprint with them another way. You can also continue without comparing. Aster Mail may ask this once for a contact you had before this update.",
     key_trust_unconfirmed_title: "Encryption key not confirmed",
     key_trust_unconfirmed_message:
       "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",
@@ -1509,6 +1515,8 @@ export const en: Translations = {
       "Current fingerprint for {{email}}: {{current}}.",
     key_trust_undated_detail:
       "The signing date of the new key for {{email}} can't be confirmed, but a key you saved earlier had one.",
+    key_trust_account_only_detail:
+      "{{email}} used Aster encryption in mail you received, but only an account key is published for them now.",
     key_trust_unsigned_detail:
       "This new key couldn't be confirmed with the account key you saved for {{email}}. This happens when a contact resets their account or renews their account keys, but someone else might also have published the key. Before you trust it, contact {{email}} another way and compare the key. If you trust it, an earlier safety number check no longer counts.",
     key_trust_unconfirmed_confirm: "Trust key",
@@ -1783,6 +1791,8 @@ export const en: Translations = {
       "That code didn't unlock any data. Enter a code you saved before the reset.",
     recover_data_partial:
       "Some of your earlier mail is unlocked. To unlock the rest, enter your previous password.",
+    recover_data_no_room:
+      "Some of your older data is unlocked. Your account has no room for the rest of your older keys, so they stay saved but locked.",
     recover_data_password_partial:
       "Some of your older data is unlocked. To unlock the rest, try another previous password, a recovery code, or a key file.",
     recover_data_rate_limited:
@@ -2106,14 +2116,14 @@ export const en: Translations = {
     print_email_title: "Email",
     save_recovery_codes_title: "Aster Mail recovery codes",
     save_recovery_codes_dialog: "Save recovery codes",
-    recovery_pdf_title: "Aster Mail recovery codes",
+    recovery_pdf_title: "Aster recovery codes",
     recovery_pdf_keep_safe: "KEEP THIS DOCUMENT SAFE AND SECURE",
     recovery_pdf_account: "Account:",
     recovery_pdf_generated: "Generated:",
     recovery_pdf_important_warning: "Important",
-    recovery_pdf_code_used_once: "Each recovery code can only be used ONCE",
+    recovery_pdf_code_used_once: "Each code works once.",
     recovery_pdf_store_secure:
-      "Store this document in a secure location (safe, safety deposit box)",
+      "Keep this page somewhere safe, such as a locked drawer.",
     recovery_pdf_no_digital: "Do NOT store digitally or share with anyone",
     recovery_pdf_unrecoverable:
       "Without these codes, no one can get you back into your account if you forget your password, and your encrypted mail would be lost for good.",
@@ -10939,6 +10949,8 @@ export const en: Translations = {
       "This device hasn't confirmed the encryption key for {{email}} yet. You can confirm it at any time.",
     recipient_identity_untrusted:
       "The encryption key for {{email}} changed, and the new key can't be confirmed. To send to this address, confirm the change with them another way, then choose Trust new key.",
+    recipient_identity_unverifiable:
+      "The keys published for {{email}} failed a signature check, so they can't be used. Try again later. If this continues, contact them another way.",
     recipient_identity_retired:
       "The encryption key offered for {{email}} is an older key that was replaced, so it can't be trusted. To send to this address, confirm their current key with them another way.",
     sender_identity_retired:
@@ -12438,7 +12450,7 @@ export const en: Translations = {
     setting_up_account: "Setting up your account",
     save_recovery_codes: "Save your recovery codes",
     store_codes_safely:
-      "Store these codes somewhere safe. They're the only way to recover your account if you forget your password.",
+      "Store these somewhere safe, such as a password manager or a printed copy. Each code works once.",
     download_key: "Download key",
     download_as_text: "Download as text",
     recovery_download_failed: "Couldn't download the file. Try again.",
@@ -12457,7 +12469,7 @@ export const en: Translations = {
       "By clicking Next above, you acknowledge that you have read and agree to Aster's",
     create_a_password: "Create a password",
     recommend_strong_password:
-      "Use at least 12 characters, with uppercase and lowercase letters and a number.",
+      "Use at least 12 characters, with uppercase and lowercase letters and a number",
     downloading: "Downloading...",
     copy_key: "Copy key",
     copy_codes: "Copy codes",
@@ -12504,7 +12516,7 @@ export const en: Translations = {
       "A recovery email is required to create an additional account. This helps protect all your accounts.",
     recovery_email_required_notice:
       "Recovery email is required to prevent spam.",
-    username_min_length: "Use at least 3 characters.",
+    username_min_length: "Use at least 3 characters",
     username_max_length: "Use fewer than 40 characters.",
     username_alphanumeric:
       "Use letters, numbers and dots. Dots cannot be first, last, or doubled.",
@@ -12522,6 +12534,11 @@ export const en: Translations = {
     password_error_uppercase: "Include at least one uppercase letter.",
     password_error_lowercase: "Include at least one lowercase letter.",
     password_error_number: "Include at least one number.",
+    password_hint_length: "Use 12 or more characters",
+    password_hint_case: "Add both uppercase and lowercase letters",
+    password_hint_number: "Add at least one number",
+    password_hint_confirm: "Now enter it again to confirm",
+    password_hint_good: "Your password looks good",
     password_rule_length: "At least 12 characters",
     password_rule_case: "Uppercase and lowercase letters",
     password_rule_number: "At least one number",
@@ -12532,21 +12549,119 @@ export const en: Translations = {
     registration_failed:
       "Sign-up didn't finish, and no account was created. Start over and try again.",
     abuse_flagged_message:
-      "Our security system has stopped new sign-ups from this network for now. If you think this is a mistake, contact hello@astermail.org.",
+      "Our security system has stopped new sign-ups from this network for now. If you think this is a mistake, contact hello@aster.me.",
     abuse_blocked_device:
-      "This device has already created the maximum number of Aster accounts. If this looks like a mistake, contact hello@astermail.org and include your reference code.",
+      "This device has already created the maximum number of Aster accounts. If this looks like a mistake, contact hello@aster.me and include your reference code.",
     abuse_blocked_network:
-      "Our security system has paused new sign-ups from this network for now. Try again later, or switch to another network or turn off your VPN. If you think this is a mistake, contact hello@astermail.org.",
+      "Our security system has paused new sign-ups from this network for now. Try again later, or switch to another network or turn off your VPN. If you think this is a mistake, contact hello@aster.me.",
     abuse_blocked_proof:
-      "Your browser didn't finish the security check. Update the app or reload the page, then try again. If this keeps happening, contact hello@astermail.org.",
+      "Your browser didn't finish the security check. Update the app or reload the page, then try again. If this keeps happening, contact hello@aster.me.",
     abuse_blocked_risk:
-      "Our security system could not verify this sign-up. To have it reviewed, contact hello@astermail.org and include your reference code.",
+      "Our security system could not verify this sign-up. To have it reviewed, contact hello@aster.me and include your reference code.",
     abuse_block_reference: "Reference: {{reference}}",
     install_limit_title: "You've reached the account limit on this device",
     install_limit_body:
       "This device has reached its limit for new free accounts. You can keep going with one of these options.",
     install_limit_sign_in: "Sign in to an account",
     install_limit_upgrade: "Upgrade an account",
+    setup_address_available: "This address is available",
+    setup_address_taken: "This address is taken",
+    setup_alias_available: "This alias is available",
+    setup_alias_taken: "This alias is taken",
+    setup_name_label: "Display name",
+    setup_source_title: "Do you want to import your old mail?",
+    setup_source_question: "You can bring your old mail with you into Aster.",
+    setup_source_other: "Other",
+    setup_source_new: "I'd like to start fresh",
+    setup_source_old_placeholder: "name@example.com",
+    setup_source_old_address: "Your old email address",
+    setup_source_private: "This is checked on your device.",
+    setup_guide_skip: "I know what I'm doing",
+    setup_guide_show: "Show me how",
+    setup_guide_open: "Open {{provider}}",
+    setup_guide_next: "Next",
+    setup_guide_step: "Step {{current}} of {{total}}",
+    setup_guide_two_title: "Turn on 2-Step Verification",
+    setup_guide_two_body: "Google needs this on before it lets Aster copy your mail. If it's already on, select Next.",
+    setup_guide_sign_in: "Sign in to {{provider}}",
+    setup_guide_two_select: "Select Turn on 2-Step Verification",
+    setup_guide_two_return: "Follow the steps, then come back here",
+    setup_guide_code_title: "Get a code from {{provider}}",
+    setup_guide_code_body: "The code is called an app password. It lets Aster copy your mail without your real password.",
+    setup_guide_gmail_create: "Type Aster as the app name, then select Create",
+    setup_guide_yahoo_create: "Under External connections, select Create app password",
+    setup_guide_yahoo_generate: "Type Aster, then select Generate password",
+    setup_guide_icloud_open: "Select App-Specific Passwords",
+    setup_guide_icloud_generate: "Select Generate an app-specific password, then type Aster",
+    setup_guide_copy: "Copy the code",
+    setup_guide_example: "It should look like “{{example}}”",
+    setup_guide_missing: "Can't find this? Your account might not allow app passwords. You can use a mail file instead.",
+    setup_guide_export_title: "Download your mail from {{provider}}",
+    setup_guide_export_body: "You need a computer for this part.",
+    setup_guide_proton_get: "Download the Proton Mail export tool and open it",
+    setup_guide_proton_run: "Sign in, type B and press Enter, then type yes and press Enter",
+    setup_guide_proton_files: "When it finishes, import the EML files in Aster on that computer",
+    setup_guide_proton_button: "Get the export tool",
+    setup_guide_other_find: "In your old email's settings, look for Export or Download",
+    setup_guide_other_format: "If you can choose a format, select MBOX or EML",
+    setup_guide_other_choose: "When the download finishes, choose the file here",
+    setup_guide_outlook_body: "Sign in to Microsoft, then select Accept. Aster copies your old emails for you.",
+    setup_bring_title: "Transfer your old mail",
+    setup_bring_old_provider: "your old provider",
+    setup_bring_sign_in: "Sign in with {{provider}}",
+    setup_bring_sign_in_body: "Copy your old emails from {{provider}} to Aster.",
+    setup_bring_file: "Choose a mail file",
+    setup_bring_file_body: "Upload the mail file (MBOX or EML) you downloaded from {{provider}}.",
+    setup_bring_started: "Your import has started. It'll run in the background.",
+    setup_bring_storage: "You have {{total}} GB of mail. Your newest 10 GB come over first. Upgrade to bring over the other {{rest}} GB.",
+    setup_bring_see_plans: "See plans",
+    setup_bring_not_now: "Not now",
+    setup_bring_change: "Choose a different provider",
+    setup_import_progress: "Importing {{done}} of {{total}} emails",
+    setup_bring_email: "Your {{provider}} address",
+    setup_bring_password_hint: "Your usual password won't work here.",
+    setup_bring_connect: "Connect {{provider}}",
+    setup_bring_limit:
+      "Your plan doesn't include another connected account. You can choose a mail file instead.",
+    setup_bring_sign_in_failed: "We couldn't connect your account. Try again.",
+    setup_bring_password_refused:
+      "That password wasn't accepted. Create an app password and paste it here.",
+    setup_bring_failed: "We couldn't connect. Check your address and app password, then try again.",
+    setup_bring_popup: "Your browser blocked the sign-in window. Allow pop-ups, then try again.",
+    setup_import_starting: "Starting your import",
+    setup_import_done: "Your import has completed",
+    setup_mode_title: "Which mail do you want from {{provider}}?",
+    setup_mode_all: "All my mail",
+    setup_mode_all_tip: "Your old mail and anything new.",
+    setup_mode_new: "Only new mail",
+    setup_mode_new_tip: "Mail that arrives from now on.",
+    setup_mode_done: "{{provider}} is connected",
+    setup_import_failed: "The import stopped. Connect again to restart it.",
+    setup_mail_title: "Set up your mail",
+    setup_stage_keys: "Creating your encryption keys",
+    setup_stage_lock: "Protecting your keys with your password",
+    setup_stage_inbox: "Setting up your inbox",
+    setup_mail_subtitle: "These are our recommended settings. Change any you like.",
+    setup_mail_images: "Block remote images",
+    setup_mail_images_tip: "Senders can't tell when you open their email.",
+    setup_mail_notify: "Notifications",
+    setup_mail_notify_tip: "Know when new mail arrives.",
+    setup_mail_conversation: "Conversation view",
+    setup_mail_conversation_tip: "Replies stay grouped with the first email.",
+    setup_mail_undo: "Undo send",
+    setup_mail_undo_tip: "Catch a mistake after you send.",
+    setup_mail_seconds: "{{count}} sec",
+    setup_mail_signature: "Signature",
+    setup_mail_signature_tip: "Goes at the end of every email.",
+    setup_mail_two_factor: "Two-step sign-in",
+    setup_mail_two_factor_tip: "Adds a code when you sign in.",
+    setup_mail_two_factor_now: "Set up now",
+    setup_alias_title: "Your aliases",
+    setup_alias_count: "{{used}} of {{limit}} used",
+    setup_alias_help: "An alias is a separate address for stores and sites.",
+    setup_alias_own: "Create your own",
+    setup_mail_later: "You can change these anytime in Settings.",
+    setup_mail_continue: "Use these settings",
     onboarding_address_label: "Your Aster address",
     onboarding_address_subtitle:
       "Choose your address. One Aster account works across all Aster services.",
@@ -12759,9 +12874,9 @@ export const en: Translations = {
     recovery_previous_password_forgot: "I don't remember it",
     recovery_previous_password_use: "Enter my previous password",
     recovery_previous_password_skipped_warning:
-      "Your password is reset and your encryption keys are kept, but they stay locked with your previous password. Your mail can't be read until you enter that password from the Recover data banner.",
+      "You get a new encryption key, so you can read the mail you receive from now on. Your earlier mail stays locked until you select Recover data and enter your previous password.",
     review_keys_left_locked:
-      "Your encryption keys are kept but still locked with your previous password. To read your mail, select Recover data in the banner and enter that password.",
+      "Your account has a new encryption key. To read your earlier mail, select Recover data in the banner and enter your previous password.",
     review_codes_left: "{{count}} recovery codes left.",
     review_codes_left_one: "{{count}} recovery code left.",
     review_codes_left_other: "{{count}} recovery codes left.",
@@ -12801,7 +12916,7 @@ export const en: Translations = {
     display_name_optional: "Display name (optional)",
     compare_all_features: "Compare all features",
     encryption_keys_local:
-      "Your encryption keys are stored locally on this device and are never sent to our servers.",
+      "Your private keys are encrypted with your password on this device before they're stored, so Aster can't read them.",
     optional_backup_email_desc:
       "Add a recovery email from another provider. This is optional but recommended for account recovery.",
     verification_email_sent_to_desc:
@@ -14328,7 +14443,7 @@ export const en: Translations = {
       "Open Aster Mail on a device that's already signed in and approve this request.",
     sign_in_number_label: "Your number",
     sign_in_match_number:
-      "When your other device asks, enter this number to approve.",
+      "Open Aster Mail on your phone or another approved device, then enter this number.",
     sign_in_starting: "Starting the request…",
     sign_in_completing:
       "Your sign-in is approved, and Aster is signing you in…",
@@ -14631,7 +14746,6 @@ export const en: Translations = {
       "If you didn't start this, cancel it now and secure your account.",
     held_progress_label: "Waiting period",
     setup_hold_scopes_title: "Changes to hold",
-    sign_in_waiting_chip: "Waiting for approval",
     panic_will_sign_out: "Signs out every newer or unapproved session",
     panic_will_remove_devices: "Removes approvers added after this device",
     panic_will_cancel_changes: "Cancels every change on hold",
@@ -14742,8 +14856,6 @@ export const en: Translations = {
     error_veto_invalid:
       "You can't stop this rescue anymore because it already finished or was stopped.",
     error_offline: "You're offline. Check your connection and try again.",
-    sign_in_where_to_approve:
-      "The request appears in Aster Mail on a device you already use to approve sign-ins. If you have no such device, or your phone is not set up for approvals, use a recovery method instead.",
     sign_in_paused_until:
       "There were too many attempts, so this request is paused until {{time}}.",
     sign_in_again: "Sign in again",
@@ -15319,7 +15431,7 @@ export const en: Translations = {
       "let in, blocked senders, change decision, undo screener",
   },
   plan_pricing: {
-    title: "One plan for all of Aster.",
+    title: "One plan for all of Aster",
     subtitle:
       "Every plan includes end-to-end encrypted mail and calendar, and every paid plan comes with a 30-day money-back guarantee.",
     tabs_label: "Plan type",

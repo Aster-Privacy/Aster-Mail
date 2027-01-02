@@ -248,7 +248,7 @@ export function SuspendedAccountScreen() {
     set_is_busy(true);
 
     try {
-      await logout();
+      await logout({ keeps_keys: true });
     } catch (caught) {
       ignore_error(
         "components/common/suspended_account_gate:handle_sign_out",

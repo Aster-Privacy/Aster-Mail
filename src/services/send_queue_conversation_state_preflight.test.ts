@@ -52,6 +52,18 @@ const h = vi.hoisted(() => ({
 const FIRST = "first@astermail.org";
 const SECOND = "second@astermail.org";
 
+vi.mock("./crypto/ratchet_conversation", async (import_original) => ({
+  ...(await import_original<typeof import("./crypto/ratchet_conversation")>()),
+  derive_conversation_id: async () => "conversation",
+}));
+
+vi.mock("@/services/crypto/ratchet_state_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_state_store")
+  >()),
+  has_ratchet_state: async () => false,
+}));
+
 vi.mock("./crypto/ratchet_send_io", () => ({
   preflight_server_state: async (sender: string, recipients: string[]) => {
     h.preflight_calls.push([sender, ...recipients]);
@@ -162,10 +174,12 @@ vi.mock("./send_queue_recipients", () => ({
   assert_owner_key_trusted: async () => undefined,
   assert_pgp_fallback_allowed: async () => undefined,
   identity_pin_before_send: async () => "absent",
+  known_sender_refusal: async () => null,
   owner_key_pinned_before_send: async () => false,
   resolve_own_username_for_key_lookup: async () => "me",
   resolve_username_for_key_lookup: async (recipient: string) =>
     recipient.split("@")[0],
+  sender_history_before_send: async () => null,
 }));
 
 vi.mock("@/utils/email_crypto", () => ({

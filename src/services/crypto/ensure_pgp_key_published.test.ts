@@ -57,6 +57,10 @@ vi.mock("@/services/crypto/vault_refresh", () => ({
   adopt_refreshed_vault: vi.fn(async () => true),
 }));
 
+vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
+  sync_vault_with_server: async () => ({ status: "current" }),
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(),

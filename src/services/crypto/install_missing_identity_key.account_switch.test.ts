@@ -28,19 +28,28 @@ const h = vi.hoisted(() => ({
   vault_owner: "user-a" as string | null,
   session_user: "user-a" as string | null,
   on_sync: () => undefined as void,
+  locked: false,
+  vault: { identity_key: "" } as { identity_key: string },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/memory_key_store")
   >()),
-  get_vault_from_memory: () => ({ identity_key: "" }),
+  get_vault_from_memory: () => h.vault,
   get_raw_passphrase_from_memory: () => "passphrase",
   get_vault_owner_id: () => h.vault_owner,
 }));
 
 vi.mock("@/services/crypto/vault_write_lock", () => ({
-  with_vault_write_lock: <T>(run: () => Promise<T>) => run(),
+  with_vault_write_lock: async <T>(run: () => Promise<T>) => {
+    h.locked = true;
+    try {
+      return await run();
+    } finally {
+      h.locked = false;
+    }
+  },
 }));
 
 vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
@@ -60,7 +69,13 @@ vi.mock("@/services/labels/ensure_defaults", () => ({
 }));
 
 vi.mock("@/services/api/key_rotation", () => ({
-  update_vault: (...args: unknown[]) => h.save(...args),
+  update_vault: async (...args: unknown[]) => {
+    const saved = await h.save(...args);
+
+    h.vault = args[5] as { identity_key: string };
+
+    return saved;
+  },
   republish_pgp_key: (...args: unknown[]) => h.send(...args),
 }));
 
@@ -78,6 +93,7 @@ vi.mock("@/services/account_manager", () => ({
       : null,
 }));
 
+const { register_key_publish_prompt } = await import("./key_publish_step_up");
 const { install_missing_identity_key } =
   await import("./install_missing_identity_key");
 
@@ -102,6 +118,7 @@ describe("identity key install across an account switch", () => {
     h.bundle.mockReset();
     h.bundle.mockResolvedValue(true);
     h.on_sync = () => undefined;
+    h.vault = { identity_key: "" };
     return_to_first_account();
   });
 
@@ -142,5 +159,41 @@ describe("identity key install across an account switch", () => {
     ).toBe(false);
     expect(h.send).not.toHaveBeenCalled();
     expect(h.labels).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password after the vault lock is released", async () => {
+    h.send.mockImplementation(async (_key: unknown, proof?: unknown) =>
+      proof
+        ? { data: { success: true } }
+        : { error: "refused", code: "STEP_UP_REQUIRED" },
+    );
+    const locked_while_asking: boolean[] = [];
+    const unregister = register_key_publish_prompt(async (_purpose, submit) => {
+      locked_while_asking.push(h.locked);
+      await submit({ password_hash: "hash" });
+    });
+
+    expect(
+      await install_missing_identity_key("user-a@example.com", "Test"),
+    ).toBe(true);
+    expect(locked_while_asking).toEqual([false]);
+    expect(h.send).toHaveBeenCalledTimes(2);
+    expect(h.save).toHaveBeenCalledTimes(1);
+    expect(h.bundle).toHaveBeenCalledTimes(1);
+    expect(h.bundle.mock.calls[0][0]).toBe(h.vault);
+    unregister();
+  });
+
+  it("uploads the bundle of the newest vault", async () => {
+    const newer = { identity_key: "newer" };
+
+    h.send.mockImplementation(async () => {
+      h.vault = newer;
+
+      return { data: { success: true } };
+    });
+
+    await install_missing_identity_key("user-a@example.com", "Test");
+    expect(h.bundle.mock.calls[0][0]).toBe(newer);
   });
 });

@@ -35,13 +35,17 @@ const KEY_HEADER = "-----BEGIN PGP PRIVATE KEY BLOCK-----\n";
 vi.mock("@/services/crypto/key_manager_pgp", () => ({
   decrypt_vault: (...args: unknown[]) => decrypt_vault(...args),
   derive_public_keys_from_private: () => Promise.resolve([]),
+  clear_unlocked_key_cache: () => undefined,
 }));
 
 vi.mock("@/services/crypto/key_manager", () => ({
   encrypt_vault: (...args: unknown[]) => encrypt_vault(...args),
 }));
 
-vi.mock("@/services/crypto/memory_key_store", () => ({
+vi.mock("@/services/crypto/memory_key_store", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
   get_vault_from_memory: () => get_vault_from_memory(),
   get_passphrase_from_memory: () => get_passphrase_from_memory(),
   MASTER_KEY_VAULT_FORMAT: 2,
@@ -84,6 +88,8 @@ vi.mock("@/services/crypto/openpgp_loader", () => ({
     },
   }),
 }));
+
+import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 
 import {
   keys_added_by_recovery,
@@ -246,8 +252,45 @@ describe("recover_pgp_keys_from_history", () => {
     expect(get_vault_history).toHaveBeenCalledTimes(1);
   });
 
-  it("does not report keys when the vault write fails", async () => {
+  it.each([
+    ["is refused", () => update_vault.mockResolvedValue({ success: false })],
+    ["throws", () => update_vault.mockRejectedValue(new Error("offline"))],
+  ])(
+    "keeps recovered keys for the session when the write %s",
+    async (_, fail) => {
+      fail();
+
+      for (let message = 0; message < 3; message++) {
+        const recovered = await recover_pgp_keys_from_history();
+
+        expect(
+          keys_added_by_recovery(recovered, [
+            pgp_key("new"),
+            pgp_key("old-identity"),
+          ]),
+        ).toEqual([pgp_key("published"), pgp_key("older")]);
+      }
+
+      expect(get_vault_history).toHaveBeenCalledTimes(1);
+      expect(update_vault).toHaveBeenCalledTimes(1);
+
+      reset_pgp_key_recovery_state();
+      get_vault_history.mockResolvedValue({ data: { entries: [] } });
+
+      expect(await recover_pgp_keys_from_history()).toBeNull();
+    },
+  );
+
+  it("forgets unsaved keys when the vault is cleared", async () => {
     update_vault.mockResolvedValue({ success: false });
+    const kept = await recover_pgp_keys_from_history();
+
+    clear_vault_from_memory({ keep_account_keys: true });
+    expect(await recover_pgp_keys_from_history()).toBe(kept);
+    expect(get_vault_history).toHaveBeenCalledTimes(1);
+
+    clear_vault_from_memory();
+    get_vault_history.mockResolvedValue({ data: { entries: [] } });
 
     expect(await recover_pgp_keys_from_history()).toBeNull();
   });

@@ -39,6 +39,7 @@ vi.mock("@/components/ui/spinner", () => ({ Spinner: () => null }));
 
 import {
   RegisterStepRecoveryCodes,
+  RegisterStepRecoveryEmail,
   RegisterStepRecoveryEmailVerification,
 } from "./register_step_recovery";
 
@@ -105,8 +106,9 @@ function find_row(label: string): HTMLElement {
 }
 
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean })
-    .IS_REACT_ACT_ENVIRONMENT = true;
+  (
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -115,6 +117,30 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+describe("recovery email step", () => {
+  it("ties the error to the address box", () => {
+    act(() => {
+      root.render(
+        <RegisterStepRecoveryEmail
+          reg={build_reg({
+            recovery_email_error: "Enter a valid email",
+            set_recovery_email: vi.fn(),
+          })}
+        />,
+      );
+    });
+    const input = container.querySelector("input")!;
+    const error = container.querySelector('[role="alert"]')!;
+
+    expect(input.getAttribute("aria-label")).toBe(
+      "common.recovery_email_label",
+    );
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(error.textContent).toBe("Enter a valid email");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
+  });
 });
 
 describe("recovery codes step", () => {

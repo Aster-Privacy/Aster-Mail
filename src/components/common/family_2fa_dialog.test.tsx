@@ -37,12 +37,17 @@ vi.mock("@aster/ui", () => ({
   Family2faDialogView: (props: {
     title: string;
     action_label: string;
+    sign_out_label: string;
     on_action: () => void;
+    on_sign_out: () => void;
   }) => (
     <div data-testid="family-2fa-gate">
       <span>{props.title}</span>
       <button type="button" onClick={props.on_action}>
         {props.action_label}
+      </button>
+      <button type="button" onClick={props.on_sign_out}>
+        {props.sign_out_label}
       </button>
     </div>
   ),
@@ -166,6 +171,24 @@ describe("family 2FA gate", () => {
     await fire_gate();
 
     expect(gate()).not.toBeNull();
+  });
+
+  it("signs you out and keeps the saved contact keys", async () => {
+    logout_mock.mockResolvedValue(undefined);
+    await render("/");
+    await fire_gate();
+
+    const button = Array.from(container!.querySelectorAll("button")).find(
+      (element) => element.textContent === "common.family_2fa_sign_out",
+    );
+
+    await act(async () => {
+      button!.click();
+    });
+
+    expect(logout_mock).toHaveBeenCalledTimes(1);
+    expect(logout_mock).toHaveBeenCalledWith({ keeps_keys: true });
+    expect(gate()).toBeNull();
   });
 
   it("recognizes security settings under an account prefix", () => {

@@ -21,6 +21,16 @@
 import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { array_to_base64 } from "./base64";
 import { HASH_ALG } from "./constants";
+import {
+  pq_copy_check,
+  pq_secret_match,
+  type PqCopyCheck,
+} from "./pq_secret_copies";
+import {
+  order_private_copies,
+  private_keys_agree,
+  works_better,
+} from "./private_key_copies";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
@@ -74,33 +84,25 @@ export function ratchet_history_bytes(sets: RatchetKeySet[]): number {
   return sets.reduce((total, set) => total + ratchet_key_set_bytes(set), 0);
 }
 
-function held_pq_id(set: RatchetKeySet): string {
-  if (!set.ratchet_pq_identity_key && !set.ratchet_pq_identity_seed) return "";
-
+export function fits_ratchet_history(sets: RatchetKeySet[]): boolean {
   return (
-    set.ratchet_pq_identity_public ||
-    set.ratchet_pq_identity_key ||
-    set.ratchet_pq_identity_seed ||
-    ""
+    sets.length <= RATCHET_PREVIOUS_KEYS_LIMIT ||
+    ratchet_history_bytes(sets) <= RATCHET_HISTORY_MAX_BYTES
   );
 }
 
 export function is_only_pq_copy(
   set: RatchetKeySet,
   others: RatchetKeySet[],
+  is_held: PqCopyCheck,
 ): boolean {
-  const pq_id = held_pq_id(set);
-
-  if (!pq_id || others.some((other) => held_pq_id(other) === pq_id)) {
-    return false;
-  }
-
-  return (
+  const identity_is_held =
     !set.ratchet_identity_public ||
     others.some(
       (other) => other.ratchet_identity_public === set.ratchet_identity_public,
-    )
-  );
+    );
+
+  return identity_is_held && !is_held(set, others);
 }
 
 export function cap_ratchet_history(
@@ -108,8 +110,9 @@ export function cap_ratchet_history(
   count_limit: number | null = null,
   current: RatchetKeySet | null = null,
 ): RatchetKeySet[] {
-  const kept = [...sets];
+  const kept = [...working_copies_first(sets)];
   const limit = count_limit ?? sets.length;
+  const is_held = pq_copy_check();
   let bytes = ratchet_history_bytes(kept);
 
   for (let index = kept.length - 1; index >= 0; index--) {
@@ -122,7 +125,13 @@ export function cap_ratchet_history(
 
     const others = kept.filter((_, other) => other !== index);
 
-    if (is_only_pq_copy(kept[index], current ? [current, ...others] : others)) {
+    if (
+      is_only_pq_copy(
+        kept[index],
+        current ? [current, ...others] : others,
+        is_held,
+      )
+    ) {
       continue;
     }
 
@@ -142,19 +151,63 @@ export function merge_previous_ratchet_keys(
 export function dedupe_ratchet_keys(
   ...groups: Array<RatchetKeySet[] | undefined>
 ): RatchetKeySet[] {
-  const merged = new Map<string, RatchetKeySet>();
+  const sets = groups
+    .flatMap((group) => group ?? [])
+    .flatMap((set) => {
+      const id = ratchet_key_set_id(set);
 
-  for (const set of groups.flatMap((group) => group ?? [])) {
-    const id = ratchet_key_set_id(set);
+      return id === null ? [] : [{ id, set }];
+    });
 
-    if (id === null) continue;
+  return merge_ratchet_key_sets(sets, fill_ratchet_key_set);
+}
 
-    const held = merged.get(id);
+export function merge_ratchet_key_sets(
+  sets: { id: string; set: RatchetKeySet }[],
+  fill: (held: RatchetKeySet, other: RatchetKeySet) => RatchetKeySet,
+): RatchetKeySet[] {
+  const merged: RatchetKeySet[] = [];
+  const places = new Map<string, number[]>();
+  const same_secret = pq_secret_match();
 
-    merged.set(id, held ? fill_ratchet_key_set(held, set) : set);
+  for (const { id, set } of sets) {
+    const held_at = places.get(id) ?? [];
+    const place = held_at.find(
+      (at) =>
+        private_keys_agree(merged[at], set) && same_secret(merged[at], set),
+    );
+
+    if (place === undefined) {
+      places.set(id, [...held_at, merged.push(set) - 1]);
+    } else {
+      merged[place] = works_better(set, merged[place])
+        ? fill(set, merged[place])
+        : fill(merged[place], set);
+    }
   }
 
-  return [...merged.values()];
+  return working_copies_first(merged);
+}
+
+export function working_copies_first(sets: RatchetKeySet[]): RatchetKeySet[] {
+  const ordered = [...sets];
+  const places = new Map<string, number[]>();
+
+  sets.forEach((set, at) => {
+    const id = ratchet_key_set_id(set);
+
+    if (id !== null) places.set(id, [...(places.get(id) ?? []), at]);
+  });
+
+  for (const held_at of places.values()) {
+    if (held_at.length < 2) continue;
+
+    order_private_copies(held_at.map((at) => sets[at])).forEach((set, index) => {
+      ordered[held_at[index]] = set;
+    });
+  }
+
+  return ordered.every((set, at) => set === sets[at]) ? sets : ordered;
 }
 
 export function ratchet_key_set_id(set: RatchetKeySet): string | null {
@@ -186,31 +239,47 @@ function fill_ratchet_key_set(
   return { ...held, ...Object.fromEntries(missing) };
 }
 
-export function retain_previous_ratchet_keys(
+export function stored_ratchet_key_set(
   vault: EncryptedVault,
-): RatchetKeySet[] {
+): RatchetKeySet | null {
+  const holds_identity = Boolean(
+    vault.ratchet_identity_key && vault.ratchet_identity_public,
+  );
+
+  if (
+    !holds_identity &&
+    !vault.ratchet_pq_identity_key &&
+    !vault.ratchet_pq_identity_seed
+  ) {
+    return null;
+  }
+
+  return {
+    ratchet_identity_key: vault.ratchet_identity_key ?? "",
+    ratchet_identity_public: vault.ratchet_identity_public ?? "",
+    ratchet_signed_prekey: vault.ratchet_signed_prekey ?? "",
+    ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public ?? "",
+    ratchet_pq_identity_key: vault.ratchet_pq_identity_key,
+    ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
+    ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
+  };
+}
+
+export function list_ratchet_key_sets(vault: EncryptedVault): RatchetKeySet[] {
   const previous = vault.ratchet_previous_keys
     ? [...vault.ratchet_previous_keys]
     : [];
+  const stored = stored_ratchet_key_set(vault);
 
-  if (
-    vault.ratchet_identity_key &&
-    vault.ratchet_identity_public &&
-    vault.ratchet_signed_prekey &&
-    vault.ratchet_signed_prekey_public
-  ) {
-    previous.unshift({
-      ratchet_identity_key: vault.ratchet_identity_key,
-      ratchet_identity_public: vault.ratchet_identity_public,
-      ratchet_signed_prekey: vault.ratchet_signed_prekey,
-      ratchet_signed_prekey_public: vault.ratchet_signed_prekey_public,
-      ratchet_pq_identity_key: vault.ratchet_pq_identity_key,
-      ratchet_pq_identity_public: vault.ratchet_pq_identity_public,
-      ratchet_pq_identity_seed: vault.ratchet_pq_identity_seed,
-    });
-  }
+  if (stored) previous.unshift(stored);
 
-  return cap_ratchet_history(previous);
+  return previous;
+}
+
+export function retain_previous_ratchet_keys(
+  vault: EncryptedVault,
+): RatchetKeySet[] {
+  return cap_ratchet_history(list_ratchet_key_sets(vault));
 }
 
 export interface EncryptedVault {

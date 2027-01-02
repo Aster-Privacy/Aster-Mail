@@ -24,6 +24,7 @@ import {
   NEW_CALENDAR_WEB_ORIGIN,
   NEW_MAIL_WEB_ORIGIN,
 } from "@/lib/session_handoff/session_handoff_protocol";
+import { is_new_domain_live } from "@/lib/mail_domains";
 
 const CURRENT_SITE = "astermail.org";
 const NEW_SITE = "aster.me";
@@ -53,6 +54,12 @@ export function marketing_url(
   hostname: string = page_hostname(),
 ): string {
   return `https://${is_new_site(hostname) ? NEW_SITE : CURRENT_SITE}${path}`;
+}
+
+export function sign_up_page_url(path: string): string {
+  return is_new_domain_live()
+    ? marketing_url(path, NEW_SITE)
+    : marketing_url(path);
 }
 
 export function status_page_url(hostname: string = page_hostname()): string {

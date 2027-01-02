@@ -33,6 +33,7 @@ import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { is_bundle_untrusted, settle_own_bundle } from "./ratchet_own_bundle";
 import { send_would_refuse_pin } from "./ratchet_send_pin_check";
+import { flag_untrusted_bundle } from "./published_bundle_signature";
 import { is_signed_ratchet_keys_required } from "./crypto_enforcement_policy";
 import { record_bundle_verification } from "./ratchet_verification_status";
 import {
@@ -50,6 +51,7 @@ import {
   check_and_pin_identity,
   flag_recipient_untrusted,
   is_recipient_flagged_untrusted,
+  lookup_owner_key_pin,
   read_peer_downgrade_floor,
   identity_pin_presence,
 } from "./ratchet_identity_pin";
@@ -67,6 +69,7 @@ import {
 } from "./ratchet_send_io";
 import {
   archive_ratchet_state,
+  has_ratchet_state,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
@@ -221,6 +224,13 @@ async function refuse_missing_entry_for_pinned_peer(
 
   if (presence === "absent") return;
   if (presence === "unreadable") throw new RecipientPinUnreadableError(pin_id);
+
+  const owner = await lookup_owner_key_pin(pin_id);
+
+  if (owner && owner !== "unreadable") {
+    if (owner.account_only) return;
+    if (owner.held) throw new RecipientKeyUntrustedError(pin_id);
+  }
 
   throw new PublishedEntryMissingError(pin_id);
 }
@@ -452,6 +462,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
     );
 
     const stored_ratchet = await load_ratchet_state(conversation_id);
+    const had_session =
+      stored_ratchet !== null || (await has_ratchet_state(conversation_id));
     let ratchet = identity_superseded ? null : stored_ratchet;
 
     if (
@@ -682,7 +694,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
       const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
 
       if (is_bundle_untrusted(bundle_verification)) {
-        await flag_recipient_untrusted(bundle_peer);
+        await flag_untrusted_bundle(
+          bundle_peer,
+          bundle,
+          resolved_bundle.scoped,
+          bundle_verification,
+        );
         throw new RecipientKeyUntrustedError(recipient_email);
       }
 
@@ -749,7 +766,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
         bundle_verification,
         bundle.kem_identity_key,
         recipient_email,
-        identity_pin_status === "first",
+        identity_pin_status !== "first"
+          ? "later"
+          : had_session
+            ? "renewed_session"
+            : "first_contact",
       );
 
       let started: StartedSenderSession;
@@ -1092,7 +1113,9 @@ export async function recipient_post_quantum_status(
   );
 
   if (is_bundle_untrusted(verification)) {
-    if (flag_untrusted) await flag_recipient_untrusted(peer);
+    if (flag_untrusted) {
+      await flag_untrusted_bundle(peer, bundle, resolved.scoped, verification);
+    }
 
     return "untrusted";
   }

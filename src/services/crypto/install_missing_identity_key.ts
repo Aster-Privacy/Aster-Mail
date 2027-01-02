@@ -153,9 +153,13 @@ export async function install_missing_identity_key(
     const { with_vault_write_lock } =
       await import("@/services/crypto/vault_write_lock");
 
-    return await with_vault_write_lock(() =>
+    const installed = await with_vault_write_lock(() =>
       install_under_lock(user_email, user_name || user_email, owner_user_id),
     );
+
+    return installed
+      ? await publish_installed_key(installed, owner_user_id)
+      : false;
   } catch (caught) {
     const { ignore_error } = await import("@/lib/ignore_error");
 
@@ -174,7 +178,7 @@ async function install_under_lock(
   user_email: string,
   user_name: string,
   owner_user_id: string,
-): Promise<boolean> {
+): Promise<IdentityKeyInstall | null> {
   const { sync_vault_with_server } =
     await import("@/services/crypto/ensure_ratchet_keys");
   const {
@@ -183,22 +187,21 @@ async function install_under_lock(
     MASTER_KEY_VAULT_FORMAT,
   } = await import("@/services/crypto/memory_key_store");
 
-  if (!(await publish_owner_is_current(owner_user_id))) return false;
+  if (!(await publish_owner_is_current(owner_user_id))) return null;
 
   const freshness = await sync_vault_with_server();
 
-  if (freshness.status === "unverified") return false;
-  if (!(await publish_owner_is_current(owner_user_id))) return false;
+  if (freshness.status === "unverified") return null;
+  if (!(await publish_owner_is_current(owner_user_id))) return null;
 
   const vault =
     freshness.status === "adopted" ? freshness.vault : get_vault_from_memory();
   const passphrase = get_raw_passphrase_from_memory();
 
-  if (!vault || !passphrase || !vault_lacks_identity_key(vault)) return false;
+  if (!vault || !passphrase || !vault_lacks_identity_key(vault)) return null;
 
   const { encrypt_vault } = await import("@/services/crypto/key_manager");
-  const { update_vault, republish_pgp_key } =
-    await import("@/services/api/key_rotation");
+  const { update_vault } = await import("@/services/api/key_rotation");
 
   const { new_vault, pgp_key_data } = await build_identity_key_install(
     vault,
@@ -212,7 +215,7 @@ async function install_under_lock(
     passphrase,
   );
 
-  if (!(await publish_owner_is_current(owner_user_id))) return false;
+  if (!(await publish_owner_is_current(owner_user_id))) return null;
 
   const saved = await update_vault(
     encrypted_vault,
@@ -224,28 +227,50 @@ async function install_under_lock(
     vault,
   );
 
-  if (!saved.success) return false;
-  if (!(await publish_owner_is_current(owner_user_id))) return false;
+  if (!saved.success) return null;
+  if (!(await publish_owner_is_current(owner_user_id))) return null;
 
-  const published = await republish_pgp_key(
-    pgp_key_data as unknown as Record<string, unknown>,
-  );
+  return { new_vault, pgp_key_data };
+}
 
-  const { upload_prekey_bundle } =
-    await import("@/services/crypto/ratchet_manager");
+async function publish_installed_key(
+  { new_vault, pgp_key_data }: IdentityKeyInstall,
+  owner_user_id: string,
+): Promise<boolean> {
   const { ensure_default_labels } =
     await import("@/services/labels/ensure_defaults");
   const { ignore_error } = await import("@/lib/ignore_error");
 
-  await upload_prekey_bundle(new_vault, owner_user_id).catch((caught) =>
+  await ensure_default_labels(new_vault).catch((caught) =>
+    ignore_error("services/crypto/install_missing_identity_key:labels", caught),
+  );
+
+  const { publish_key_with_request } =
+    await import("@/services/crypto/key_publish_request");
+  const published = await publish_key_with_request({
+    pgp_key_data: pgp_key_data as unknown as Record<string, unknown>,
+    identity_key: new_vault.identity_key,
+    owner_user_id,
+  });
+
+  if (!(await publish_owner_is_current(owner_user_id))) return false;
+
+  const { upload_prekey_bundle } =
+    await import("@/services/crypto/ratchet_manager");
+  const { get_vault_from_memory } =
+    await import("@/services/crypto/memory_key_store");
+  const current_vault = get_vault_from_memory();
+
+  if (!current_vault || vault_lacks_identity_key(current_vault)) {
+    return published;
+  }
+
+  await upload_prekey_bundle(current_vault, owner_user_id).catch((caught) =>
     ignore_error(
       "services/crypto/install_missing_identity_key:prekeys",
       caught,
     ),
   );
-  await ensure_default_labels(new_vault).catch((caught) =>
-    ignore_error("services/crypto/install_missing_identity_key:labels", caught),
-  );
 
-  return !published.error && published.data?.success === true;
+  return published;
 }

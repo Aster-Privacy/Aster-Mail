@@ -63,6 +63,7 @@ function make_deps(one_time_prekeys_readable?: () => Promise<boolean>): {
       } satisfies EnvelopeCapabilityResult;
     },
     platform: () => "web",
+    recovery_lane_version: async () => 3,
     identity_fingerprint: async () => "fixed-fingerprint",
     pq_identity_fingerprint: async () => "fixed-pq-fingerprint",
   };

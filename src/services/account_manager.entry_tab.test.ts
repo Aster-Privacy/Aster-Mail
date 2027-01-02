@@ -148,4 +148,33 @@ describe("account for a fresh tab on an entry page", () => {
 
     expect(await manager.get_current_account()).toBeNull();
   });
+
+  it.each([
+    ["keeps", "plan_selection", "reload", true, SECOND],
+    ["keeps", "recovery_key", "reload", true, SECOND],
+    ["ignores", "password", "reload", true, null],
+    ["keeps", "plan_selection", "navigate", true, SECOND],
+    ["ignores", "plan_selection", "reload", false, null],
+  ])(
+    "%s the new account on %s after a %s (bound: %s)",
+    async (_verb, step, type, is_bound, expected) => {
+      const manager = await open_fresh_tab("/register");
+      const entries = vi
+        .spyOn(window.performance, "getEntriesByType")
+        .mockReturnValue([{ type }] as unknown as PerformanceEntryList);
+
+      window.sessionStorage.setItem(
+        "registration_resume",
+        JSON.stringify({ step }),
+      );
+      if (is_bound) {
+        window.sessionStorage.setItem(
+          "aster_tab_account",
+          JSON.stringify({ id: SECOND, index: 1 }),
+        );
+      }
+      expect(await manager.get_current_account_id()).toBe(expected);
+      entries.mockRestore();
+    },
+  );
 });

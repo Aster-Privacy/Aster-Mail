@@ -31,6 +31,7 @@ import {
   capture_publish_owner,
   publish_owner_is_current,
 } from "./publish_owner";
+import { holds_valid_pq_secret } from "./pq_secret_copies";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
@@ -41,15 +42,18 @@ import {
   open_lane_key_private,
   parse_lane_key_record,
   seal_lane_key_private,
+  signed_lane_key,
   verify_lane_key_record,
   type LaneKeyPublic,
   type LaneKeySecret,
 } from "./ratchet_lane_key";
 import { fetch_refreshed_vault } from "./vault_refresh";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { api_client } from "@/services/api/client";
 
 export const RECOVERY_LANE_CAPABILITY_VERSION = 3;
+export const KEYED_LANE_CAPABILITY_VERSION = 2;
 
 const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
@@ -91,6 +95,14 @@ const recipient_cache = new Map<
 >();
 const own_secrets = new Map<string, LaneKeySecret>();
 const unopened_rows = new Set<string>();
+const unreadable_rows = new Map<string, string>();
+const unanswered_rows = new Map<string, string>();
+const tried_identities = new Set<string>();
+let account_identity: string | null = null;
+let address_round = 0;
+let are_address_rows_tried = false;
+let account_state: "unknown" | "lacking" | "read" = "unknown";
+let row_state: "unknown" | "unreadable" | "readable" = "unknown";
 const own_rows = new Map<
   string,
   { rows: OwnLaneKeyRow[]; fetched_at: number }
@@ -100,7 +112,7 @@ function now_seconds(): number {
   return Math.floor(Date.now() / 1000);
 }
 
-function wipe_lane_key_cache(): void {
+function wipe_lane_secrets(): void {
   for (const secret of own_secrets.values()) {
     secret.ec_private.fill(0);
     secret.pq_secret.fill(0);
@@ -109,6 +121,57 @@ function wipe_lane_key_cache(): void {
   recipient_cache.clear();
   own_rows.clear();
   unopened_rows.clear();
+}
+
+function forget_row_results(): void {
+  unreadable_rows.clear();
+  unanswered_rows.clear();
+  tried_identities.clear();
+  address_round += 1;
+  are_address_rows_tried = false;
+  account_state = "unknown";
+  row_state = "unknown";
+}
+
+function wipe_lane_key_cache(event?: { same_owner: boolean }): void {
+  wipe_lane_secrets();
+  if (event?.same_owner) return;
+
+  account_identity = null;
+  forget_row_results();
+}
+
+function follow_account_identity(): void {
+  const identity = get_vault_from_memory()?.ratchet_identity_public;
+
+  if (!identity || identity === account_identity) return;
+
+  if (account_identity) forget_row_results();
+  account_identity = identity;
+}
+
+function read_row_state(): typeof row_state {
+  follow_account_identity();
+  if (unreadable_rows.size > 0) return "unreadable";
+
+  return are_address_rows_tried && unanswered_rows.size === 0
+    ? "readable"
+    : "unknown";
+}
+
+function note_row_state(): void {
+  const next = read_row_state();
+
+  if (next === row_state) return;
+
+  row_state = next;
+  if (next === "unknown") return;
+
+  void import("./lane_version_change")
+    .then(({ report_lane_version_change }) => report_lane_version_change())
+    .catch((caught) => {
+      ignore_error("services/crypto/ratchet_lane_key_store", caught);
+    });
 }
 
 let vault_listener_armed = false;
@@ -169,6 +232,41 @@ export async function fetch_recipient_lane_key(
   return key;
 }
 
+export function begin_address_round(): number {
+  arm_vault_listener();
+  follow_account_identity();
+
+  return address_round;
+}
+
+export function were_own_rows_tried(identity_public: string): boolean {
+  return (
+    tried_identities.has(identity_public) &&
+    ![...unreadable_rows.values(), ...unanswered_rows.values()].includes(
+      identity_public,
+    )
+  );
+}
+
+export function note_address_rows_tried(round: number): void {
+  follow_account_identity();
+  if (round !== address_round) return;
+
+  are_address_rows_tried = true;
+  note_row_state();
+}
+
+export function is_lane_version_known(): boolean {
+  return (
+    account_state === "lacking" ||
+    (account_state === "read" && read_row_state() !== "unknown")
+  );
+}
+
+function own_row_id(row: OwnLaneKeyRow): string {
+  return `${row.record}|${row.sealed_private}`;
+}
+
 async function load_own_rows(
   identity_public: string,
   force: boolean,
@@ -191,6 +289,15 @@ async function load_own_rows(
     rows: response.data.keys,
     fetched_at: Date.now(),
   });
+
+  const served = new Set(response.data.keys.map(own_row_id));
+
+  for (const rows of [unreadable_rows, unanswered_rows]) {
+    for (const [row_id, owner] of rows) {
+      if (owner === identity_public && !served.has(row_id)) rows.delete(row_id);
+    }
+  }
+  note_row_state();
 
   return response.data.keys;
 }
@@ -287,13 +394,79 @@ async function open_own_row(
     );
   }
 
-  const held = await open_with_vault(own, row, get_vault_from_memory());
+  follow_account_identity();
 
-  if (held) return held;
+  const round = address_round;
+  let held = await open_with_vault(own, row, get_vault_from_memory());
+  let is_answered = true;
 
-  const refreshed = await fetch_refreshed_vault().catch(() => null);
+  if (!held) {
+    const served = (await fetch_refreshed_vault().catch(() => null))?.vault;
 
-  return open_with_vault(own, row, refreshed?.vault);
+    is_answered = Boolean(served);
+    held = await open_with_vault(own, row, served);
+  }
+
+  if (round !== address_round) return held;
+
+  const row_id = own_row_id(row);
+
+  if (held) {
+    unreadable_rows.delete(row_id);
+    unanswered_rows.delete(row_id);
+  } else if (signed_lane_key(row.record, own.identity_public)) {
+    if (is_answered) {
+      unanswered_rows.delete(row_id);
+      unreadable_rows.set(row_id, own.identity_public);
+    } else if (!unreadable_rows.has(row_id)) {
+      unanswered_rows.set(row_id, own.identity_public);
+    }
+  }
+  note_row_state();
+
+  return held;
+}
+
+export async function readable_lane_version(): Promise<number> {
+  const vault = get_vault_from_memory();
+
+  follow_account_identity();
+  account_state = vault ? "lacking" : "unknown";
+
+  if (
+    !vault?.ratchet_identity_key ||
+    !vault.ratchet_identity_public ||
+    !holds_valid_pq_secret(vault)
+  ) {
+    return KEYED_LANE_CAPABILITY_VERSION;
+  }
+  account_state = "unknown";
+
+  const own = {
+    identity_jwk: vault.ratchet_identity_key,
+    identity_public: vault.ratchet_identity_public,
+    address_form: null,
+  };
+
+  try {
+    arm_vault_listener();
+
+    for (const row of await load_own_rows(own.identity_public, true)) {
+      if (!is_seal_key_sealed_private(row.sealed_private)) continue;
+
+      const secret = await open_own_row(own, row);
+
+      secret?.ec_private.fill(0);
+      secret?.pq_secret.fill(0);
+    }
+  } catch {
+    return KEYED_LANE_CAPABILITY_VERSION;
+  }
+  account_state = "read";
+
+  return read_row_state() === "readable"
+    ? RECOVERY_LANE_CAPABILITY_VERSION
+    : KEYED_LANE_CAPABILITY_VERSION;
 }
 
 export async function own_lane_key_secret(
@@ -344,7 +517,7 @@ async function usable_own_not_after(
 ): Promise<number> {
   const key = verify_lane_key_record(row.record, own.identity_public, now);
 
-  if (!key) return 0;
+  if (!key && !is_seal_key_sealed_private(row.sealed_private)) return 0;
 
   const secret = await open_own_row(own, row);
 
@@ -353,7 +526,7 @@ async function usable_own_not_after(
   secret.ec_private.fill(0);
   secret.pq_secret.fill(0);
 
-  return key.not_after;
+  return key?.not_after ?? 0;
 }
 
 export async function ensure_lane_key_current(
@@ -362,16 +535,19 @@ export async function ensure_lane_key_current(
   address_form: string | null = null,
 ): Promise<boolean> {
   arm_vault_listener();
+  follow_account_identity();
 
   const owner_user_id = capture_publish_owner();
   const own = { identity_jwk, identity_public, address_form };
   const now = now_seconds();
+  const round = address_round;
   const rows = await load_own_rows(identity_public, true);
   let newest = 0;
 
   for (const row of rows) {
     newest = Math.max(newest, await usable_own_not_after(own, row, now));
   }
+  if (round === address_round) tried_identities.add(identity_public);
 
   if (
     newest - LANE_KEY_LIFETIME_SECONDS + LANE_KEY_ROTATE_AFTER_SECONDS >

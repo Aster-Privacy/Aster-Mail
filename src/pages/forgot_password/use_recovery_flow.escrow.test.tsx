@@ -49,11 +49,12 @@ interface CompleteResult {
 }
 
 const initiate_recovery_mock = vi.fn();
-const complete_recovery_mock = vi.fn<(...args: unknown[]) => Promise<CompleteResult>>();
+const complete_recovery_mock =
+  vi.fn<(...args: unknown[]) => Promise<CompleteResult>>();
 const prepare_calls: unknown[][] = [];
 
 const fetch_recovery_escrow_keys_mock = vi.fn();
-const fixture = { identity_key: "", escrow_seed: "" };
+const fixture = { identity_key: "", escrow_seed: "", identity_locked: false };
 
 function source_vault(): EncryptedVault {
   return {
@@ -78,10 +79,9 @@ vi.mock("@/provider", () => ({
 }));
 
 vi.mock("@/services/sanitize", async () => {
-  const actual =
-    await vi.importActual<typeof import("@/services/sanitize")>(
-      "@/services/sanitize",
-    );
+  const actual = await vi.importActual<typeof import("@/services/sanitize")>(
+    "@/services/sanitize",
+  );
 
   return { ...actual, timing_safe_delay: async () => undefined };
 });
@@ -155,7 +155,7 @@ vi.mock("@/services/crypto/recovery_vault_reseal", async () => {
     recovery_needs_previous_password: async () => false,
     reseal_recovery_vault: async () => ({
       vault: source_vault(),
-      identity_locked: false,
+      identity_locked: fixture.identity_locked,
     }),
   };
 });
@@ -326,6 +326,7 @@ describe("account recovery with a key copy in the earlier format", () => {
     seed = generate_escrow_seed();
     fixture.identity_key = privateKey;
     fixture.escrow_seed = encode_escrow_seed(seed);
+    fixture.identity_locked = false;
     reset_level2_state();
     note_current_vault_iterations(VAULT_KDF_ITERATIONS_LEGACY);
     initiate_recovery_mock.mockReset();
@@ -371,6 +372,39 @@ describe("account recovery with a key copy in the earlier format", () => {
       expect(current!.serial).toBeGreaterThan(entry!.serial);
     }
   }, 30000);
+
+  it("sends new keys when the previous password is not known", async () => {
+    fixture.escrow_seed = "";
+    fixture.identity_locked = true;
+    await recover_with();
+
+    const args = complete_recovery_mock.mock.calls[0];
+    const sealed_vault = prepare_calls[0][0] as EncryptedVault;
+
+    expect(args[9]).toEqual(expect.any(String));
+    expect(args[10]).toEqual(expect.any(String));
+    expect(args[11]).toEqual(expect.any(String));
+    expect(args[12]).toMatchObject({
+      public_key_armored: atob(args[9] as string),
+    });
+    expect(sealed_vault.identity_key).not.toBe(fixture.identity_key);
+    expect(sealed_vault.previous_keys).toContain(fixture.identity_key);
+    expect(flow().review?.keys_left_locked).toBe(true);
+  });
+
+  it("keeps the current keys when the vault opens", async () => {
+    fixture.escrow_seed = "";
+    await recover_with();
+
+    const args = complete_recovery_mock.mock.calls[0];
+
+    expect(args.slice(9, 13)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
 
   it("keeps the escrow seed when the server cannot store history", async () => {
     fetch_recovery_escrow_keys_mock.mockResolvedValue({

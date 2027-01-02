@@ -1748,6 +1748,8 @@ export const pl = {
       "Ten kod nie odblokował żadnych danych. Wpisz kod zapisany przed resetowaniem.",
     recover_data_partial:
       "Część wcześniejszej poczty jest odblokowana. Aby odblokować resztę, wpisz poprzednie hasło.",
+    recover_data_no_room:
+      "Część starszych danych jest odblokowana. Na koncie nie ma miejsca na pozostałe starsze klucze, więc pozostają one zapisane, ale zablokowane.",
     recover_data_password_partial:
       "Część starszych danych jest odblokowana. Aby odblokować resztę, spróbuj innego poprzedniego hasła, kodu odzyskiwania lub pliku klucza.",
     recover_data_rate_limited:
@@ -2221,13 +2223,13 @@ export const pl = {
     print_email_title: "E-mail",
     save_recovery_codes_title: "Kody odzyskiwania Aster Mail",
     save_recovery_codes_dialog: "Zapisz kody odzyskiwania",
-    recovery_pdf_title: "Kody odzyskiwania Aster Mail",
+    recovery_pdf_title: "Kody odzyskiwania Aster",
     recovery_pdf_keep_safe: "PRZECHOWUJ TEN DOKUMENT W BEZPIECZNYM MIEJSCU",
     recovery_pdf_account: "Konto:",
     recovery_pdf_generated: "Wygenerowano:",
     recovery_pdf_important_warning: "Ważne",
     recovery_pdf_code_used_once:
-      "Każdy kod odzyskiwania może być użyty tylko RAZ",
+      "Każdego kodu można użyć tylko raz.",
     recovery_pdf_store_secure:
       "Przechowuj ten dokument w bezpiecznym miejscu (sejf, skrytka bankowa)",
     recovery_pdf_no_digital:
@@ -2390,6 +2392,12 @@ export const pl = {
       "{{email}} klucz konta: teraz {{current}}, wcześniej niepotwierdzony.",
     key_trust_identity_key_new_detail:
       "{{email}} klucz tożsamości: teraz {{current}}, wcześniej niepotwierdzony.",
+    key_trust_first_files_title: "Pierwsze wysyłanie plików",
+    key_trust_first_files_message:
+      "Z tego urządzenia nie wysłano jeszcze plików do {{recipients}}. Aby najpierw sprawdzić klucz szyfrowania, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania.",
+    key_trust_earlier_contact_title: "Sprawdź klucz przed wysłaniem plików",
+    key_trust_earlier_contact_message:
+      "Aby sprawdzić klucz szyfrowania dla {{recipients}}, porównaj odcisk klucza z tą osobą w inny sposób. Możesz też kontynuować bez porównywania. Aster Mail może zapytać o to raz dla kontaktu sprzed tej aktualizacji.",
     key_trust_unconfirmed_title: "Klucz szyfrowania niepotwierdzony",
     key_trust_unconfirmed_message:
       "To urządzenie nie potwierdziło klucza szyfrowania dla {{recipients}}. Zanim przejdziesz dalej, porównaj odcisk klucza z tą osobą w inny sposób.",
@@ -2397,6 +2405,8 @@ export const pl = {
       "Bieżący odcisk klucza dla {{email}}: {{current}}.",
     key_trust_undated_detail:
       "Nie można potwierdzić daty podpisania nowego klucza dla {{email}}, ale klucz zapisany przez Ciebie wcześniej miał taką datę.",
+    key_trust_account_only_detail:
+      "{{email}}: w otrzymanych wiadomościach używano szyfrowania Aster, ale teraz opublikowany jest tylko klucz konta.",
     key_trust_unsigned_detail:
       "Nie udało się potwierdzić tego nowego klucza za pomocą klucza konta zapisanego dla {{email}}. Dzieje się tak, gdy kontakt resetuje swoje konto lub odnawia klucze konta, ale klucz mógł też opublikować ktoś inny. Zanim mu zaufasz, skontaktuj się z {{email}} w inny sposób i porównaj klucz. Jeśli mu zaufasz, wcześniejsze sprawdzenie numeru bezpieczeństwa przestanie obowiązywać.",
     key_trust_unconfirmed_confirm: "Zaufaj kluczowi",
@@ -11509,6 +11519,8 @@ export const pl = {
       "To urządzenie nie potwierdziło jeszcze klucza szyfrowania dla {{email}}. Możesz go potwierdzić w dowolnym momencie.",
     recipient_identity_untrusted:
       "Klucz szyfrowania dla {{email}} zmienił się i nie można potwierdzić nowego klucza. Aby wysłać wiadomość na ten adres, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    recipient_identity_unverifiable:
+      "Klucze opublikowane dla {{email}} nie przeszły weryfikacji podpisu, więc nie można ich użyć. Spróbuj ponownie później. Jeśli problem będzie się powtarzać, skontaktuj się z tą osobą w inny sposób.",
     recipient_identity_retired:
       "Klucz szyfrowania oferowany dla {{email}} to starszy klucz, który został zastąpiony, więc nie można mu zaufać. Aby wysłać wiadomość na ten adres, potwierdź aktualny klucz w inny sposób.",
     sender_identity_retired:
@@ -12905,7 +12917,7 @@ export const pl = {
     setting_up_account: "Konfigurowanie konta",
     save_recovery_codes: "Zapisz kody odzyskiwania",
     store_codes_safely:
-      "Przechowuj te kody w bezpiecznym miejscu. To jedyny sposób na odzyskanie konta, jeśli zapomnisz hasła.",
+      "Przechowuj je w bezpiecznym miejscu, na przykład w menedżerze haseł lub na wydruku. Każdy kod działa raz.",
     download_key: "Pobierz klucz",
     download_as_text: "Pobierz jako tekst",
     recovery_download_failed: "Nie udało się pobrać pliku. Spróbuj ponownie.",
@@ -12924,7 +12936,7 @@ export const pl = {
       "Klikając Dalej powyżej, potwierdzasz, że masz przeczytane i akceptujesz następujące dokumenty Aster:",
     create_a_password: "Utwórz hasło",
     recommend_strong_password:
-      "Użyj co najmniej 12 znaków, w tym wielkich i małych liter oraz cyfry.",
+      "Użyj co najmniej 12 znaków, w tym wielkich i małych liter oraz cyfry",
     downloading: "Pobieranie...",
     copy_key: "Kopiuj klucz",
     copy_codes: "Kopiuj kody",
@@ -12968,7 +12980,7 @@ export const pl = {
     recovery_email_required_gate_title: "Wymagany adres e-mail do odzyskiwania",
     recovery_email_required_gate_desc:
       "Do utworzenia dodatkowego konta wymagany jest adres e-mail do odzyskiwania. Pomaga to chronić wszystkie Twoje konta.",
-    username_min_length: "Użyj co najmniej 3 znaków.",
+    username_min_length: "Użyj co najmniej 3 znaków",
     username_max_length: "Użyj mniej niż 40 znaków.",
     username_alphanumeric:
       "Używaj liter, cyfr i kropek. Kropka nie może być na początku, na końcu ani podwojona.",
@@ -12986,6 +12998,11 @@ export const pl = {
     password_error_uppercase: "Dodaj co najmniej jedną wielką literę.",
     password_error_lowercase: "Dodaj co najmniej jedną małą literę.",
     password_error_number: "Dodaj co najmniej jedną cyfrę.",
+    password_hint_length: "Użyj co najmniej 12 znaków",
+    password_hint_case: "Dodaj wielkie i małe litery",
+    password_hint_number: "Dodaj co najmniej jedną cyfrę",
+    password_hint_confirm: "Wpisz je jeszcze raz, aby potwierdzić",
+    password_hint_good: "Hasło jest w porządku",
     password_rule_length: "Co najmniej 12 znaków",
     password_rule_case: "Wielkie i małe litery",
     password_rule_number: "Co najmniej jedna cyfra",
@@ -13195,9 +13212,9 @@ export const pl = {
     recovery_previous_password_forgot: "Nie pamiętam go",
     recovery_previous_password_use: "Wpisz moje poprzednie hasło",
     recovery_previous_password_skipped_warning:
-      "Hasło zostanie zresetowane, a klucze szyfrowania zachowane, ale pozostaną zablokowane poprzednim hasłem. Poczty nie da się odczytać, dopóki nie wpiszesz tego hasła w banerze Odzyskaj dane.",
+      "Otrzymasz nowy klucz szyfrowania, więc odczytasz pocztę, która przyjdzie od teraz. Wcześniejsza poczta pozostanie zablokowana, dopóki nie wybierzesz opcji Odzyskaj dane i nie wpiszesz poprzedniego hasła.",
     review_keys_left_locked:
-      "Klucze szyfrowania zostały zachowane, ale nadal są zablokowane poprzednim hasłem. Aby odczytać pocztę, wybierz Odzyskaj dane w banerze i wpisz to hasło.",
+      "Twoje konto ma nowy klucz szyfrowania. Aby odczytać wcześniejszą pocztę, wybierz Odzyskaj dane na banerze i wpisz poprzednie hasło.",
     review_codes_left: "Pozostało kodów odzyskiwania: {{count}}.",
     review_codes_left_one: "Pozostał {{count}} kod odzyskiwania.",
     review_codes_left_few: "Pozostały {{count}} kody odzyskiwania.",
@@ -13227,7 +13244,7 @@ export const pl = {
     display_name_optional: "Nazwa wyświetlana (opcjonalnie)",
     compare_all_features: "Porównaj wszystkie funkcje",
     encryption_keys_local:
-      "Twoje klucze szyfrowania są przechowywane lokalnie na tym urządzeniu i nigdy nie są wysyłane na nasze serwery.",
+      "Twoje klucze prywatne są szyfrowane hasłem na tym urządzeniu przed zapisaniem, więc Aster nie może ich odczytać.",
     optional_backup_email_desc:
       "Dodaj adres e-mail do odzyskiwania od innego dostawcy. Jest to opcjonalne, ale zalecane w celu odzyskania konta.",
     verification_email_sent_to_desc:
@@ -13239,21 +13256,119 @@ export const pl = {
     recovery_email_required_notice:
       "Adres e-mail do odzyskiwania jest wymagany, aby zapobiegać spamowi.",
     abuse_flagged_message:
-      "Nasz system bezpieczeństwa tymczasowo wstrzymał nowe rejestracje z tej sieci. Jeśli uważasz, że to pomyłka, napisz na hello@astermail.org.",
+      "Nasz system bezpieczeństwa tymczasowo wstrzymał nowe rejestracje z tej sieci. Jeśli uważasz, że to pomyłka, napisz na hello@aster.me.",
     abuse_blocked_device:
-      "Na tym urządzeniu utworzono już maksymalną liczbę kont Aster. Jeśli to pomyłka, napisz na hello@astermail.org i podaj swój numer referencyjny.",
+      "Na tym urządzeniu utworzono już maksymalną liczbę kont Aster. Jeśli to pomyłka, napisz na hello@aster.me i podaj swój numer referencyjny.",
     abuse_blocked_network:
-      "Nasz system bezpieczeństwa tymczasowo wstrzymał nowe rejestracje z tej sieci. Spróbuj ponownie później, przełącz się na inną sieć lub wyłącz VPN. Jeśli uważasz, że to pomyłka, napisz na hello@astermail.org.",
+      "Nasz system bezpieczeństwa tymczasowo wstrzymał nowe rejestracje z tej sieci. Spróbuj ponownie później, przełącz się na inną sieć lub wyłącz VPN. Jeśli uważasz, że to pomyłka, napisz na hello@aster.me.",
     abuse_blocked_proof:
-      "Przeglądarka nie ukończyła kontroli bezpieczeństwa. Zaktualizuj aplikację lub odśwież stronę, a potem spróbuj ponownie. Jeśli to się powtarza, napisz na hello@astermail.org.",
+      "Przeglądarka nie ukończyła kontroli bezpieczeństwa. Zaktualizuj aplikację lub odśwież stronę, a potem spróbuj ponownie. Jeśli to się powtarza, napisz na hello@aster.me.",
     abuse_blocked_risk:
-      "Nasz system bezpieczeństwa nie mógł zweryfikować tej rejestracji. Aby zgłosić ją do sprawdzenia, napisz na hello@astermail.org i podaj swój numer referencyjny.",
+      "Nasz system bezpieczeństwa nie mógł zweryfikować tej rejestracji. Aby zgłosić ją do sprawdzenia, napisz na hello@aster.me i podaj swój numer referencyjny.",
     abuse_block_reference: "Numer referencyjny: {{reference}}",
     install_limit_title: "Osiągnięto limit kont na tym urządzeniu",
     install_limit_body:
       "Na każdym urządzeniu można utworzyć określoną liczbę bezpłatnych kont, a to urządzenie osiągnęło ten limit. Aby kontynuować, zaloguj się na konto, które już masz, lub ulepsz plan jednego ze swoich kont, aby dodać kolejne.",
     install_limit_sign_in: "Zaloguj się",
     install_limit_upgrade: "Ulepsz",
+    setup_address_available: "Ten adres jest dostępny",
+    setup_address_taken: "Ten adres jest zajęty",
+    setup_alias_available: "Ten alias jest dostępny",
+    setup_alias_taken: "Ten alias jest zajęty",
+    setup_name_label: "Nazwa wyświetlana",
+    setup_source_title: "Czy chcesz zaimportować stare wiadomości?",
+    setup_source_question: "Możesz zabrać swoją starą pocztę do Aster.",
+    setup_source_other: "Inne",
+    setup_source_new: "Chcę zacząć od nowa",
+    setup_source_old_placeholder: "nazwa@example.com",
+    setup_source_old_address: "Twój poprzedni adres e-mail",
+    setup_source_private: "Sprawdzamy to na Twoim urządzeniu.",
+    setup_guide_skip: "Wiem, jak to zrobić",
+    setup_guide_show: "Pokaż mi, jak to zrobić",
+    setup_guide_open: "Otwórz {{provider}}",
+    setup_guide_next: "Dalej",
+    setup_guide_step: "Krok {{current}} z {{total}}",
+    setup_guide_two_title: "Włącz weryfikację dwuetapową",
+    setup_guide_two_body: "Google wymaga jej, zanim pozwoli Aster skopiować Twoją pocztę. Jeśli jest już włączona, wybierz Dalej.",
+    setup_guide_sign_in: "Zaloguj się do {{provider}}",
+    setup_guide_two_select: "Wybierz Włącz weryfikację dwuetapową",
+    setup_guide_two_return: "Wykonaj kolejne kroki i wróć tutaj",
+    setup_guide_code_title: "Pobierz kod z {{provider}}",
+    setup_guide_code_body: "Ten kod to hasło do aplikacji. Dzięki niemu Aster skopiuje Twoją pocztę bez Twojego prawdziwego hasła.",
+    setup_guide_gmail_create: "Wpisz Aster jako nazwę aplikacji i wybierz Utwórz",
+    setup_guide_yahoo_create: "W sekcji Połączenia zewnętrzne wybierz Utwórz hasło aplikacji",
+    setup_guide_yahoo_generate: "Wpisz Aster i wybierz Wygeneruj hasło",
+    setup_guide_icloud_open: "Wybierz Hasła do aplikacji",
+    setup_guide_icloud_generate: "Wybierz Wygeneruj hasło do aplikacji i wpisz Aster",
+    setup_guide_copy: "Skopiuj kod",
+    setup_guide_example: "Wygląda tak: „{{example}}”",
+    setup_guide_missing: "Nie możesz tego znaleźć? Twoje konto może nie zezwalać na hasła do aplikacji. Możesz użyć pliku z pocztą.",
+    setup_guide_export_title: "Pobierz pocztę z {{provider}}",
+    setup_guide_export_body: "Do tej części potrzebujesz komputera.",
+    setup_guide_proton_get: "Pobierz narzędzie eksportu Proton Mail i otwórz je",
+    setup_guide_proton_run: "Zaloguj się, wpisz B i naciśnij Enter, a potem wpisz yes i naciśnij Enter",
+    setup_guide_proton_files: "Po zakończeniu zaimportuj pliki EML w Aster na tym komputerze",
+    setup_guide_proton_button: "Pobierz narzędzie",
+    setup_guide_other_find: "W ustawieniach starej poczty poszukaj opcji Eksportuj lub Pobierz",
+    setup_guide_other_format: "Jeśli możesz wybrać format, wybierz MBOX lub EML",
+    setup_guide_other_choose: "Po zakończeniu pobierania wybierz plik tutaj",
+    setup_guide_outlook_body: "Zaloguj się do Microsoft i wybierz Akceptuj. Aster skopiuje Twoje stare e-maile.",
+    setup_bring_title: "Przenieś starą pocztę",
+    setup_bring_old_provider: "poprzedni dostawca",
+    setup_bring_sign_in: "Zaloguj się przez {{provider}}",
+    setup_bring_sign_in_body: "Skopiuj stare wiadomości z {{provider}} do Aster.",
+    setup_bring_file: "Wybierz plik z pocztą",
+    setup_bring_file_body: "Prześlij eksport poczty (plik MBOX lub EML) od {{provider}}.",
+    setup_bring_started: "Import się rozpoczął. Będzie działać w tle.",
+    setup_bring_storage: "Masz {{total}} GB poczty. Najpierw przeniesiemy 10 GB najnowszych wiadomości. Przejdź na wyższy plan, aby przenieść pozostałe {{rest}} GB.",
+    setup_bring_see_plans: "Zobacz plany",
+    setup_bring_not_now: "Nie teraz",
+    setup_bring_change: "Wybierz innego dostawcę",
+    setup_import_progress: "Importowanie {{done}} z {{total}} wiadomości",
+    setup_bring_email: "Twój adres {{provider}}",
+    setup_bring_password_hint: "Twoje zwykłe hasło tutaj nie zadziała.",
+    setup_bring_connect: "Połącz {{provider}}",
+    setup_bring_limit:
+      "Twój plan nie obejmuje kolejnego połączonego konta. Zamiast tego możesz wybrać plik poczty.",
+    setup_bring_sign_in_failed: "Nie udało się połączyć konta. Spróbuj ponownie.",
+    setup_bring_password_refused:
+      "To hasło nie zostało przyjęte. Utwórz hasło aplikacji i wklej je tutaj.",
+    setup_bring_failed: "Nie udało się połączyć. Sprawdź adres i hasło aplikacji, a potem spróbuj ponownie.",
+    setup_bring_popup: "Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna i spróbuj ponownie.",
+    setup_import_starting: "Rozpoczynanie importu",
+    setup_import_done: "Import został zakończony",
+    setup_mode_title: "Które wiadomości chcesz z {{provider}}?",
+    setup_mode_all: "Wszystkie wiadomości",
+    setup_mode_all_tip: "Stare wiadomości i wszystkie nowe.",
+    setup_mode_new: "Tylko nowe wiadomości",
+    setup_mode_new_tip: "Wiadomości, które przyjdą od teraz.",
+    setup_mode_done: "Połączono z {{provider}}",
+    setup_import_failed: "Import został zatrzymany. Połącz się ponownie, aby go wznowić.",
+    setup_mail_title: "Skonfiguruj pocztę",
+    setup_stage_keys: "Tworzenie kluczy szyfrowania",
+    setup_stage_lock: "Zabezpieczanie kluczy Twoim hasłem",
+    setup_stage_inbox: "Konfigurowanie skrzynki odbiorczej",
+    setup_mail_subtitle: "To nasze zalecane ustawienia. Zmień dowolne z nich.",
+    setup_mail_images: "Blokuj obrazy zdalne",
+    setup_mail_images_tip: "Nadawcy nie wiedzą, kiedy otwierasz ich wiadomość.",
+    setup_mail_notify: "Powiadomienia",
+    setup_mail_notify_tip: "Dowiedz się, gdy przyjdzie nowa poczta.",
+    setup_mail_conversation: "Widok konwersacji",
+    setup_mail_conversation_tip: "Odpowiedzi są grupowane z pierwszą wiadomością.",
+    setup_mail_undo: "Cofnij wysłanie",
+    setup_mail_undo_tip: "Popraw błąd po wysłaniu.",
+    setup_mail_seconds: "{{count}} s",
+    setup_mail_signature: "Podpis",
+    setup_mail_signature_tip: "Dodaj podpis na końcu każdej wysyłanej wiadomości.",
+    setup_mail_two_factor: "Logowanie dwuetapowe",
+    setup_mail_two_factor_tip: "Prosi o kod przy logowaniu.",
+    setup_mail_two_factor_now: "Skonfiguruj teraz",
+    setup_alias_title: "Twoje aliasy",
+    setup_alias_count: "Wykorzystano {{used}} z {{limit}}",
+    setup_alias_help: "Alias to osobny adres dla sklepów i stron.",
+    setup_alias_own: "Utwórz własny",
+    setup_mail_later: "Możesz to w każdej chwili zmienić w Ustawieniach.",
+    setup_mail_continue: "Użyj tych ustawień",
     onboarding_address_label: "Twój adres Aster",
     onboarding_address_subtitle:
       "Wybierz swój adres. Jedno konto Aster do wszystkich usług Aster.",
@@ -14990,7 +15105,7 @@ export const pl = {
       "Otwórz Aster Mail na urządzeniu, na którym już się zalogowano, i zatwierdź tę prośbę.",
     sign_in_number_label: "Twoja liczba",
     sign_in_match_number:
-      "Gdy drugie urządzenie o to poprosi, wpisz tę liczbę, aby zatwierdzić.",
+      "Otwórz Aster Mail na telefonie lub innym zatwierdzonym urządzeniu i wpisz tę liczbę.",
     sign_in_starting: "Rozpoczynanie prośby…",
     sign_in_completing:
       "Twoje logowanie zostało zatwierdzone i Aster właśnie Cię loguje…",
@@ -15296,7 +15411,6 @@ export const pl = {
     held_urgent_body: "Jeśli to nie Ty, anuluj teraz i zabezpiecz konto.",
     held_progress_label: "Okres oczekiwania",
     setup_hold_scopes_title: "Zmiany do wstrzymania",
-    sign_in_waiting_chip: "Oczekiwanie na zatwierdzenie",
     panic_will_sign_out: "Wylogowuje każdą nowszą lub niezatwierdzoną sesję",
     panic_will_remove_devices: "Usuwa zatwierdzające dodane po tym urządzeniu",
     panic_will_cancel_changes: "Anuluje każdą wstrzymaną zmianę",
@@ -15415,8 +15529,6 @@ export const pl = {
     error_veto_invalid:
       "Nie możesz już zatrzymać tego odzyskiwania, ponieważ zostało zakończone lub już zatrzymane.",
     error_offline: "Jesteś offline. Sprawdź połączenie i spróbuj ponownie.",
-    sign_in_where_to_approve:
-      "Żądanie pojawia się w Aster Mail na Twoich zatwierdzonych urządzeniach, na przykład na telefonie. Otwórz tam Aster Mail, aby je zatwierdzić.",
     sign_in_paused_until:
       "Było zbyt wiele prób, więc to żądanie jest wstrzymane do {{time}}.",
     sign_in_again: "Zaloguj się ponownie",
@@ -16105,7 +16217,7 @@ export const pl = {
     screener_decisions_title: "wpuść, zablokowani nadawcy, zmień decyzję",
   },
   plan_pricing: {
-    title: "Jeden plan na całe Aster.",
+    title: "Jeden plan na całe Aster",
     subtitle:
       "Każdy plan obejmuje pocztę i kalendarz z szyfrowaniem end-to-end, a każdy płatny plan ma 30-dniową gwarancję zwrotu pieniędzy.",
     tabs_label: "Rodzaj planu",

@@ -30,6 +30,7 @@ import {
   check_owner_key_pin,
   lookup_identity_pin_record,
   owner_key_fingerprint,
+  read_sender_history,
 } from "./ratchet_identity_pin";
 import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
 import { get_vault_from_memory } from "./memory_key_store";
@@ -52,7 +53,10 @@ import {
   received_key_fingerprints,
   reopen_first_contact_in_lock,
 } from "./first_contact_comparison";
-import { vouch_owner_pin_in_lock } from "./owner_pin_order";
+import {
+  settle_named_owner_in_lock,
+  vouch_owner_pin_in_lock,
+} from "./owner_pin_order";
 import {
   notify_safety_number,
   subscribe_safety_number,
@@ -306,6 +310,11 @@ async function save_verification_in_lock(
       view.email,
       slot,
       compared_fingerprint,
+    );
+    await settle_named_owner_in_lock(
+      slot,
+      await read_sender_history(slot),
+      view.contact_fingerprint,
     );
   } catch (error) {
     if (previous && previous !== "unreadable") {

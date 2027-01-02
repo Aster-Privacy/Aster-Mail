@@ -80,6 +80,10 @@ import {
   encrypt_with_private_bcc,
   learn_own_addresses,
 } from "./send_private_bcc";
+import {
+  account_keys_in_use,
+  note_account_keys_reached,
+} from "./account_key_standing";
 import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import {
   plan_sealed_attachments,
@@ -942,6 +946,11 @@ export async function queue_email_to_server(
 
     assert_expiry_not_passed(email, delay);
 
+    const keys_in_use = await account_keys_in_use([
+      ...email.to,
+      ...(email.cc ?? []),
+      ...(email.bcc ?? []),
+    ]);
     const pending_send = await undo_send_manager.queue_email(
       prepared.request,
       options,
@@ -950,6 +959,8 @@ export async function queue_email_to_server(
     if (!pending_send) {
       return null;
     }
+
+    await note_account_keys_reached(keys_in_use);
 
     return {
       queue_id: pending_send.queue_id,

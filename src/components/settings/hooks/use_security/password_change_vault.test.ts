@@ -23,7 +23,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-import { encrypt_vault } from "@/services/crypto/key_manager";
+import { decrypt_vault, encrypt_vault } from "@/services/crypto/key_manager";
 
 const h = vi.hoisted(() => ({
   response: null as unknown,
@@ -42,6 +42,7 @@ vi.mock("@/services/api/client", () => ({
 
 import {
   adopt_memory_storage_fields,
+  keep_device_keys,
   load_password_change_vault,
   PASSWORD_CHANGE_VAULT_ERROR_KEYS,
 } from "./password_change_vault";
@@ -267,5 +268,70 @@ describe("adopt_memory_storage_fields", () => {
     });
 
     expect(vault.unswept_server_known_keks).toEqual([first, second]);
+  });
+});
+
+describe("keep_device_keys", () => {
+  const previous_set = (name: string, padding = 0) => ({
+    ratchet_identity_key: `${name}-key`.padEnd(padding, "."),
+    ratchet_identity_public: `${name}-public`,
+    ratchet_signed_prekey: `${name}-prekey`,
+    ratchet_signed_prekey_public: `${name}-prekey-public`,
+  });
+  const sealed_and_opened = async (
+    server: EncryptedVault,
+    memory: EncryptedVault | null,
+  ) => {
+    const sealed = await encrypt_vault(
+      keep_device_keys(server, memory),
+      PASSWORD,
+    );
+
+    return decrypt_vault(sealed.encrypted_vault, sealed.vault_nonce, PASSWORD);
+  };
+  const publics = (vault: EncryptedVault) =>
+    (vault.ratchet_previous_keys ?? []).map(
+      (set) => set.ratchet_identity_public,
+    );
+
+  it("saves the server sets and the sets held only on this device", async () => {
+    const saved = await sealed_and_opened(
+      {
+        ...vault_with("server"),
+        ratchet_previous_keys: [previous_set("held")],
+      },
+      {
+        ...vault_with("device"),
+        ratchet_previous_keys: [previous_set("local")],
+      },
+    );
+
+    expect(saved.ratchet_identity_public).toBe("server");
+    expect(publics(saved)).toEqual(["held-public", "device", "local-public"]);
+  });
+
+  it("keeps every server set when the device sets don't fit", async () => {
+    const held = Array.from({ length: 135 }, (_, index) =>
+      previous_set(`held-${index}`, 5500),
+    );
+    const saved = await sealed_and_opened(
+      { ...vault_with("server"), ratchet_previous_keys: held },
+      vault_with("device"),
+    );
+
+    expect(publics(saved)).toEqual(
+      held.map((set) => set.ratchet_identity_public),
+    );
+  });
+
+  it("keeps the finished key repair mark only for the same identity", () => {
+    const memory = { ...vault_with("server"), ratchet_regen_v4_done: true };
+
+    expect(
+      keep_device_keys(vault_with("server"), memory).ratchet_regen_v4_done,
+    ).toBe(true);
+    expect(
+      keep_device_keys(vault_with("other"), memory).ratchet_regen_v4_done,
+    ).toBeUndefined();
   });
 });

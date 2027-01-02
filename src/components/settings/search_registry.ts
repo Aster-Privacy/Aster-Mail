@@ -2126,7 +2126,6 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     id: "publish_to_keyservers_title",
     label_key: "settings.publish_to_keyservers_title",
     section: "encryption",
-    crumb_key: "settings.publish_keys_wkd_title",
     platform: "mobile",
   },
   {

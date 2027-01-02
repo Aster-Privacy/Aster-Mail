@@ -33,7 +33,8 @@ const DOMAIN_ADDRESS = "pat@example.com";
 const h = vi.hoisted(() => ({
   vault: null as { ratchet_identity_key: string } | null,
   keys_ready: new Set<() => void>(),
-  publish: vi.fn(async () => undefined),
+  publish: vi.fn(async () => true),
+  tried: [] as number[],
   refresh: vi.fn(async () => undefined),
 }));
 
@@ -85,6 +86,11 @@ vi.mock("@/services/crypto/address_identity_directory", () => ({
   refresh_held_address_entry: h.refresh,
 }));
 
+vi.mock("@/services/crypto/ratchet_lane_key_store", () => ({
+  begin_address_round: () => 7,
+  note_address_rows_tried: (round: number) => h.tried.push(round),
+}));
+
 vi.mock("@/services/api/external_accounts", () => ({
   list_external_accounts: vi.fn(async () => ({ data: [] })),
 }));
@@ -116,6 +122,7 @@ import {
 } from "./use_sender_aliases";
 
 import { decrypt_aliases } from "@/services/api/aliases";
+import { list_ghost_aliases } from "@/services/api/ghost_aliases";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -140,6 +147,7 @@ beforeEach(() => {
   h.vault = null;
   h.keys_ready.clear();
   h.publish.mockClear();
+  h.tried = [];
   h.refresh.mockClear();
   clear_sender_aliases_cache();
   container = document.createElement("div");
@@ -174,7 +182,29 @@ describe("own address entries", () => {
       DOMAIN_ADDRESS,
     ]);
     expect(h.refresh).toHaveBeenCalledWith(h.vault, "real@astermail.org");
+    expect(h.tried).toEqual([7]);
   });
+
+  it.each(["a list that didn't load", "an entry that wasn't checked"])(
+    "doesn't count the addresses as tried after %s",
+    async (reason) => {
+      if (reason.startsWith("a list")) {
+        vi.mocked(list_ghost_aliases).mockResolvedValueOnce({
+          error: "offline",
+        } as never);
+      } else {
+        h.publish.mockResolvedValueOnce(false);
+      }
+      h.vault = { ratchet_identity_key: "k" };
+      await act(async () => {
+        root.render(<Probe />);
+      });
+      await flush();
+
+      expect(h.publish).toHaveBeenCalledTimes(1);
+      expect(h.tried).toEqual([]);
+    },
+  );
 });
 
 describe("aliases removed for safety", () => {

@@ -152,7 +152,12 @@ import { is_account_domain, is_new_domain_live } from "@/lib/mail_domains";
 
 const IMPORT_REPORT_FILE_NAME = "aster-import-report.csv";
 
-export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
+export function ImportModal({
+  is_open,
+  on_close,
+  on_imported,
+  provider,
+}: ImportModalProps) {
   const { t } = use_i18n();
   const { vault, user } = use_auth();
   const folders = use_folders();
@@ -228,6 +233,14 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
   const folder_input_ref = useRef<HTMLInputElement>(null);
   const cancel_ref = useRef(false);
   const picker_open_ref = useRef(false);
+
+  const has_imported =
+    step === "complete" &&
+    (import_result?.imported ?? 0) + (import_result?.duplicates ?? 0) > 0;
+
+  useEffect(() => {
+    if (has_imported) on_imported?.();
+  }, [has_imported]);
 
   const reset_state = useCallback(() => {
     set_step("upload");

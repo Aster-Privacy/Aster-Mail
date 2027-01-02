@@ -39,7 +39,7 @@ export function FormatBar({
   return (
     <div
       aria-label={t("mail.text_formatting")}
-      className={`flex items-center gap-0.5 overflow-x-auto scrollbar-hide ${className ?? ""}`}
+      className={`flex flex-wrap items-center gap-0.5 ${className ?? ""}`}
       role="toolbar"
     >
       <FormatTools compose={compose} />

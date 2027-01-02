@@ -316,19 +316,18 @@ export function RecipientIdentityNotice({
             ({ email, fingerprint }) =>
               !kept.keys.has(late_key(email, fingerprint)),
           )
-          .map(
-            ({ email, fingerprint }): ChangedRecipient => ({
-              email,
-              status: "unconfirmed",
-              shown_fingerprint: fingerprint,
-            }),
-          )
+          .map(({ email, fingerprint }): ChangedRecipient => ({
+            email,
+            status: "unconfirmed",
+            shown_fingerprint: fingerprint,
+          }))
       : [];
 
   const visible = [...changed, ...unconfirmed_entries].filter(
     (entry) =>
       entry.status === "untrusted" ||
       entry.status === "retired" ||
+      entry.status === "unverifiable" ||
       entry.status === "lane_dropped" ||
       entry.status === "unconfirmed" ||
       !dismissed.has(notice_key(entry)),
@@ -468,7 +467,10 @@ export function RecipientIdentityNotice({
       data-testid="recipient-identity-notice"
       role={
         visible.some(
-          (entry) => entry.status === "untrusted" || entry.status === "retired",
+          ({ status }) =>
+            status === "untrusted" ||
+            status === "retired" ||
+            status === "unverifiable",
         )
           ? "alert"
           : "status"
@@ -477,18 +479,23 @@ export function RecipientIdentityNotice({
       {visible.map((entry) => {
         const { email, status, change, shown_fingerprint } = entry;
 
-        return status === "retired" ? (
+        return status === "retired" || status === "unverifiable" ? (
           <div
             key={`${status}:${email}`}
             className="flex items-start gap-2 px-1 py-1.5 text-xs text-txt-primary"
-            data-testid="recipient-identity-retired"
+            data-testid={`recipient-identity-${status}`}
           >
             <ShieldExclamationIcon
               aria-hidden="true"
               className="w-4 h-4 flex-shrink-0 text-red-500"
             />
             <span className="flex-1 min-w-0 break-words">
-              {t("mail.recipient_identity_retired", { email })}
+              {t(
+                status === "retired"
+                  ? "mail.recipient_identity_retired"
+                  : "mail.recipient_identity_unverifiable",
+                { email },
+              )}
             </span>
           </div>
         ) : status === "untrusted" ? (

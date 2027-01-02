@@ -22,6 +22,7 @@ import type { Attachment } from "@/components/compose/compose_shared";
 
 import {
   encrypt_for_recipients,
+  has_session_with,
   seal_body_for_self,
 } from "./send_queue_body_encryption";
 import { capture_session_owner } from "./crypto/ratchet_session_owner";
@@ -406,6 +407,7 @@ async function recipient_keys_for_attachments(
   addresses: string[],
   own_forms: Set<string>,
   first_contacts: ReadonlySet<string>,
+  sender_email: string,
 ): Promise<string[]> {
   const own: string[] = [];
   const others: string[] = [];
@@ -427,8 +429,18 @@ async function recipient_keys_for_attachments(
     keys.push(own_key);
   }
 
-  if (others.length > 0) {
-    keys.push(...(await fetch_internal_public_keys(others, first_contacts)));
+  for (const address of others) {
+    const continues_session =
+      is_internal_recipient(address) &&
+      (await has_session_with(address, sender_email).catch(() => true));
+
+    keys.push(
+      ...(await fetch_internal_public_keys(
+        [address],
+        first_contacts,
+        continues_session ? "reused_session" : "later",
+      )),
+    );
   }
 
   return [...new Set(keys)];
@@ -454,6 +466,7 @@ export async function encrypt_attachments_with_private_bcc(
       shared_internal,
       own_forms,
       first_contacts,
+      sender_email,
     );
 
     if (sealing_keys.length === 0) {
@@ -473,6 +486,7 @@ export async function encrypt_attachments_with_private_bcc(
         [recipient],
         own_forms,
         first_contacts,
+        sender_email,
       );
     }
 
@@ -491,6 +505,7 @@ export async function encrypt_attachments_with_private_bcc(
     split_outside_copy ? shared_internal : targets,
     own_forms,
     first_contacts,
+    sender_email,
   );
 
   if (shared_keys.length === 0 && hidden.length > 0 && !split_outside_copy) {
@@ -516,6 +531,7 @@ export async function encrypt_attachments_with_private_bcc(
       [recipient],
       own_forms,
       first_contacts,
+      sender_email,
     );
   }
 

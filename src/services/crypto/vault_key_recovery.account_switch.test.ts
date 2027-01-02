@@ -53,6 +53,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_owner_id: () => h.owner,
   MASTER_KEY_VAULT_FORMAT: 2,
   on_keys_ready: () => () => undefined,
+  on_vault_cleared: () => () => undefined,
 }));
 
 vi.mock("@/services/crypto/vault_write_lock", () => ({
@@ -138,6 +139,7 @@ function switch_back(): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   reset_ratchet_key_recovery_state();
   reset_pgp_key_recovery_state();
   h.on_account_read = null;
@@ -188,6 +190,37 @@ describe("vault recovery across an account change", () => {
       expect(h.update_vault).not.toHaveBeenCalled();
     });
   }
+
+  it("gives unsaved identity keys only to the account they belong to", async () => {
+    h.update_vault.mockResolvedValue({ success: false });
+
+    const kept = await recover_pgp_keys_from_history_locked();
+
+    expect(kept?.previous_keys).toEqual([`${KEY_HEADER}archived-identity`]);
+
+    switch_account();
+    h.get_vault_history.mockResolvedValue({ data: { entries: [] } });
+
+    expect(await recover_pgp_keys_from_history_locked()).toBeNull();
+
+    switch_back();
+
+    expect(await recover_pgp_keys_from_history_locked()).toBeNull();
+  });
+
+  it("keeps no unsaved identity keys when the account changes while saving", async () => {
+    h.update_vault.mockImplementation(async () => {
+      switch_account();
+
+      return { success: false };
+    });
+
+    expect(await recover_pgp_keys_from_history_locked()).toBeNull();
+
+    h.get_vault_history.mockResolvedValue({ data: { entries: [] } });
+
+    expect(await recover_pgp_keys_from_history_locked()).toBeNull();
+  });
 
   it("saves no shared keys when the account changes while sealing", async () => {
     h.on_encrypt = switch_account;

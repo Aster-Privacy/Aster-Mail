@@ -55,6 +55,7 @@ import {
   find_pending_entries,
   read_pending_entry,
   store_pending_reencryption,
+  type PendingReencryptData,
 } from "./pending";
 import {
   re_encrypt_dev_mode,
@@ -64,6 +65,7 @@ import {
   re_encrypt_recovery_email,
 } from "./preferences";
 import { re_encrypt_profile_notes } from "./profile_notes";
+import type { StepResult } from "./rekey_rows";
 import {
   re_encrypt_allowed_senders,
   re_encrypt_blocked_senders,
@@ -74,6 +76,9 @@ import {
 
 const MAX_IDENTITY_ATTEMPTS = 5;
 const RECOVERY_EMAIL_STEP = "recovery_email";
+const MAX_REFUSED_RUNS = 5;
+const MAX_FAILED_RUNS = 20;
+const REKEY_STEPS = new Set(["aliases_contacts", "alias_items"]);
 const LOCK_PREFIX = "aster_recovery_reencrypt:";
 
 type StepOutcome = "done" | "deferred" | "failed";
@@ -275,7 +280,9 @@ async function run_recovery_reencryption(
     }
   }
 
-  const data_complete = await run_data_kek_steps(pending.old_data_kek, account);
+  const data = await run_data_kek_steps(pending, account);
+  const keeps_data_kek =
+    !data.complete || !vault_holds_kek(vault, pending.old_data_kek);
 
   if (account_changed()) return;
 
@@ -287,7 +294,7 @@ async function run_recovery_reencryption(
     (next_attempts >= MAX_IDENTITY_ATTEMPTS &&
       done_steps.has(RECOVERY_EMAIL_STEP));
 
-  if (identity_complete && data_complete) {
+  if (identity_complete && !keeps_data_kek) {
     clear_pending_entry(storage_key);
 
     return;
@@ -296,7 +303,13 @@ async function run_recovery_reencryption(
   await store_pending_reencryption({
     ...(pending.owner_user_id ? { owner_user_id: pending.owner_user_id } : {}),
     old_identity_key: pending.old_identity_key,
-    ...(data_complete ? {} : { old_data_kek: pending.old_data_kek }),
+    ...(!keeps_data_kek
+      ? {}
+      : {
+          old_data_kek: pending.old_data_kek,
+          done_data_steps: data.done_steps,
+          refused_data_steps: data.refused_steps,
+        }),
     done_identity_steps: identity_complete
       ? identity_steps.map(([name]) => name)
       : Array.from(done_steps),
@@ -304,54 +317,118 @@ async function run_recovery_reencryption(
   });
 }
 
+interface DataProgress {
+  complete: boolean;
+  done_steps: string[];
+  refused_steps: Record<string, number>;
+}
+
+function is_stopped(name: string, counts: Record<string, number>): boolean {
+  const limit = REKEY_STEPS.has(name) ? MAX_REFUSED_RUNS : MAX_FAILED_RUNS;
+
+  return (counts[name] ?? 0) >= limit;
+}
+
+function vault_holds_kek(
+  vault: EncryptedVault,
+  kek: string | undefined,
+): boolean {
+  return (
+    !kek ||
+    vault.data_kek === kek ||
+    [
+      ...(vault.legacy_keks ?? []),
+      ...(vault.set_aside_storage_keks ?? []),
+    ].some((entry) => entry.k === kek)
+  );
+}
+
+function from_data(stored: boolean): StepResult {
+  return stored ? "done" : "refused";
+}
+
 async function run_data_kek_steps(
-  old_data_kek: string | undefined,
+  pending: PendingReencryptData,
   owner_id: string | null | undefined,
-): Promise<boolean> {
-  if (!old_data_kek) return true;
+): Promise<DataProgress> {
+  const done = new Set(pending.done_data_steps ?? []);
+  const refused_steps = { ...pending.refused_data_steps };
+  const progress = (complete: boolean): DataProgress => ({
+    complete,
+    done_steps: Array.from(done),
+    refused_steps,
+  });
+
+  if (!pending.old_data_kek) return progress(true);
 
   let old_raw: Uint8Array | null = null;
   let new_raw: Uint8Array | null = null;
-  let complete = false;
 
   try {
-    old_raw = base64_to_array(old_data_kek);
+    old_raw = base64_to_array(pending.old_data_kek);
     new_raw = await load_storage_write_key_bytes();
 
     if (!new_raw) {
       throw new StorageWriteKeyUnavailableError("missing_data_kek");
     }
 
-    const old_aes = await import_aes_key(old_raw, ["decrypt"]);
-    const new_aes = await import_aes_key(new_raw, ["encrypt"]);
-
-    const results = [
-      await re_encrypt_signatures(old_aes, new_aes),
-      await re_encrypt_templates(old_aes, new_aes),
-      await re_encrypt_blocked_senders(old_aes),
-      await re_encrypt_allowed_senders(old_aes),
-      await re_encrypt_recent_recipients(old_aes),
-      await re_encrypt_mail_metadata(old_raw, new_raw),
-      await re_encrypt_profile_notes(old_raw, new_raw),
-      await re_encrypt_external_accounts(old_aes, new_aes, new_raw),
-      await re_encrypt_contact_field_values(old_aes, new_aes),
-      await re_encrypt_contact_photos(old_aes, new_aes),
-      await re_encrypt_contact_attachments(old_aes, new_aes),
-      await re_encrypt_contact_sync_sources(old_aes, new_aes),
+    const old_bytes = old_raw;
+    const new_bytes = new_raw;
+    const old_aes = await import_aes_key(old_bytes, ["decrypt"]);
+    const new_aes = await import_aes_key(new_bytes, ["encrypt", "decrypt"]);
+    const steps: [string, () => Promise<StepResult>][] = [
+      ["signatures", async () => from_data(await re_encrypt_signatures(old_aes, new_aes))],
+      ["templates", async () => from_data(await re_encrypt_templates(old_aes, new_aes))],
+      ["blocked_senders", async () => from_data(await re_encrypt_blocked_senders(old_aes, new_aes))],
+      ["allowed_senders", async () => from_data(await re_encrypt_allowed_senders(old_aes, new_aes))],
+      ["recent_recipients", async () => from_data(await re_encrypt_recent_recipients(old_aes))],
+      ["mail_metadata", async () => from_data(await re_encrypt_mail_metadata(old_bytes, new_bytes))],
+      ["profile_notes", async () => from_data(await re_encrypt_profile_notes(old_bytes, new_bytes))],
+      ["external_accounts", async () => from_data(await re_encrypt_external_accounts(old_aes, new_aes, new_bytes))],
+      ["contact_fields", async () => from_data(await re_encrypt_contact_field_values(old_aes, new_aes))],
+      ["contact_photos", async () => from_data(await re_encrypt_contact_photos(old_aes, new_aes))],
+      ["contact_attachments", async () => from_data(await re_encrypt_contact_attachments(old_aes, new_aes))],
+      ["contact_sync", async () => from_data(await re_encrypt_contact_sync_sources(old_aes, new_aes))],
+      [
+        "aliases_contacts",
+        () => re_encrypt_aliases_contacts(old_bytes, new_bytes, owner_id),
+      ],
+      [
+        "alias_items",
+        () =>
+          re_encrypt_alias_sub_items_recovery(old_bytes, new_bytes, owner_id),
+      ],
     ];
+    let complete = true;
 
-    if (api_client.get_expected_user_id() !== owner_id) return false;
+    for (const [name, step] of steps) {
+      if (done.has(name)) continue;
+      if (api_client.get_expected_user_id() !== owner_id) {
+        return progress(false);
+      }
 
-    await re_encrypt_aliases_contacts(old_raw, new_raw, owner_id);
-    await re_encrypt_alias_sub_items_recovery(old_raw, new_raw);
+      const result = await step().catch((caught): StepResult => {
+        ignore_error("services/crypto/recovery_reencrypt:data_step", caught);
 
-    complete = results.every((result) => result);
+        return "retry";
+      });
+
+      if (result === "refused" && !is_offline()) {
+        refused_steps[name] = (refused_steps[name] ?? 0) + 1;
+      }
+
+      if (result === "done" || is_stopped(name, refused_steps)) {
+        done.add(name);
+      } else {
+        complete = false;
+      }
+    }
+
+    return progress(complete);
   } catch {
-    complete = false;
+    return progress(false);
   } finally {
     if (old_raw) zero_uint8_array(old_raw);
     if (new_raw) zero_uint8_array(new_raw);
   }
-
-  return complete;
 }

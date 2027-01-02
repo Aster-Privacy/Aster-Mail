@@ -22,28 +22,41 @@ const ENVELOPE_KEY_CACHE_MAX_ENTRIES = 512;
 
 const ENVELOPE_KEY_CACHE = new Map<string, Promise<unknown>>();
 
+function held_copy<T>(value: T): T {
+  return value instanceof Uint8Array ? (value.slice() as T) : value;
+}
+
+function wipe_entry(entry: Promise<unknown>): void {
+  entry
+    .then((value) => {
+      if (value instanceof Uint8Array) value.fill(0);
+    })
+    .catch(() => undefined);
+}
+
 export async function with_cached_envelope_key<T = CryptoKey>(
   cache_id: string,
   derive: () => Promise<T>,
 ): Promise<T> {
   const cached = ENVELOPE_KEY_CACHE.get(cache_id) as Promise<T> | undefined;
 
-  if (cached) return cached;
+  if (cached) return held_copy(await cached);
 
   const pending = derive();
 
   ENVELOPE_KEY_CACHE.set(cache_id, pending);
 
   if (ENVELOPE_KEY_CACHE.size > ENVELOPE_KEY_CACHE_MAX_ENTRIES) {
-    const oldest = ENVELOPE_KEY_CACHE.keys().next();
+    const oldest = ENVELOPE_KEY_CACHE.entries().next();
 
-    if (!oldest.done && oldest.value !== cache_id) {
-      ENVELOPE_KEY_CACHE.delete(oldest.value);
+    if (!oldest.done && oldest.value[0] !== cache_id) {
+      ENVELOPE_KEY_CACHE.delete(oldest.value[0]);
+      wipe_entry(oldest.value[1]);
     }
   }
 
   try {
-    return await pending;
+    return held_copy(await pending);
   } catch (error) {
     ENVELOPE_KEY_CACHE.delete(cache_id);
 
@@ -52,5 +65,6 @@ export async function with_cached_envelope_key<T = CryptoKey>(
 }
 
 export function clear_envelope_key_cache(): void {
+  ENVELOPE_KEY_CACHE.forEach(wipe_entry);
   ENVELOPE_KEY_CACHE.clear();
 }

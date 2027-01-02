@@ -52,6 +52,7 @@ vi.mock("../api/sync_format_readiness", () => ({
 }));
 
 vi.mock("./vault_cas_write", () => ({
+  VAULT_MAX_BYTES: 720 * 1024,
   write_vault_merged: async () => ({ status: "written" }),
   read_latest_vault: async () => (h.latest ? { vault: h.latest } : null),
   vault_passphrase: () => "pass",
@@ -609,6 +610,30 @@ describe("a save the server refuses", () => {
     expect(h.saves[1].options).toEqual({
       backup_key_fingerprints: ["ipub-b", "ipub-a"],
     });
+  });
+
+  it("keeps the latest vault and the current set next to a long history", async () => {
+    const device = {
+      ...vault_with("c"),
+      ratchet_previous_keys: Array.from({ length: 200 }, (_, at) => ({
+        ...key_set(`device-${at}`),
+        ratchet_pq_identity_key: `device-${at}`.padEnd(5000, "."),
+      })),
+    };
+
+    h.latest = vault_with("b", ["a"]);
+    h.responses.push(refusal);
+
+    await expect(refresh_recovery_backup(device, "pass")).resolves.toBe(true);
+
+    const saved = h.saves[1].vault;
+    const names = (saved.ratchet_previous_keys ?? []).map(
+      (set) => set.ratchet_identity_public,
+    );
+
+    expect(names.slice(0, 3)).toEqual(["ipub-a", "ipub-c", "ipub-device-0"]);
+    expect(names.length).toBeLessThan(200);
+    expect(JSON.stringify(saved).length).toBeLessThanOrEqual(720 * 1024);
   });
 
   it("gives up after one retry", async () => {
