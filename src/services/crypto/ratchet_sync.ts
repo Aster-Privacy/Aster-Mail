@@ -116,6 +116,7 @@ export interface UnusableServerCopy {
   state_nonce: string;
   version: number;
   opened: boolean;
+  older: boolean;
 }
 
 export class RatchetStateUnusableCopyError extends RatchetStateUnconfirmedError {
@@ -1164,6 +1165,9 @@ export async function load_ratchet_for_merge(
       state_nonce: record.state_nonce,
       version: record.state_version,
       opened,
+      older:
+        error instanceof RatchetStateRefusedError &&
+        error.kind === "rolled_back",
     });
   }
 }
@@ -1192,6 +1196,36 @@ export async function read_send_evidence_floor(
   return Math.max(floor, sealed);
 }
 
+const OLDER_COPY_RETRY_DELAYS_MS = [250, 750];
+
+async function load_settled_ratchet_for_merge(
+  conversation_id: string,
+  encryption_key: RatchetSyncKey,
+): Promise<ServerStateRead | null> {
+  const epoch = sync_epoch();
+
+  for (const delay of OLDER_COPY_RETRY_DELAYS_MS) {
+    try {
+      return await load_ratchet_for_merge(
+        conversation_id,
+        encryption_key,
+        true,
+      );
+    } catch (error) {
+      if (!(error instanceof RatchetStateUnusableCopyError)) throw error;
+      if (!error.copy.older) throw error;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
+
+    if (!same_account_open(epoch, encryption_key.user_id)) {
+      throw new RatchetStateUnconfirmedError();
+    }
+  }
+
+  return load_ratchet_for_merge(conversation_id, encryption_key, true);
+}
+
 export async function confirm_server_state_for_send(
   conversation_id: string,
   encryption_key: RatchetSyncKey,
@@ -1213,7 +1247,10 @@ export async function confirm_server_state_for_send(
   let read: ServerStateRead | null;
 
   try {
-    read = await load_ratchet_for_merge(conversation_id, encryption_key, true);
+    read = await load_settled_ratchet_for_merge(
+      conversation_id,
+      encryption_key,
+    );
   } catch (error) {
     return settle_confirm_error(error, ratchet, encryption_key);
   }

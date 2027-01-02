@@ -429,15 +429,45 @@ describe("adopting the synced state before a send", () => {
     it("asks for a new session if the second lookup is older", async () => {
       mock_get
         .mockResolvedValueOnce({ error: "Unavailable", status: 503 })
-        .mockResolvedValueOnce(await server_copy(key, conv, 4));
+        .mockResolvedValue(await server_copy(key, conv, 4));
       const ratchet = local_ratchet();
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
       ).resolves.toEqual({ damaged_version: 4 });
-      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(mock_get).toHaveBeenCalledTimes(4);
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
       expect(floors.get(conv)).toBe(5);
+    });
+
+    it("merges the current copy when only the first lookup is older", async () => {
+      mock_get
+        .mockResolvedValueOnce(await server_copy(key, conv, 4))
+        .mockResolvedValue(await server_copy(key, conv, 5));
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toBeNull();
+      expect(mock_get).toHaveBeenCalledTimes(2);
+      expect(ratchet.adopt_state).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops asking again when the profile is reopened", async () => {
+      const older = await server_copy(key, conv, 4);
+
+      mock_get.mockResolvedValue(older);
+      setTimeout(() => {
+        profile.epoch += 2;
+      }, 100);
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      expect(mock_get).toHaveBeenCalledTimes(1);
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
 
     it("stops a pending refresh when the profile is reopened", async () => {
@@ -815,7 +845,7 @@ describe("adopting the synced state before a send", () => {
 
       await expect(
         send_io.preflight_server_state("me@x", ["a@x"]),
-      ).resolves.toBeNull();
+      ).resolves.toBeUndefined();
       expect(mock_get).toHaveBeenCalledTimes(1);
     });
 

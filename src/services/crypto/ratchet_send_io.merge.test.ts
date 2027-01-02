@@ -31,6 +31,8 @@ vi.mock("./ratchet_sync", async () => {
   return {
     confirm_server_state_for_send: vi.fn(),
     RatchetStateUnconfirmedError: class extends RatchetLookupUnavailableError {},
+    RatchetStateMissingError: class extends RatchetLookupUnavailableError {},
+    RatchetStateUnusableCopyError: class extends RatchetLookupUnavailableError {},
   };
 });
 
