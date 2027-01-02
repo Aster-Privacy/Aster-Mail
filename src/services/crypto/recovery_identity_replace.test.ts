@@ -100,17 +100,17 @@ describe("replace_locked_identity", () => {
 
   it("signs the new prekey with the new identity", async () => {
     const verified = await openpgp.verify({
-      message: await openpgp.readMessage({
-        armoredMessage: atob(result.fresh_keys.signed_prekey_signature),
+      message: await openpgp.createMessage({
+        binary: new TextEncoder().encode(atob(result.fresh_keys.signed_prekey)),
+      }),
+      signature: await openpgp.readSignature({
+        armoredSignature: atob(result.fresh_keys.signed_prekey_signature),
       }),
       verificationKeys: await openpgp.readKey({
         armoredKey: atob(result.fresh_keys.identity_key),
       }),
     });
 
-    expect(String(verified.data).replace(/\r\n/g, "\n").trim()).toBe(
-      atob(result.fresh_keys.signed_prekey).replace(/\r\n/g, "\n").trim(),
-    );
     expect(await verified.signatures[0].verified).toBe(true);
   });
 
