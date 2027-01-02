@@ -98,6 +98,10 @@ import {
 import { use_online_status } from "@/hooks/use_online_status";
 import { request_cache } from "@/services/api/request_cache";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  QUIET_RETRY_WINDOW_MS,
+  use_failed_list_retry,
+} from "@/hooks/use_load_recovery";
 import { subscribe_index_refresh } from "@/hooks/use_search/progress";
 import { cached_index } from "@/hooks/use_search/index_cache";
 import {
@@ -623,12 +627,20 @@ export function use_email_list(
 
         let result = await load_page_in_time();
 
-        if (
+        for (
+          let attempt = 1;
           !result &&
           !signal.aborted &&
-          committed_view_ref.current === fetch_view
+          committed_view_ref.current === fetch_view &&
+          (attempt === 1 ||
+            (!silent &&
+              !has_emails_ref.current &&
+              Date.now() - start < QUIET_RETRY_WINDOW_MS));
+          attempt += 1
         ) {
-          await new Promise((r) => setTimeout(r, LOAD_RETRY_DELAY_MS));
+          await new Promise((r) =>
+            setTimeout(r, LOAD_RETRY_DELAY_MS * attempt),
+          );
 
           if (!signal.aborted && committed_view_ref.current === fetch_view) {
             result = await load_page_in_time();
@@ -1204,6 +1216,20 @@ export function use_email_list(
       silent: keep_visible || keep_settled_empty,
     });
   }, [page_size]);
+
+  use_failed_list_retry(is_mail_view && state.has_load_error === true, () => {
+    if (fetch_in_flight_ref.current) return;
+
+    const failed = failed_page_ref.current;
+
+    void fetch_page_ref.current?.(
+      failed?.view === committed_view_ref.current
+        ? failed.page
+        : page_ref.current,
+      page_size,
+      { force: true, silent: true },
+    );
+  });
 
   const prev_grouping_ref = useRef(preferences.conversation_grouping);
 

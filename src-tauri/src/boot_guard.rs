@@ -44,6 +44,8 @@ const BOOT_LOG_FILE: &str = "boot.log";
 const BOOT_LOG_MAX_BYTES: u64 = 65_536;
 const BOOT_TIMEOUT: Duration = Duration::from_secs(25);
 const POLL_INTERVAL: Duration = Duration::from_millis(500);
+const FRAME_CHECK_EVERY: Duration = Duration::from_secs(2);
+const REPORT_EARLIER_FRAME_JS: &str = "(function(){try{if(performance.getEntriesByName('first-contentful-paint').length>0){window.__TAURI_INTERNALS__.invoke('frontend_painted').catch(function(){});}}catch(e){}})();";
 #[cfg(windows)]
 const WEBVIEW_RESTART_MIN_UPTIME: Duration = Duration::from_secs(30);
 #[cfg(windows)]
@@ -94,6 +96,7 @@ pub struct BootState {
     #[cfg(windows)]
     webview_lost: AtomicBool,
     watchdog_running: AtomicBool,
+    closing: AtomicBool,
 }
 
 impl BootState {
@@ -110,7 +113,16 @@ impl BootState {
             #[cfg(windows)]
             webview_lost: AtomicBool::new(false),
             watchdog_running: AtomicBool::new(false),
+            closing: AtomicBool::new(false),
         }
+    }
+
+    pub fn mark_closing(&self) {
+        self.closing.store(true, Ordering::SeqCst);
+    }
+
+    fn closing(&self) -> bool {
+        self.closing.load(Ordering::SeqCst)
     }
 
     pub fn mark_started_hidden(&self) {
@@ -661,6 +673,9 @@ fn should_restart_after_webview_loss(uptime: Duration) -> bool {
 
 #[cfg(windows)]
 pub fn handle_webview_process_failure(app: &tauri::AppHandle, browser_exited: bool) {
+    if app.state::<BootState>().closing() {
+        return;
+    }
     if !browser_exited {
         reload_main_webview(app, "the webview page process stopped");
         return;
@@ -855,6 +870,11 @@ impl WatchdogClock {
             && !state.painted()
     }
 
+    fn frame_check_due(&self) -> bool {
+        self.on_screen >= BOOT_TIMEOUT / 2
+            && self.on_screen.as_millis() % FRAME_CHECK_EVERY.as_millis() == 0
+    }
+
     fn step(&mut self, usable: bool, on_screen: bool, can_reload: bool) -> WatchdogStep {
         if usable {
             return WatchdogStep::Healthy;
@@ -900,6 +920,12 @@ fn eval_reload(app: &tauri::AppHandle) {
     }
 }
 
+fn report_earlier_frame(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.eval(REPORT_EARLIER_FRAME_JS);
+    }
+}
+
 pub fn reload_main_webview(app: &tauri::AppHandle, reason: &str) {
     log_line(&format!("reloading the window: {reason}"));
     eval_reload(app);
@@ -942,6 +968,9 @@ pub fn spawn_watchdog(app: tauri::AppHandle) {
 
         loop {
             let state: tauri::State<BootState> = app.state();
+            if state.closing() {
+                return;
+            }
             let setup_finished = state.setup_finished();
             let stalled = cfg!(windows) && !setup_finished;
             let on_screen = stalled || main_window_on_screen(&app, setup_finished);
@@ -964,6 +993,9 @@ pub fn spawn_watchdog(app: tauri::AppHandle) {
                     #[cfg(target_os = "linux")]
                     if clock.retry_local_start(&state, on_screen) {
                         crate::webview_recovery::retry_local_start(&app);
+                    }
+                    if setup_finished && on_screen && clock.frame_check_due() {
+                        report_earlier_frame(&app);
                     }
                     std::thread::sleep(POLL_INTERVAL);
                 }
@@ -1173,6 +1205,37 @@ mod tests {
         }
         assert_eq!(clock.step(false, true, true), WatchdogStep::Reload);
         assert_eq!(clock.step(true, true, true), WatchdogStep::Healthy);
+    }
+
+    #[test]
+    fn a_page_that_kept_its_frame_is_asked_before_the_timeout() {
+        let mut clock = WatchdogClock::default();
+        let mut checks = Vec::new();
+        for tick in 1..polls_until_timeout() {
+            assert_eq!(clock.step(false, true, false), WatchdogStep::Wait);
+            if clock.frame_check_due() {
+                checks.push(tick);
+            }
+        }
+        assert_eq!(checks, [28, 32, 36, 40, 44, 48]);
+        assert_eq!(clock.step(true, true, false), WatchdogStep::Healthy);
+    }
+
+    #[test]
+    fn a_new_page_gets_time_to_draw_before_it_is_asked() {
+        let mut clock = WatchdogClock::default();
+        for _ in 1..polls_until_timeout() / 2 {
+            clock.step(false, true, false);
+            assert!(!clock.frame_check_due());
+        }
+    }
+
+    #[test]
+    fn closing_is_remembered() {
+        let state = BootState::new();
+        assert!(!state.closing());
+        state.mark_closing();
+        assert!(state.closing());
     }
 
     #[test]

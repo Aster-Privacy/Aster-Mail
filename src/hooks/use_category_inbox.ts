@@ -93,6 +93,7 @@ import {
   set_thread_grouping,
   set_ids_read,
 } from "@/services/category_index";
+import { use_failed_list_retry } from "@/hooks/use_load_recovery";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { report_refresh } from "@/services/inbox_refresh";
 import { request_cache } from "@/services/api/request_cache";
@@ -2009,6 +2010,18 @@ export function use_category_inbox(
   const retry_target_ref = useRef({ page, limit: page_size });
 
   retry_target_ref.current = { page, limit: page_size };
+
+  use_failed_list_retry(enabled && state.has_load_error === true, () => {
+    if (fetch_in_flight_ref.current || fetch_retry_timer_ref.current) return;
+
+    const { page: target_page, limit } = retry_target_ref.current;
+
+    void fetch_page_ref.current?.(target_page, limit, {
+      silent: true,
+      force: true,
+    });
+  });
+
   const loaded_rows_ref = useRef(state.emails);
 
   loaded_rows_ref.current = state.emails;
