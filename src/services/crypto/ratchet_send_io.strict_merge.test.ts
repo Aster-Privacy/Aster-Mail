@@ -278,10 +278,6 @@ describe("adopting the synced state before a send", () => {
     });
 
     it.each([
-      [
-        "the copy is missing",
-        { error: "Not found", code: "NOT_FOUND", status: 404 },
-      ],
       ["the server refuses the lookup", { error: "Forbidden", status: 403 }],
       ["the server reports a conflict", { error: "Conflict", status: 409 }],
       ["the server sends an empty body", { data: null }],
@@ -306,6 +302,21 @@ describe("adopting the synced state before a send", () => {
       await expect(
         send_io.adopt_server_state_before_send(conv, local_ratchet()),
       ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+    });
+
+    it("asks for a new session when the copy is missing", async () => {
+      mock_get.mockResolvedValue({
+        error: "Not found",
+        code: "NOT_FOUND",
+        status: 404,
+      });
+
+      const ratchet = local_ratchet();
+
+      await expect(
+        send_io.adopt_server_state_before_send(conv, ratchet),
+      ).resolves.toEqual({ damaged_version: null });
+      expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
 
     it("asks for a new session when the server replays an older copy", async () => {

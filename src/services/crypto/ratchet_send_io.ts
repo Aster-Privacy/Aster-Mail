@@ -58,6 +58,7 @@ import {
   confirm_server_state_for_send,
   confirm_without_sync_key,
   read_send_evidence_floor,
+  RatchetStateMissingError,
   RatchetStateUnconfirmedError,
   RatchetStateUnusableCopyError,
   type RatchetSyncKey,
@@ -65,7 +66,7 @@ import {
 } from "./ratchet_sync";
 
 export interface DamagedServerCopy {
-  damaged_version: number;
+  damaged_version: number | null;
 }
 
 type SendStateRead = ServerStateRead | DamagedServerCopy | null;
@@ -88,6 +89,10 @@ async function confirm_or_find_damage(
       ratchet,
     );
   } catch (error) {
+    if (error instanceof RatchetStateMissingError) {
+      return { damaged_version: null };
+    }
+
     if (
       error instanceof RatchetStateUnusableCopyError &&
       (await is_damaged_server_copy(error.copy, sync_key.user_id))

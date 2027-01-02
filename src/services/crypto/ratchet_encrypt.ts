@@ -928,7 +928,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
     state_committed = true;
 
     if (stored_ratchet && stored_ratchet !== ratchet) {
-      await archive_ratchet_state(await stored_ratchet.serialize(), { owner });
+      const replaced = await stored_ratchet.serialize();
+
+      await archive_ratchet_state(replaced, { owner });
+      if (damaged_copy) ratchet.outrank_session(replaced);
     }
 
     bind_session_owner(ratchet, owner);
@@ -940,7 +943,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
     if (sync_key_send) {
       try {
-        if (damaged_copy) {
+        if (damaged_copy && damaged_copy.damaged_version !== null) {
           await sync_ratchet_to_server(
             ratchet,
             sync_key_send,

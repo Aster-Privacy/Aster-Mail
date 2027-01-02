@@ -469,6 +469,8 @@ export class InvalidRatchetStateError extends Error {
   }
 }
 
+const REPLACED_SESSION_EPOCH_LEAD = 1000;
+
 export class DoubleRatchet {
   private state: RatchetState;
   private conversation_id: string;
@@ -1030,6 +1032,19 @@ export class DoubleRatchet {
     if ((this.state.account_unbound === true) === account_unbound) return;
 
     this.state.account_unbound = account_unbound || undefined;
+    this.state.dirty_since_sync = true;
+  }
+
+  outrank_session(previous: SerializedState): void {
+    this.state.epoch = (previous.state.epoch ?? 0) + REPLACED_SESSION_EPOCH_LEAD;
+    this.state.created_at = Math.max(
+      this.state.created_at,
+      previous.state.updated_at + 1,
+    );
+    this.state.updated_at = Math.max(
+      this.state.updated_at,
+      this.state.created_at,
+    );
     this.state.dirty_since_sync = true;
   }
 

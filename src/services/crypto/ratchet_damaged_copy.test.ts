@@ -191,12 +191,18 @@ import {
   generate_ratchet_keys,
 } from "./ratchet_manager";
 import { preflight_server_state } from "./ratchet_send_io";
-import { load_archived_ratchet_states } from "./ratchet_state_store";
+import {
+  load_archived_ratchet_states,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "./ratchet_state_store";
 import {
   derive_ratchet_sync_key,
   load_ratchet_from_server,
   reset_ratchet_sync_memory,
 } from "./ratchet_sync";
+
+import { api_client } from "@/services/api/client";
 
 const ME = "me@astermail.org";
 const CONTACT = "contact@astermail.org";
@@ -322,6 +328,62 @@ describe("sending when the synced conversation state can't be opened", () => {
     expect(third?.ephemeral_key).toBeTruthy();
     expect(third?.ephemeral_key).not.toBe(first?.ephemeral_key);
     expect(h.rows.get(id)?.state_version).toBe(10);
+  });
+
+  it("starts a new session when the stored state was deleted", async () => {
+    const first = await send("one");
+    const id = await row_id(CONTACT);
+
+    h.rows.delete(id);
+
+    const second = await send("two");
+
+    expect(second?.ephemeral_key).toBeTruthy();
+    expect(second?.ephemeral_key).not.toBe(first?.ephemeral_key);
+    expect(h.rows.has(id)).toBe(true);
+  });
+
+  it("never repeats a message number of another device after a repair", async () => {
+    const conversation_id = await derive_conversation_id(ME, CONTACT);
+    const sent = [await send("one")];
+    const other_device = new Map(
+      JSON.parse(JSON.stringify([...h.store])) as [string, unknown][],
+    );
+
+    sent.push(await send("two"), await send("three"));
+    await damage_row(CONTACT);
+    sent.push(await send("four"));
+
+    h.store.clear();
+    other_device.forEach((value, name) => h.store.set(name, value));
+    reset_ratchet_sync_memory();
+
+    const held = (await load_ratchet_state(conversation_id))!;
+    const before = await held.serialize();
+
+    held.adopt_state({
+      ...before,
+      state: { ...before.state, epoch: 1, updated_at: Date.now() + 5000 },
+    });
+    await save_ratchet_state(held, null, "user-1");
+    sent.push(await send("five"));
+
+    const headers = sent.map((data) => JSON.stringify(data!.header));
+
+    expect(new Set(headers).size).toBe(headers.length);
+  });
+
+  it("sends again when the repaired state could not be uploaded", async () => {
+    await send("one");
+    await damage_row(CONTACT);
+    vi.mocked(api_client.put).mockResolvedValueOnce({ error: "offline" });
+
+    const second = await send("two");
+    const third = await send("three");
+
+    expect(second).not.toBeNull();
+    expect(third).not.toBeNull();
+    expect(third?.header).not.toEqual(second?.header);
   });
 
   it("keeps using the new session for the next message", async () => {
