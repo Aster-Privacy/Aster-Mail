@@ -136,6 +136,7 @@ vi.mock("./crypto/ratchet_manager", async () => {
 });
 
 vi.mock("./send_queue_recipients", () => ({
+  assert_account_key_proven: async () => undefined,
   assert_owner_key_trusted: async () => undefined,
   assert_pgp_fallback_allowed: async () => undefined,
   identity_pin_before_send: async () => "absent",

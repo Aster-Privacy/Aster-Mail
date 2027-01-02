@@ -115,12 +115,9 @@ vi.mock("./current_identity", () => ({
 vi.mock("@/services/account_manager", async (import_original) => ({
   ...(await import_original<typeof import("@/services/account_manager")>()),
   get_current_account: async () => ({
-    user: {
-      email: "sender@astermail.org",
-      username: "sender",
-      ...(h.account ? { id: h.account } : {}),
-    },
+    user: { email: "sender@astermail.org", username: "sender" },
   }),
+  get_current_account_id: async () => h.account,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
@@ -128,6 +125,7 @@ vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
     typeof import("@/services/crypto/memory_key_store")
   >()),
   get_vault_account_epoch: () => 0,
+  get_vault_owner_id: () => h.account,
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
@@ -1675,6 +1673,10 @@ describe("the origin of an account key saved from mail", () => {
     await open_pgp_mail();
   });
 
+  afterEach(() => {
+    h.account = null;
+  });
+
   it.each([
     ["sealing fails", true],
     ["the server never takes the message", false],
@@ -1720,7 +1722,6 @@ describe("the origin of an account key saved from mail", () => {
     await change();
     await note_account_keys_reached(used);
     expect(await read_entry(OWNER_KEY_PIN_PREFIX)).toHaveProperty("from_mail");
-    h.account = null;
   });
 
   it("stays settled when an older copy of the record returns", async () => {
