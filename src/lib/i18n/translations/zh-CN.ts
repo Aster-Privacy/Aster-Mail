@@ -11472,9 +11472,9 @@ export const zh_CN = {
     recovery_previous_password_forgot: "我不记得了",
     recovery_previous_password_use: "输入我之前的密码",
     recovery_previous_password_skipped_warning:
-      "你的密码已重置，加密密钥会保留，但仍由之前的密码锁定。在你通过“恢复数据”横幅输入该密码之前，将无法阅读邮件。",
+      "你会获得新的加密密钥，因此可以阅读从现在起收到的邮件。之前的邮件会保持锁定，直到你选择“恢复数据”并输入以前的密码。",
     review_keys_left_locked:
-      "你的加密密钥已保留，但仍由之前的密码锁定。要阅读邮件，请在横幅中选择“恢复数据”并输入该密码。",
+      "你的账户有了新的加密密钥。要阅读之前的邮件，请在横幅中选择“恢复数据”，然后输入以前的密码。",
     review_codes_left: "还剩 {{count}} 个恢复代码。",
     review_codes_left_other: "还剩 {{count}} 个恢复代码。",
     import_mail_step_title: "把邮件一起带过来",

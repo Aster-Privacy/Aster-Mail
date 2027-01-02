@@ -12961,9 +12961,9 @@ export const nl = {
     recovery_previous_password_forgot: "Ik weet het niet meer",
     recovery_previous_password_use: "Mijn vorige wachtwoord invoeren",
     recovery_previous_password_skipped_warning:
-      "Je wachtwoord wordt gereset en je versleutelingssleutels blijven behouden, maar ze blijven vergrendeld met je vorige wachtwoord. Je e-mail is pas leesbaar nadat je dat wachtwoord invoert via de banner Gegevens herstellen.",
+      "Je krijgt een nieuwe versleutelingssleutel, zodat je de e-mail kunt lezen die je vanaf nu ontvangt. Je eerdere e-mail blijft vergrendeld tot je Gegevens herstellen selecteert en je vorige wachtwoord invoert.",
     review_keys_left_locked:
-      "Je versleutelingssleutels blijven behouden, maar zijn nog vergrendeld met je vorige wachtwoord. Selecteer Gegevens herstellen in de banner en voer dat wachtwoord in om je e-mail te lezen.",
+      "Je account heeft een nieuwe versleutelingssleutel. Als je je eerdere e-mail wilt lezen, selecteer je Gegevens herstellen in de banner en voer je je vorige wachtwoord in.",
     review_codes_left: "Nog {{count}} herstelcodes over.",
     review_codes_left_one: "Nog {{count}} herstelcode over.",
     review_codes_left_other: "Nog {{count}} herstelcodes over.",

@@ -13114,9 +13114,9 @@ export const pt = {
     recovery_previous_password_forgot: "Não me lembro",
     recovery_previous_password_use: "Introduzir a minha palavra-passe anterior",
     recovery_previous_password_skipped_warning:
-      "A sua palavra-passe é reposta e as suas chaves de encriptação são mantidas, mas continuam bloqueadas com a palavra-passe anterior. Não poderá ler o seu correio até introduzir essa palavra-passe a partir do aviso Recuperar dados.",
+      "Recebe uma nova chave de encriptação, por isso pode ler o correio que receber a partir de agora. O correio anterior fica bloqueado até selecionar Recuperar dados e introduzir a palavra-passe anterior.",
     review_keys_left_locked:
-      "As suas chaves de encriptação são mantidas, mas continuam bloqueadas com a palavra-passe anterior. Para ler o seu correio, selecione Recuperar dados no aviso e introduza essa palavra-passe.",
+      "A sua conta tem uma nova chave de encriptação. Para ler o correio anterior, selecione Recuperar dados na faixa e introduza a palavra-passe anterior.",
     review_codes_left: "Restam {{count}} códigos de recuperação.",
     review_codes_left_one: "Resta {{count}} código de recuperação.",
     review_codes_left_other: "Restam {{count}} códigos de recuperação.",

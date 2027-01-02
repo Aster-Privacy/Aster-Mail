@@ -20,6 +20,7 @@
 //
 import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { select_private_key_matching_public } from "@/services/crypto/key_manager_pgp_messages";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { HASH_ALG } from "@/services/crypto/constants";
 import {
@@ -53,15 +54,8 @@ import {
   rotate_identity_key,
   type RotateIdentityKeyRequest,
 } from "@/services/api/key_rotation";
-import {
-  type UserPreferences,
-  derive_preferences_key_raw,
-  derive_dev_mode_key_raw,
-} from "@/services/api/preferences";
-import {
-  prepend_kek_to_list,
-  serialize_kek_for_vault,
-} from "@/services/crypto/legacy_keks";
+import { type UserPreferences } from "@/services/api/preferences";
+import { keep_identity_derived_keks } from "@/services/crypto/identity_derived_keks";
 import { with_aes_kw_fallback } from "@/services/crypto/webcrypto_aes_kw";
 import { ignore_error } from "@/lib/ignore_error";
 import { fetch_latest_vault } from "@/services/crypto/vault_cas_write";
@@ -197,6 +191,26 @@ async function sign_new_identity_key(
   } catch {
     return null;
   }
+}
+
+async function sign_with_server_identity(
+  vault: EncryptedVault,
+  server_public_key: string,
+  password: string,
+  new_key_bytes: Uint8Array,
+): Promise<string | null> {
+  const held = await select_private_key_matching_public(
+    (vault.previous_keys ?? []).filter((key) => key !== vault.identity_key),
+    server_public_key,
+  ).catch(() => null);
+  const signature = held
+    ? await sign_new_identity_key(held, password, new_key_bytes)
+    : null;
+
+  return (
+    signature ??
+    (await sign_new_identity_key(vault.identity_key, password, new_key_bytes))
+  );
 }
 
 export async function check_rotation_needed(
@@ -396,46 +410,14 @@ export async function perform_key_rotation(
         new_keypair.secret_key,
       );
 
-    const old_identity_key = current_vault.identity_key;
-    const old_prefs_key_raw =
-      await derive_preferences_key_raw(old_identity_key);
-    const old_dev_mode_key_raw =
-      await derive_dev_mode_key_raw(old_identity_key);
-    const old_folder_material = new TextEncoder().encode(
-      old_identity_key + "astermail-labels-v1",
-    );
-    const old_folder_hash = new Uint8Array(
-      await crypto.subtle.digest(HASH_ALG, old_folder_material),
-    );
-    const old_tag_material = new TextEncoder().encode(
-      old_identity_key + "astermail-tags-v1",
-    );
-    const old_tag_hash = new Uint8Array(
-      await crypto.subtle.digest(HASH_ALG, old_tag_material),
-    );
-
     const { previous_keys, ratchet_previous_keys } = plan_rotation_history(
       current_vault,
       key_history_limit,
     );
 
-    let legacy_keks = current_vault.legacy_keks;
-
-    legacy_keks = prepend_kek_to_list(
-      legacy_keks,
-      serialize_kek_for_vault(old_prefs_key_raw),
-    );
-    legacy_keks = prepend_kek_to_list(
-      legacy_keks,
-      serialize_kek_for_vault(old_dev_mode_key_raw),
-    );
-    legacy_keks = prepend_kek_to_list(
-      legacy_keks,
-      serialize_kek_for_vault(old_folder_hash),
-    );
-    legacy_keks = prepend_kek_to_list(
-      legacy_keks,
-      serialize_kek_for_vault(old_tag_hash),
+    const legacy_keks = await keep_identity_derived_keks(
+      current_vault.legacy_keks,
+      current_vault.identity_key,
     );
 
     const new_ratchet_keys = await generate_ratchet_keys();
@@ -488,8 +470,9 @@ export async function perform_key_rotation(
     crypto.getRandomValues(prekey_id_bytes);
     const prekey_id = prekey_id_bytes[0] % 2147483647;
 
-    const rotation_signature_pgp = await sign_new_identity_key(
-      current_vault.identity_key,
+    const rotation_signature_pgp = await sign_with_server_identity(
+      current_vault,
+      current_public_key,
       password,
       new_key_bytes,
     );

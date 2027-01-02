@@ -13056,9 +13056,9 @@ export const de = {
     recovery_previous_password_forgot: "Ich weiß es nicht mehr",
     recovery_previous_password_use: "Vorheriges Passwort eingeben",
     recovery_previous_password_skipped_warning:
-      "Dein Passwort wird zurückgesetzt und deine Verschlüsselungsschlüssel bleiben erhalten, sind aber weiterhin mit deinem vorherigen Passwort gesperrt. Deine E-Mails sind erst lesbar, wenn du dieses Passwort über das Banner Daten wiederherstellen eingibst.",
+      "Du erhältst einen neuen Verschlüsselungsschlüssel und kannst damit alle E-Mails lesen, die du ab jetzt bekommst. Deine früheren E-Mails bleiben gesperrt, bis du Daten wiederherstellen auswählst und dein vorheriges Passwort eingibst.",
     review_keys_left_locked:
-      "Deine Verschlüsselungsschlüssel bleiben erhalten, sind aber noch mit deinem vorherigen Passwort gesperrt. Um deine E-Mails zu lesen, wähle im Banner Daten wiederherstellen und gib dieses Passwort ein.",
+      "Dein Konto hat einen neuen Verschlüsselungsschlüssel. Um deine früheren E-Mails zu lesen, wähle im Banner Daten wiederherstellen und gib dein vorheriges Passwort ein.",
     review_codes_left: "Noch {{count}} Wiederherstellungscodes übrig.",
     review_codes_left_one: "Noch {{count}} Wiederherstellungscode übrig.",
     review_codes_left_other: "Noch {{count}} Wiederherstellungscodes übrig.",

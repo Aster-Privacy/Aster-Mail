@@ -13022,9 +13022,9 @@ export const it = {
     recovery_previous_password_forgot: "Non la ricordo",
     recovery_previous_password_use: "Inserisci la password precedente",
     recovery_previous_password_skipped_warning:
-      "La password viene reimpostata e le chiavi di crittografia vengono conservate, ma restano bloccate con la password precedente. Non potrai leggere la posta finché non inserisci quella password dal banner Recupera dati.",
+      "Ricevi una nuova chiave di crittografia, quindi puoi leggere le email che ricevi da ora in poi. Le email precedenti restano bloccate finché non selezioni Recupera dati e inserisci la password precedente.",
     review_keys_left_locked:
-      "Le chiavi di crittografia vengono conservate, ma restano bloccate con la password precedente. Per leggere la posta, seleziona Recupera dati nel banner e inserisci quella password.",
+      "Il tuo account ha una nuova chiave di crittografia. Per leggere le email precedenti, seleziona Recupera dati nel banner e inserisci la password precedente.",
     review_codes_left: "Restano {{count}} codici di recupero.",
     review_codes_left_one: "Resta {{count}} codice di recupero.",
     review_codes_left_other: "Restano {{count}} codici di recupero.",

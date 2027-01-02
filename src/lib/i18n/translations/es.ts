@@ -13010,9 +13010,9 @@ export const es = {
     recovery_previous_password_forgot: "No la recuerdo",
     recovery_previous_password_use: "Introducir mi contraseña anterior",
     recovery_previous_password_skipped_warning:
-      "Tu contraseña se restablece y tus claves de cifrado se conservan, pero siguen bloqueadas con tu contraseña anterior. No podrás leer tu correo hasta que introduzcas esa contraseña desde el aviso Recuperar datos.",
+      "Recibirás una clave de cifrado nueva, así que podrás leer el correo que recibas a partir de ahora. Tu correo anterior seguirá bloqueado hasta que selecciones Recuperar datos e introduzcas tu contraseña anterior.",
     review_keys_left_locked:
-      "Tus claves de cifrado se conservan, pero siguen bloqueadas con tu contraseña anterior. Para leer tu correo, selecciona Recuperar datos en el aviso e introduce esa contraseña.",
+      "Tu cuenta tiene una clave de cifrado nueva. Para leer tu correo anterior, selecciona Recuperar datos en el aviso e introduce tu contraseña anterior.",
     review_codes_left: "Quedan {{count}} códigos de recuperación.",
     review_codes_left_one: "Queda {{count}} código de recuperación.",
     review_codes_left_other: "Quedan {{count}} códigos de recuperación.",

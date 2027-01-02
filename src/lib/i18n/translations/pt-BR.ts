@@ -13428,9 +13428,9 @@ export const pt_br = {
     recovery_previous_password_forgot: "Não lembro",
     recovery_previous_password_use: "Digitar minha senha anterior",
     recovery_previous_password_skipped_warning:
-      "Sua senha é redefinida e suas chaves de criptografia são mantidas, mas continuam bloqueadas com a senha anterior. Você não poderá ler seus e-mails até digitar essa senha no aviso Recuperar dados.",
+      "Você recebe uma nova chave de criptografia e pode ler os e-mails que receber a partir de agora. Seus e-mails anteriores continuam bloqueados até você selecionar Recuperar dados e digitar sua senha anterior.",
     review_keys_left_locked:
-      "Suas chaves de criptografia foram mantidas, mas continuam bloqueadas com a senha anterior. Para ler seus e-mails, selecione Recuperar dados no aviso e digite essa senha.",
+      "Sua conta tem uma nova chave de criptografia. Para ler seus e-mails anteriores, selecione Recuperar dados no banner e digite sua senha anterior.",
     review_codes_left: "Restam {{count}} códigos de recuperação.",
     review_codes_left_one: "Resta {{count}} código de recuperação.",
     review_codes_left_other: "Restam {{count}} códigos de recuperação.",

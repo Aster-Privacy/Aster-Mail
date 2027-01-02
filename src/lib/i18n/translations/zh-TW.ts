@@ -11504,9 +11504,9 @@ export const zh_TW = {
     recovery_previous_password_forgot: "我不記得了",
     recovery_previous_password_use: "輸入我之前的密碼",
     recovery_previous_password_skipped_warning:
-      "你的密碼已重設，加密金鑰會保留，但仍由之前的密碼鎖定。在你透過「復原資料」橫幅輸入該密碼之前，將無法閱讀郵件。",
+      "你會取得新的加密金鑰，因此可以閱讀從現在起收到的郵件。先前的郵件會保持鎖定，直到你選取「復原資料」並輸入先前的密碼。",
     review_keys_left_locked:
-      "你的加密金鑰已保留，但仍由之前的密碼鎖定。要閱讀郵件，請在橫幅中選擇「復原資料」並輸入該密碼。",
+      "你的帳戶有了新的加密金鑰。若要閱讀先前的郵件，請在橫幅中選取「復原資料」，然後輸入先前的密碼。",
     review_codes_left: "還剩 {{count}} 個復原碼。",
     review_codes_left_other: "還剩 {{count}} 個復原碼。",
     import_mail_step_title: "把郵件一起帶過來",
