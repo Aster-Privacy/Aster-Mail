@@ -36,6 +36,7 @@ import {
   get_passphrase_from_memory,
   MASTER_KEY_VAULT_FORMAT,
   on_keys_ready,
+  on_vault_cleared,
 } from "@/services/crypto/memory_key_store";
 import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
@@ -398,9 +399,27 @@ export function recover_ratchet_keys_from_history(): Promise<EncryptedVault | nu
 }
 
 let pgp_recovery_attempted_for: string | null = null;
+let unsaved_pgp_recovery: { user_id: string; vault: EncryptedVault } | null =
+  null;
+let stop_keeping_unsaved: (() => void) | null = null;
 
 export function reset_pgp_key_recovery_state(): void {
   pgp_recovery_attempted_for = null;
+  unsaved_pgp_recovery = null;
+}
+
+async function keep_unsaved_pgp_recovery(
+  vault: EncryptedVault,
+  user_id: string,
+): Promise<EncryptedVault | null> {
+  if (!(await publish_owner_is_current(user_id))) return null;
+
+  unsaved_pgp_recovery = { user_id, vault };
+  stop_keeping_unsaved ??= on_vault_cleared(({ same_owner }) => {
+    if (!same_owner) reset_pgp_key_recovery_state();
+  });
+
+  return vault;
 }
 
 async function private_key_fingerprint(
@@ -451,9 +470,14 @@ async function run_pgp_key_recovery(
 
   if (is_key_history_limited()) return null;
 
-  if (pgp_recovery_attempted_for === user_id) return null;
+  if (pgp_recovery_attempted_for === user_id) {
+    return unsaved_pgp_recovery?.user_id === user_id
+      ? unsaved_pgp_recovery.vault
+      : null;
+  }
 
   pgp_recovery_attempted_for = user_id;
+  unsaved_pgp_recovery = null;
 
   const known = new Set<string>();
 
@@ -498,26 +522,37 @@ async function run_pgp_key_recovery(
     ...vault,
     previous_keys: [...(vault.previous_keys ?? []), ...recovered],
   };
+  const saved = await save_recovered_pgp_keys(
+    next_vault,
+    vault,
+    passphrase,
+    user_id,
+  ).catch(() => null);
+
+  return saved ?? keep_unsaved_pgp_recovery(next_vault, user_id);
+}
+
+async function save_recovered_pgp_keys(
+  next_vault: EncryptedVault,
+  vault: EncryptedVault,
+  passphrase: string,
+  user_id: string,
+): Promise<EncryptedVault | null> {
   const { encrypted_vault, vault_nonce } = await encrypt_vault(
     next_vault,
     passphrase,
   );
+  const roundtrip = await decrypt_vault(
+    encrypted_vault,
+    vault_nonce,
+    passphrase,
+  );
 
-  try {
-    const roundtrip = await decrypt_vault(
-      encrypted_vault,
-      vault_nonce,
-      passphrase,
-    );
-
-    if (
-      roundtrip.identity_key !== next_vault.identity_key ||
-      (roundtrip.previous_keys?.length ?? 0) !==
-        (next_vault.previous_keys?.length ?? 0)
-    ) {
-      return null;
-    }
-  } catch {
+  if (
+    roundtrip.identity_key !== next_vault.identity_key ||
+    (roundtrip.previous_keys?.length ?? 0) !==
+      (next_vault.previous_keys?.length ?? 0)
+  ) {
     return null;
   }
 
@@ -531,9 +566,7 @@ async function run_pgp_key_recovery(
     vault,
   );
 
-  if (!saved.success) return null;
-
-  return saved.vault ?? next_vault;
+  return saved.success ? (saved.vault ?? next_vault) : null;
 }
 
 export function recover_pgp_keys_from_history(): Promise<EncryptedVault | null> {
