@@ -468,6 +468,10 @@ describe("new lane keys", () => {
       },
     ],
     ["a recovery phrase exists", () => (s.has_phrase = true)],
+    [
+      "the recovery backup lacks the pair",
+      async () => record_recovery_backup_pairs(USER_ID, 4, await new_vault()),
+    ],
     ["the recovery status fails", () => (s.codes_error = true)],
     [
       "this account has no such secret",
@@ -477,7 +481,7 @@ describe("new lane keys", () => {
       },
     ],
   ])("keep the format of today when %s", async (_name, change) => {
-    change();
+    await change();
 
     expect(await ensure()).toBe(true);
     expect(s.puts.map(is_sealed)).toEqual([false]);
@@ -642,6 +646,10 @@ describe("stored rows", () => {
     ["the saved vault can't be read", () => (s.served = null)],
     ["the recovery status fails", () => (s.codes_error = true)],
     ["a recovery phrase exists", () => (s.has_phrase = true)],
+    [
+      "the recovery backup lacks the pair",
+      async () => record_recovery_backup_pairs(USER_ID, 4, await new_vault()),
+    ],
     ["the account changed", () => (s.owner_is_current = false)],
     [
       "the saved vault lacks the secret",
@@ -652,7 +660,7 @@ describe("stored rows", () => {
     ],
   ])("stay as they are when %s", async (_name, change) => {
     s.rows = [await account_row(now() - 30 * DAY)];
-    change();
+    await change();
     await move();
 
     expect(s.replaces).toHaveLength(0);
@@ -734,6 +742,19 @@ describe("stored rows", () => {
     await move();
 
     expect(s.requests.filter((url) => url.includes("storage=2"))).toEqual([]);
+  });
+
+  it("aren't read again later in the same session either", async () => {
+    await move();
+    s.requests = [];
+
+    const at = Date.now() + 11 * 60 * 1000;
+
+    vi.spyOn(Date, "now").mockImplementation(() => at);
+    await move();
+    vi.restoreAllMocks();
+
+    expect(s.requests).toEqual([]);
   });
 });
 
@@ -828,6 +849,7 @@ describe("the list of all own rows", () => {
     it("again after a restart when a row didn't open", async () => {
       const other = await new_vault();
 
+      s.storage_ready = false;
       s.rows = [await account_row(now(), other.ratchet_pq_identity_key)];
       expect(await report()).toBe(2);
       restart();
