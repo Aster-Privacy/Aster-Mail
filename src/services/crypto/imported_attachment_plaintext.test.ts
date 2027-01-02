@@ -42,6 +42,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   attachment_keys_version: () => 0,
   get_attachment_key: vi.fn(() => ""),
   get_attachment_entry: vi.fn(() => null),
+  get_unconfirmed_attachment_entry: () => null,
   is_opened_without_attachment_list: (id: string) => id !== "unopened",
 }));
 

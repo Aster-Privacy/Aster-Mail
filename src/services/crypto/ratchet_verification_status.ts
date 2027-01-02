@@ -620,6 +620,21 @@ export function is_trusted_ratchet_plaintext(
   );
 }
 
+export function is_only_sender_unconfirmed(
+  plaintext: string | null | undefined,
+  message_key?: string,
+): boolean {
+  return (
+    !!plaintext &&
+    is_unconfirmed_sender_plaintext(plaintext, message_key) &&
+    !is_unauthenticated_plaintext(plaintext, message_key) &&
+    !is_downgraded_plaintext(plaintext, message_key) &&
+    !is_repeated_item(message_key) &&
+    !was_evicted_untrusted(plaintext) &&
+    (!message_key || get_message_sender_identity(message_key) !== "mismatch")
+  );
+}
+
 export function clear_ratchet_verification_status(): void {
   bundle_records.clear();
   message_records.clear();

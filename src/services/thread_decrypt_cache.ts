@@ -26,6 +26,7 @@ import type { ThreadContentField } from "./thread_content_fields";
 import { on_vault_cleared } from "./crypto/memory_key_store";
 import {
   register_envelope_attachment_keys,
+  register_unconfirmed_attachment_list,
   settle_attachment_manifest,
 } from "./crypto/inbound_attachment_keys";
 import { LOCKDOWN_CHANGED_EVENT } from "./lockdown_store";
@@ -49,6 +50,7 @@ export type ThreadMessageContent = Pick<
   sent_at?: string;
   attachment_keys?: unknown;
   sealed_attachment_manifest?: unknown;
+  unconfirmed_attachment_list?: unknown;
 };
 
 export type ThreadMessageFlags = Pick<
@@ -164,6 +166,9 @@ function copy_content(content: ThreadMessageContent): ThreadMessageContent {
     attachment_keys: structuredClone(content.attachment_keys),
     sealed_attachment_manifest: structuredClone(
       content.sealed_attachment_manifest,
+    ),
+    unconfirmed_attachment_list: structuredClone(
+      content.unconfirmed_attachment_list,
     ),
   };
 }
@@ -398,6 +403,10 @@ function content_size(content: ThreadMessageContent): number {
     size += JSON.stringify(content.sealed_attachment_manifest)?.length ?? 0;
   }
 
+  if (content.unconfirmed_attachment_list !== undefined) {
+    size += JSON.stringify(content.unconfirmed_attachment_list)?.length ?? 0;
+  }
+
   for (const header of content.raw_headers ?? []) {
     size += (header.name ?? "").length + (header.value ?? "").length;
   }
@@ -431,6 +440,12 @@ function reuse_content(
     hit.sealed_attachment_manifest,
     hit.envelope_source,
   );
+  if (hit.unconfirmed_attachment_list !== undefined) {
+    register_unconfirmed_attachment_list(
+      msg_id,
+      hit.unconfirmed_attachment_list,
+    );
+  }
 
   return hit;
 }

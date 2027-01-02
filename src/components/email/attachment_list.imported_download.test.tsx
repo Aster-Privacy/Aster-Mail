@@ -88,6 +88,7 @@ vi.mock("@/services/crypto/inbound_attachment_keys", () => ({
   attachment_keys_version: () => 0,
   get_attachment_key: () => "",
   get_attachment_entry: () => null,
+  get_unconfirmed_attachment_entry: () => null,
   has_sealed_attachment_manifest: () => sealed_state.sealed,
   is_opened_without_attachment_list: () => true,
   is_list_of_envelope: () => sealed_state.sealed,

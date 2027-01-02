@@ -20,6 +20,7 @@
 //
 import { rows_of_message } from "@/lib/attachment_row_owner";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
+import { is_repeated_delivery } from "@/services/crypto/ratchet_verification_status";
 
 export interface InboundAttachmentEntry {
   key: string;
@@ -43,6 +44,11 @@ const listed_items = new Set<string>();
 const unsealed_entries = new Set<string>();
 
 const sealed_items = new Set<string>();
+
+const unconfirmed_lists = new Map<
+  string,
+  Map<number, InboundAttachmentEntry> | "conflict"
+>();
 
 const list_sources = new Map<string, Set<string>>();
 
@@ -537,6 +543,7 @@ export const register_sealed_attachment_manifest = (
 
   if (!item_seqs.has(mail_item_id)) return false;
 
+  unconfirmed_lists.delete(mail_item_id);
   opened_without_list.delete(mail_item_id);
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
@@ -559,6 +566,74 @@ export const settle_attachment_manifest = (
   }
 
   return register_sealed_attachment_manifest(mail_item_id, manifest, source);
+};
+
+const holds_unconfirmed_list = (
+  held: Map<number, InboundAttachmentEntry>,
+  next: Map<number, InboundAttachmentEntry>,
+): boolean =>
+  held.size === next.size &&
+  [...next].every(([seq, entry]) => same_sealed_entry(held.get(seq), entry));
+
+export const register_unconfirmed_attachment_list = (
+  mail_item_id: string | undefined,
+  manifest: unknown,
+): void => {
+  if (!mail_item_id || sealed_items.has(mail_item_id)) return;
+
+  const entries = read_sealed_manifest(manifest);
+
+  if (entries === null) {
+    drop_unconfirmed_attachment_list(mail_item_id);
+
+    return;
+  }
+
+  const next = new Map(entries.map(({ seq, entry }) => [seq, entry]));
+  const held = unconfirmed_lists.get(mail_item_id);
+
+  if (held === "conflict") return;
+  if (held && holds_unconfirmed_list(held, next)) return;
+
+  arm_vault_listener();
+  unconfirmed_lists.set(mail_item_id, held ? "conflict" : next);
+  mark_item_changed(mail_item_id);
+
+  while (unconfirmed_lists.size > MAX_REGISTERED_ITEMS) {
+    const oldest = unconfirmed_lists.keys().next();
+
+    if (oldest.done) return;
+
+    unconfirmed_lists.delete(oldest.value);
+    mark_item_changed(oldest.value);
+  }
+};
+
+export const drop_unconfirmed_attachment_list = (
+  mail_item_id: string | undefined,
+): void => {
+  if (!mail_item_id) return;
+
+  const held = unconfirmed_lists.get(mail_item_id);
+
+  if (held === undefined || held === "conflict") return;
+
+  unconfirmed_lists.delete(mail_item_id);
+  mark_item_changed(mail_item_id);
+};
+
+export const get_unconfirmed_attachment_entry = (
+  mail_item_id: string,
+  seq: number,
+): InboundAttachmentEntry | null => {
+  const held = unconfirmed_lists.get(mail_item_id);
+
+  if (held === undefined || held === "conflict") return null;
+  if (listed_items.has(mail_item_id) || is_repeated_delivery(mail_item_id)) {
+    return null;
+  }
+
+  return held.get(seq) ?? null;
 };
 
 export const note_opened_without_attachment_list = (
@@ -635,6 +710,7 @@ export const clear_attachment_keys = (): void => {
   item_seqs.clear();
   listed_items.clear();
   sealed_items.clear();
+  unconfirmed_lists.clear();
   list_sources.clear();
   opened_without_list.clear();
   item_versions.clear();
