@@ -51,6 +51,8 @@ vi.mock("@/services/search/spelling", () => ({
 }));
 
 vi.mock("./index_cache", () => ({
+  pending_arrivals_check: () => null,
+  schedule_arrivals_check: () => {},
   acquire_search_index: async (user_email: string) => ({
     items: [],
     decrypted: new Map(),

@@ -31,6 +31,7 @@ import {
   capture_publish_owner,
   publish_owner_is_current,
 } from "./publish_owner";
+import { holds_valid_pq_secret } from "./pq_secret_copies";
 import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
@@ -41,6 +42,7 @@ import {
   open_lane_key_private,
   parse_lane_key_record,
   seal_lane_key_private,
+  signed_lane_key,
   verify_lane_key_record,
   type LaneKeyPublic,
   type LaneKeySecret,
@@ -50,6 +52,7 @@ import { fetch_refreshed_vault } from "./vault_refresh";
 import { api_client } from "@/services/api/client";
 
 export const RECOVERY_LANE_CAPABILITY_VERSION = 3;
+export const KEYED_LANE_CAPABILITY_VERSION = 2;
 
 const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
@@ -91,6 +94,7 @@ const recipient_cache = new Map<
 >();
 const own_secrets = new Map<string, LaneKeySecret>();
 const unopened_rows = new Set<string>();
+const unreadable_rows = new Set<string>();
 const own_rows = new Map<
   string,
   { rows: OwnLaneKeyRow[]; fetched_at: number }
@@ -109,6 +113,7 @@ function wipe_lane_key_cache(): void {
   recipient_cache.clear();
   own_rows.clear();
   unopened_rows.clear();
+  unreadable_rows.clear();
 }
 
 let vault_listener_armed = false;
@@ -287,13 +292,59 @@ async function open_own_row(
     );
   }
 
-  const held = await open_with_vault(own, row, get_vault_from_memory());
+  const held =
+    (await open_with_vault(own, row, get_vault_from_memory())) ??
+    (await open_with_vault(
+      own,
+      row,
+      (await fetch_refreshed_vault().catch(() => null))?.vault,
+    ));
+  const row_id = `${row.record}|${row.sealed_private}`;
 
-  if (held) return held;
+  if (held) {
+    unreadable_rows.delete(row_id);
+  } else if (signed_lane_key(row.record, own.identity_public)) {
+    unreadable_rows.add(row_id);
+  }
 
-  const refreshed = await fetch_refreshed_vault().catch(() => null);
+  return held;
+}
 
-  return open_with_vault(own, row, refreshed?.vault);
+export async function readable_lane_version(): Promise<number> {
+  const vault = get_vault_from_memory();
+
+  if (
+    !vault?.ratchet_identity_key ||
+    !vault.ratchet_identity_public ||
+    !holds_valid_pq_secret(vault)
+  ) {
+    return KEYED_LANE_CAPABILITY_VERSION;
+  }
+
+  const own = {
+    identity_jwk: vault.ratchet_identity_key,
+    identity_public: vault.ratchet_identity_public,
+    address_form: null,
+  };
+
+  try {
+    arm_vault_listener();
+
+    for (const row of await load_own_rows(own.identity_public, true)) {
+      if (!is_seal_key_sealed_private(row.sealed_private)) continue;
+
+      const secret = await open_own_row(own, row);
+
+      secret?.ec_private.fill(0);
+      secret?.pq_secret.fill(0);
+    }
+  } catch {
+    return KEYED_LANE_CAPABILITY_VERSION;
+  }
+
+  return unreadable_rows.size === 0
+    ? RECOVERY_LANE_CAPABILITY_VERSION
+    : KEYED_LANE_CAPABILITY_VERSION;
 }
 
 export async function own_lane_key_secret(

@@ -42,6 +42,13 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_keys_ready: () => () => {},
 }));
 
+vi.mock("@/services/crypto/crypto_key_cache", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/crypto_key_cache")
+  >()),
+  get_secret_cache_id: async () => "key-id",
+}));
+
 vi.mock("@/contexts/auth_context", () => {
   const auth = { user: { id: "user-1" } };
 

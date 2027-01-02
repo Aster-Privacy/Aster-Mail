@@ -393,6 +393,25 @@ describe("restore_inactive_key_sets", () => {
     expect(holds_recovered_keys(stored, written)).toBe(false);
   });
 
+  it("finds every stored copy of a key set that differs only in its secret", () => {
+    const copy = (secret: string) => ({
+      ...key_set("r1"),
+      ratchet_pq_identity_public: "pq-public",
+      ratchet_pq_identity_key: secret,
+    });
+    const written = {
+      ...current_vault(),
+      ratchet_previous_keys: [copy("first"), copy("second")],
+    };
+    const stored = {
+      ...written,
+      ratchet_previous_keys: [copy("second")],
+    };
+
+    expect(holds_recovered_keys(written, written)).toBe(true);
+    expect(holds_recovered_keys(stored, written)).toBe(false);
+  });
+
   it("carries set aside storage keys over before using up an archive", async () => {
     const set_aside = {
       k: "c2V0LWFzaWRlLWtleQ==",

@@ -23,6 +23,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const index_state = vi.hoisted(() => ({ built_at: 0, complete: false }));
+const arrivals_state = vi.hoisted(() => ({
+  pending: null as Promise<void> | null,
+}));
+const spelling = vi.hoisted(() => ({ calls: 0 }));
 const scan_mock = vi.hoisted(() => ({ calls: 0 }));
 
 vi.mock("@/contexts/auth_context", () => ({
@@ -40,10 +44,16 @@ vi.mock("@/contexts/preferences_context", () => ({
 vi.mock("@/services/search/spelling", () => ({
   MIN_CORRECTED_RESULTS: 1,
   remember_never_correct_term: vi.fn(),
-  suggest_query_correction: () => null,
+  suggest_query_correction: () => {
+    spelling.calls += 1;
+
+    return null;
+  },
 }));
 
 vi.mock("./index_cache", () => ({
+  pending_arrivals_check: () => arrivals_state.pending,
+  schedule_arrivals_check: () => {},
   acquire_search_index: async (user_email: string, include_body: boolean) => ({
     items: [],
     decrypted: new Map(),
@@ -106,6 +116,8 @@ beforeEach(async () => {
   index_state.built_at = 0;
   index_state.complete = false;
   scan_mock.calls = 0;
+  spelling.calls = 0;
+  arrivals_state.pending = null;
   api = null;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -156,5 +168,30 @@ describe("use_search while the index is still building", () => {
 
     expect(scan_mock.calls).toBe(1);
     expect(api!.state.index_pending).toBe(false);
+  });
+});
+
+describe("use_search while new mail is being added to the index", () => {
+  it("keeps searching until the new mail has been checked", async () => {
+    let finish: () => void = () => {};
+
+    index_state.built_at = 1700000000000;
+    index_state.complete = true;
+    arrivals_state.pending = new Promise((resolve) => {
+      finish = resolve;
+    });
+
+    await run_search("invoice");
+
+    expect(api!.state.is_searching).toBe(true);
+    expect(spelling.calls).toBe(0);
+
+    arrivals_state.pending = null;
+    finish();
+    await settle();
+    await settle();
+
+    expect(spelling.calls).toBe(1);
+    expect(api!.state.is_searching).toBe(false);
   });
 });

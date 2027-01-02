@@ -23,7 +23,9 @@ import type { MailItem } from "@/services/api/mail";
 
 import { describe, expect, it, vi } from "vitest";
 
-const { keys } = vi.hoisted(() => ({ keys: { ready: false } }));
+const { keys } = vi.hoisted(() => ({
+  keys: { ready: false, pending: false, fails: false },
+}));
 
 const item = {
   id: "item-1",
@@ -60,15 +62,25 @@ vi.mock("@/services/locked_folders", () => ({
 }));
 vi.mock("@/utils/email_crypto", async (import_original) => ({
   ...(await import_original<typeof import("@/utils/email_crypto")>()),
-  decrypt_body_text_with_bundle: async () => ({
-    body: keys.ready ? "quetzal" : "sealed block",
-    pgp_undecrypted: !keys.ready,
-    sealed: false,
-  }),
+  decrypt_body_text_with_bundle: async () => {
+    if (keys.fails) throw new Error("body_not_opened");
+
+    return {
+      body: keys.pending
+        ? RATCHET_PENDING_SENTINEL
+        : keys.ready
+          ? "quetzal"
+          : "sealed block",
+      pgp_undecrypted: !keys.ready,
+      sealed: false,
+    };
+  },
 }));
 
 import { build_generation, empty_index } from "./index_cache";
 import { run_index_pipeline } from "./pipeline";
+
+import { RATCHET_PENDING_SENTINEL } from "@/utils/undecryptable_body";
 
 async function run(prior?: ReturnType<typeof empty_index>) {
   const hot = empty_index("user@example.com", true);
@@ -96,4 +108,24 @@ describe("run_index_pipeline with a body that stayed encrypted", () => {
 
     expect(second.decrypted.get(item.id)?.search_body_text).toBe("quetzal");
   });
+
+  it.each(["pending", "fails"] as const)(
+    "keeps the sender and subject when a body read ends as %s",
+    async (state) => {
+      keys.ready = false;
+      keys[state] = true;
+
+      try {
+        const entry = (await run()).decrypted.get(item.id);
+
+        expect(entry?.envelope?.from?.email).toBe("sender@example.com");
+        expect(entry?.envelope?.subject).toBe("Subject");
+        expect(entry?.search_body_text).toBe("");
+        expect(entry?.has_body).toBe(false);
+      } finally {
+        keys[state] = false;
+        keys.ready = true;
+      }
+    },
+  );
 });

@@ -21,6 +21,10 @@
 
 import { wait_for_background_window } from "@/services/api/client/request_governor";
 import {
+  ARRIVALS_EVENT_DELAY_MS,
+  ARRIVALS_MAX_ITEMS,
+  ARRIVALS_PAGE_LIMIT,
+  ARRIVALS_TTL_MS,
   DEEP_SEGMENT_ITEMS,
   DEEP_SEGMENT_PAUSE_MS,
   INDEX_TTL_MS,
@@ -58,6 +62,7 @@ import {
   close_arrival_watch,
   forget_purged_ids,
   has_index_storage_headroom,
+  is_purged_id,
   note_purged_ids,
   note_purged_scope,
   open_arrival_watch,
@@ -143,8 +148,38 @@ export function empty_index(
   };
 }
 
+function unsaved_count(index: CachedIndex): number {
+  return index.unsaved_ids?.size ?? 0;
+}
+
+function saved_items(index: CachedIndex): MailItem[] {
+  const unsaved = index.unsaved_ids;
+
+  if (!unsaved?.size) return index.items;
+
+  return index.items.filter((item) => !unsaved.has(item.id));
+}
+
+function prior_entries(index: CachedIndex): Map<string, DecryptedIndexEntry> {
+  const unsaved = index.unsaved_ids;
+
+  if (!unsaved?.size) return index.decrypted;
+
+  const prior = new Map(index.decrypted);
+
+  for (const id of unsaved) {
+    const entry = prior.get(id);
+
+    if (entry) prior.set(id, { ...entry });
+  }
+
+  return prior;
+}
+
 export function front_chunk_count(index: CachedIndex): number {
-  return Math.ceil(index.items.length / SNAPSHOT_CHUNK_SIZE);
+  return Math.ceil(
+    (index.items.length - unsaved_count(index)) / SNAPSHOT_CHUNK_SIZE,
+  );
 }
 
 export function disk_ids_after_hot(
@@ -156,9 +191,12 @@ export function disk_ids_after_hot(
 
 export function apply_meta(index: CachedIndex, meta: SnapshotMeta): void {
   index.meta = meta;
-  index.total_indexed = meta.total;
+  index.total_indexed = meta.total + unsaved_count(index);
   index.complete = meta.complete;
-  index.disk_chunk_ids = disk_ids_after_hot(meta.chunk_ids, index.items.length);
+  index.disk_chunk_ids = disk_ids_after_hot(
+    meta.chunk_ids,
+    index.items.length - unsaved_count(index),
+  );
   counted_hot_drops.delete(index);
 }
 
@@ -181,13 +219,14 @@ export function stored_hot_chunks(
 
   if (!index || !chunk_ids || !index.chunk_layout?.length) return undefined;
 
+  const stored = saved_items(index);
   const chunks: ReusableChunk[] = [];
   let start = 0;
 
   for (const span of index.chunk_layout) {
     if (span.id !== chunk_ids[chunks.length] || span.start !== start) break;
 
-    const items = index.items.slice(span.start, span.start + span.count);
+    const items = stored.slice(span.start, span.start + span.count);
     const entries: PersistableEntry[] = [];
 
     for (const item of items) {
@@ -226,7 +265,7 @@ export async function build_index_full(
   building_indexes.add(index);
 
   const prior_index = stale ?? null;
-  const prior = prior_index?.decrypted;
+  const prior = prior_index ? prior_entries(prior_index) : undefined;
   const reusable =
     index_is_body_compatible(prior_index, user_email, include_body) &&
     prior_index.decrypted.size > 0;
@@ -269,6 +308,9 @@ export async function build_index_full(
     index.total_indexed = reusable
       ? Math.max(index.items.length, prior_index?.total_indexed ?? 0)
       : index.items.length;
+    if (cached_index !== index && cached_index?.unsaved_ids?.size) {
+      arrivals_wanted = true;
+    }
     cached_index = index;
     signal_partial_ready();
     emit_index_refreshed();
@@ -365,6 +407,7 @@ export async function build_index_full(
       throw new Error("search_index_cancelled");
     }
 
+    carry_arrivals(cached_index, index);
     cached_index = index;
 
     if (index.meta && !index.meta.complete && !is_index_download_paused()) {
@@ -412,6 +455,168 @@ export function serves_better_than_partial(
 }
 
 const CANCELLED = "search_index_cancelled";
+
+let arrivals_run: { generation: number; promise: Promise<void> } | null = null;
+let arrivals_checked_at = 0;
+let arrivals_wanted = false;
+let arrivals_overdue = false;
+let arrivals_timer: ReturnType<typeof setTimeout> | null = null;
+
+function add_arrivals(
+  target: CachedIndex,
+  items: MailItem[],
+  entries: ReadonlyMap<string, DecryptedIndexEntry>,
+): number {
+  const added: MailItem[] = [];
+  let changed = 0;
+
+  for (const item of items) {
+    const entry = entries.get(item.id);
+
+    if (!entry || is_purged_id(item.id)) continue;
+
+    const known = target.decrypted.get(item.id);
+
+    if (known) {
+      if (known.envelope || !entry.envelope) continue;
+      target.decrypted.set(item.id, entry);
+      changed += 1;
+      continue;
+    }
+
+    target.decrypted.set(item.id, entry);
+    added.push(item);
+  }
+
+  if (added.length > 0) {
+    target.unsaved_ids ??= new Set();
+    for (const item of added) target.unsaved_ids.add(item.id);
+    target.items.unshift(...added);
+    target.total_indexed += added.length;
+  }
+
+  return changed + added.length;
+}
+
+function carry_arrivals(from: CachedIndex | null, to: CachedIndex): void {
+  const unsaved = from?.unsaved_ids;
+
+  if (!from || !unsaved?.size || from === to) return;
+  if (from.user_email !== to.user_email) return;
+  if (to.include_body && !from.include_body) {
+    arrivals_wanted = true;
+
+    return;
+  }
+
+  add_arrivals(
+    to,
+    from.items.filter((item) => unsaved.has(item.id)),
+    from.decrypted,
+  );
+}
+
+function can_take_arrivals(index: CachedIndex | null): index is CachedIndex {
+  return !!index && !building_indexes.has(index);
+}
+
+async function run_arrivals_check(index: CachedIndex): Promise<void> {
+  const { user_email, include_body } = index;
+  const fresh = empty_index(user_email, include_body);
+
+  await run_index_pipeline({
+    user_email,
+    include_body,
+    prior: index.decrypted,
+    my_gen: build_generation,
+    skip_known: (id) => !!index.decrypted.get(id)?.envelope,
+    page_limit: ARRIVALS_PAGE_LIMIT,
+    max_items: ARRIVALS_MAX_ITEMS,
+    hot: fresh,
+    writer: null,
+    pausable: true,
+    on_page: () => {
+      const target = cached_index;
+
+      if (fresh.items.length === 0) return;
+      if (
+        !can_take_arrivals(target) ||
+        target.user_email !== user_email ||
+        (target.include_body && !include_body)
+      ) {
+        arrivals_wanted = true;
+      } else if (add_arrivals(target, fresh.items, fresh.decrypted) > 0) {
+        emit_index_refreshed();
+      }
+
+      fresh.items.length = 0;
+      fresh.decrypted.clear();
+    },
+  });
+}
+
+export function pending_arrivals_check(): Promise<void> | null {
+  return arrivals_run?.generation === build_generation
+    ? arrivals_run.promise
+    : null;
+}
+
+export function check_index_arrivals(force = false): void {
+  const index = cached_index;
+
+  if (!index || is_index_download_paused()) return;
+  if (!can_take_arrivals(index) || pending_arrivals_check()) {
+    arrivals_wanted = arrivals_wanted || force;
+
+    return;
+  }
+
+  const is_recent = Date.now() - arrivals_checked_at < ARRIVALS_TTL_MS;
+
+  if (!force && !arrivals_overdue && is_recent) return;
+
+  arrivals_checked_at = Date.now();
+  arrivals_wanted = false;
+  arrivals_overdue = false;
+
+  const run = {
+    generation: build_generation,
+    promise: run_arrivals_check(index)
+      .catch((caught) =>
+        ignore_error("hooks/use_search/index_cache:arrivals", caught),
+      )
+      .finally(() => {
+        if (arrivals_run === run) arrivals_run = null;
+        settle_wanted_arrivals();
+      }),
+  };
+
+  arrivals_run = run;
+}
+
+function settle_wanted_arrivals(): void {
+  if (!arrivals_wanted || !can_take_arrivals(cached_index)) return;
+
+  schedule_arrivals_check();
+}
+
+export function schedule_arrivals_check(): void {
+  if (arrivals_timer) return;
+
+  arrivals_timer = setTimeout(() => {
+    arrivals_timer = null;
+    check_index_arrivals(true);
+  }, ARRIVALS_EVENT_DELAY_MS);
+}
+
+function reset_arrivals_state(): void {
+  if (arrivals_timer) clearTimeout(arrivals_timer);
+  arrivals_timer = null;
+  arrivals_run = null;
+  arrivals_checked_at = 0;
+  arrivals_wanted = false;
+  arrivals_overdue = false;
+}
 
 export function kept_disk_chunk_ids(index: CachedIndex): number[] {
   const chunk_ids = index.meta?.chunk_ids ?? [];
@@ -462,6 +667,7 @@ async function adopt_disk_snapshot(
     return null;
   }
 
+  carry_arrivals(cached_index, on_disk);
   cached_index = on_disk;
 
   if (on_disk.meta && !on_disk.meta.complete && !is_index_download_paused()) {
@@ -582,9 +788,10 @@ export async function build_index_front_refresh(
 
     const prior =
       boundary.absorbed.size > 0
-        ? new Map([...stale.decrypted, ...boundary.absorbed])
-        : stale.decrypted;
-    const front_total = stale.items.length + boundary.absorbed_count;
+        ? new Map([...prior_entries(stale), ...boundary.absorbed])
+        : prior_entries(stale);
+    const front_total =
+      stale.items.length - unsaved_count(stale) + boundary.absorbed_count;
     const stored_chunks = stored_hot_chunks(stale);
     const writer = await open_snapshot_writer(
       user_email,
@@ -631,12 +838,14 @@ export async function build_index_front_refresh(
 
     const unchanged =
       !stored_chunks &&
+      unsaved_count(stale) === 0 &&
       boundary.absorbed_count === 0 &&
       result.fresh_count === 0 &&
       index.items.length === stale.decrypted.size &&
       result.processed === stale.items.length;
 
     if (!writer) {
+      carry_arrivals(cached_index, index);
       cached_index = index;
 
       return index;
@@ -686,6 +895,7 @@ export async function build_index_front_refresh(
 
     if (!is_current()) throw new Error(CANCELLED);
 
+    carry_arrivals(cached_index, index);
     cached_index = index;
 
     if (index.meta && !index.meta.complete && !is_index_download_paused()) {
@@ -855,6 +1065,7 @@ export async function run_deep_index(
 
 export function reset_index_cache(): void {
   cached_index = null;
+  reset_arrivals_state();
   build_generation++;
   index_build_promise = null;
   reset_vocabulary();
@@ -870,6 +1081,7 @@ export function clear_search_index(
     forget_purged_ids();
   }
   cached_index = null;
+  reset_arrivals_state();
   build_generation++;
   index_build_promise = null;
   reset_vocabulary();
@@ -928,7 +1140,10 @@ function drop_index_entries(
 
   index.items.length = 0;
   for (const item of kept) index.items.push(item);
-  for (const id of dropped) index.decrypted.delete(id);
+  for (const id of dropped) {
+    index.decrypted.delete(id);
+    index.unsaved_ids?.delete(id);
+  }
 
   const uncounted = already_counted
     ? dropped.filter((id) => !already_counted.has(id)).length
@@ -1220,6 +1435,7 @@ export function reset_index_purge_state(): void {
 }
 
 export function mark_search_index_stale(): void {
+  arrivals_overdue = true;
   if (cached_index) {
     cached_index.built_at = 0;
   }
@@ -1380,12 +1596,26 @@ export function start_background_rebuild(
     build_generation++;
   }
 
-  const promise = (
+  const build = (): Promise<CachedIndex> =>
     stale && !stale.has_deferred_bodies && can_refresh_front(stale, wanted_body)
       ? build_index_front_refresh(user_email, wanted_body, stale)
-      : build_index_full(user_email, wanted_body, stale)
+      : build_index_full(user_email, wanted_body, stale);
+  const my_gen = build_generation;
+  const started_at = Date.now();
+  const arrivals = pending_arrivals_check();
+  const promise = (
+    arrivals
+      ? arrivals.then(() => {
+          if (my_gen !== build_generation) throw new Error(CANCELLED);
+
+          return build();
+        })
+      : build()
   )
     .then((index) => {
+      if (my_gen === build_generation && !is_index_download_paused()) {
+        arrivals_checked_at = Math.max(arrivals_checked_at, started_at);
+      }
       if (announced_index !== index) emit_index_refreshed();
       announced_index = null;
       schedule_index_reconcile(index);
@@ -1398,6 +1628,7 @@ export function start_background_rebuild(
       }
 
       signal_partial_ready();
+      settle_wanted_arrivals();
     });
 
   index_build_promise = promise;
@@ -1435,6 +1666,7 @@ function index_is_body_compatible(
 function drop_index_for_other_user(user_email: string): void {
   if (cached_index && cached_index.user_email !== user_email) {
     cached_index = null;
+    reset_arrivals_state();
     account_generation++;
     build_generation++;
     index_build_promise = null;
@@ -1538,6 +1770,7 @@ export async function acquire_search_index(
       usable.complete &&
       Date.now() - usable.built_at < ttl_ms;
 
+    check_index_arrivals();
     if (!fresh) void start_background_rebuild(user_email, include_body, usable);
 
     return usable;
@@ -1580,6 +1813,7 @@ export async function acquire_search_index(
   }
 
   cached_index = hydrated;
+  check_index_arrivals();
 
   void start_background_rebuild(user_email, include_body, hydrated);
 
@@ -1606,6 +1840,7 @@ export async function build_search_index(
   if (body_compatible(cached_index)) {
     const stale = cached_index;
 
+    check_index_arrivals();
     void start_background_rebuild(user_email, include_body, stale);
 
     return stale;
@@ -1637,6 +1872,7 @@ export async function build_search_index(
   }
 
   cached_index = hydrated;
+  check_index_arrivals();
 
   void start_background_rebuild(user_email, include_body, hydrated);
 

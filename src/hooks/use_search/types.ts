@@ -200,6 +200,7 @@ export interface CachedIndex {
   meta: SnapshotMeta | null;
   chunk_layout?: ChunkSpan[];
   has_deferred_bodies?: boolean;
+  unsaved_ids?: Set<string>;
   pending_body?: Pick<
     SnapshotWriter,
     "written_chunk_ids" | "read_body_hits"

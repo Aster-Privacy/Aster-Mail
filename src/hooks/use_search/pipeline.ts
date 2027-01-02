@@ -122,6 +122,8 @@ export interface PipelineOptions {
   my_gen: number;
   start_cursor?: string;
   stop_at_ids?: ReadonlySet<string>;
+  skip_known?: (id: string) => boolean;
+  page_limit?: number;
   max_items: number;
   hot: CachedIndex | null;
   writer: SnapshotWriter | null;
@@ -147,7 +149,9 @@ export async function run_index_pipeline(
   const owner = await capture_session_owner();
   const incremental = !!prior && prior.size > 0;
   const batch_size = include_body ? 8 : INDEX_DECRYPT_CONCURRENCY;
-  const page_limit = incremental ? INDEX_PAGE_LIMIT : ENVELOPE_PAGE_LIMIT;
+  const page_limit =
+    options.page_limit ??
+    (incremental ? INDEX_PAGE_LIMIT : ENVELOPE_PAGE_LIMIT);
   let cursor = options.start_cursor;
   let processed = 0;
   let fresh_count = 0;
@@ -375,22 +379,23 @@ export async function run_index_pipeline(
             item.created_at,
             owner,
           ),
-        );
+        ).catch(() => null);
 
-        if (is_pending_decrypt_body(bundle.body)) {
-          return {
-            id: item.id,
-            entry: prior_entry ?? unread_entry(meta_fp),
-            fresh: false,
-          };
+        if (!bundle || is_pending_decrypt_body(bundle.body)) {
+          if (prior_entry?.envelope) {
+            return { id: item.id, entry: prior_entry, fresh: false };
+          }
+
+          body_deferred = true;
+          envelope.body_text = "";
+        } else {
+          settle_bundle_subject(envelope, bundle);
+
+          const unreadable = is_unreadable_body(bundle.body);
+
+          body_deferred = unreadable || !!bundle.pgp_undecrypted;
+          envelope.body_text = include_body && !unreadable ? bundle.body : "";
         }
-
-        settle_bundle_subject(envelope, bundle);
-
-        const unreadable = is_unreadable_body(bundle.body);
-
-        body_deferred = unreadable || !!bundle.pgp_undecrypted;
-        envelope.body_text = include_body && !unreadable ? bundle.body : "";
       } else {
         envelope.body_text = "";
       }
@@ -491,7 +496,10 @@ export async function run_index_pipeline(
 
       processed += batch.length;
       report();
-      await save_checkpoint(page_items.slice(0, i + batch.length), page_entries);
+      await save_checkpoint(
+        page_items.slice(0, i + batch.length),
+        page_entries,
+      );
 
       await pause_between_batches();
 
@@ -543,6 +551,15 @@ export async function run_index_pipeline(
         page_items = page_items.slice(0, boundary);
         reached_boundary = true;
       }
+    }
+
+    const { skip_known } = options;
+
+    if (skip_known) {
+      const unknown = page_items.filter((item) => !skip_known(item.id));
+
+      if (unknown.length < page_items.length) reached_boundary = true;
+      page_items = unknown;
     }
 
     page_items = filter_locked_mail_items(page_items).filter(
