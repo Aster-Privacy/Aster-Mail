@@ -26,7 +26,25 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 const h = vi.hoisted(() => ({
   vault: null as unknown,
+  opened_secrets: [] as string[],
 }));
+
+vi.mock("@noble/post-quantum/ml-kem.js", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@noble/post-quantum/ml-kem.js")>();
+
+  return {
+    ...original,
+    ml_kem768: {
+      ...original.ml_kem768,
+      decapsulate: (cipher_text: Uint8Array, secret: Uint8Array) => {
+        h.opened_secrets.push(secret.join(","));
+
+        return original.ml_kem768.decapsulate(cipher_text, secret);
+      },
+    },
+  };
+});
 
 vi.mock("@/services/crypto/memory_key_store", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -54,6 +72,7 @@ import {
   derive_aes_key_from_bytes,
 } from "@/services/crypto/key_manager";
 import { array_to_base64 } from "@/services/crypto/base64";
+import vectors from "@/tests/fixtures/inbound_envelope_vectors.json";
 
 const INBOUND_ECIES_INFO = new TextEncoder().encode("aster-inbound-v1");
 const INBOUND_PQ_HYBRID_INFO = new TextEncoder().encode("aster-inbound-pq-v1");
@@ -319,6 +338,70 @@ describe("inbound envelopes sealed to keys written by a mobile app", () => {
     });
 
     expect(await open(sealed)).toBe("mixed pair");
+  });
+
+  it("opens the shared hybrid vector from every shape of history entry", async () => {
+    const other = await generate_identity();
+    const identity = {
+      ratchet_identity_key: JSON.stringify({
+        kty: "EC",
+        crv: "P-256",
+        d: vectors.recipient_p256_private_scalar_b64
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/, ""),
+      }),
+      ratchet_identity_public: vectors.recipient_p256_public_sec1_b64,
+    };
+    const other_identity = {
+      ratchet_identity_key: other.private_jwk_str,
+      ratchet_identity_public: array_to_base64(other.public_raw),
+    };
+    const seed_only = {
+      ratchet_pq_identity_seed: vectors.recipient_ml_kem768_seed_b64,
+    };
+    const key_only = {
+      ratchet_pq_identity_key:
+        vectors.recipient_ml_kem768_decapsulation_key_b64,
+    };
+
+    for (const secret of [seed_only, key_only]) {
+      for (const [current, entry] of [
+        [other_identity, { ...identity, ...secret }],
+        [identity, secret],
+      ]) {
+        h.vault = vault_of({
+          ...current,
+          ratchet_pq_identity_seed: other.pq_seed_b64,
+          ratchet_previous_keys: [entry],
+        });
+
+        expect(
+          await open({
+            encrypted_envelope: vectors.pq_hybrid.envelope_b64,
+            envelope_nonce: vectors.pq_hybrid.nonce_b64,
+          }),
+        ).toBe(JSON.parse(vectors.plaintext_utf8).subject);
+      }
+    }
+  });
+
+  it("uses each post-quantum secret once for a message", async () => {
+    const sets = await Promise.all([1, 2, 3].map(() => generate_identity()));
+    const mixed: TestIdentity = { ...sets[2], pq_public: sets[0].pq_public };
+    const sealed = await seal_pq_hybrid("one pass", mixed);
+    const [current, ...previous] = sets.map((identity) => ({
+      ratchet_identity_key: identity.private_jwk_str,
+      ratchet_identity_public: array_to_base64(identity.public_raw),
+      ratchet_pq_identity_key: identity.pq_secret_b64,
+    }));
+
+    h.vault = vault_of({ ...current, ratchet_previous_keys: previous });
+    h.opened_secrets = [];
+
+    expect(await open(sealed)).toBe("one pass");
+    expect(h.opened_secrets).toHaveLength(3);
+    expect(new Set(h.opened_secrets).size).toBe(3);
   });
 
   it("still refuses a hybrid envelope sealed to keys the vault does not hold", async () => {

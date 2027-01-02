@@ -387,12 +387,34 @@ export async function decrypt_inbound_ecies(
   }
 }
 
+type OpenedPqSecrets = Map<string, Uint8Array>;
+
+function open_pq_secret(
+  ml_kem_ct: Uint8Array,
+  pq_identity_secret_b64: string,
+  opened: OpenedPqSecrets,
+): Uint8Array {
+  const held = opened.get(pq_identity_secret_b64);
+
+  if (held) return held;
+
+  const shared = ml_kem768.decapsulate(
+    ml_kem_ct,
+    base64_to_array(pq_identity_secret_b64),
+  );
+
+  opened.set(pq_identity_secret_b64, shared);
+
+  return shared;
+}
+
 export async function decrypt_inbound_pq_hybrid(
   enc_bytes: Uint8Array,
   nonce_bytes: Uint8Array,
   identity_key_jwk_str: string,
   pq_identity_secret_b64: string,
   owner: Uint8Array | null = null,
+  opened: OpenedPqSecrets = new Map(),
 ): Promise<Uint8Array | null> {
   try {
     const bound = is_inbound_bound_marker(enc_bytes[0]);
@@ -419,8 +441,7 @@ export async function decrypt_inbound_pq_hybrid(
       eph_public,
     );
 
-    const pq_sk = base64_to_array(pq_identity_secret_b64);
-    const ml_kem_ss = ml_kem768.decapsulate(ml_kem_ct, pq_sk);
+    const ml_kem_ss = open_pq_secret(ml_kem_ct, pq_identity_secret_b64, opened);
 
     const hkdf_input =
       is_inbound_transcript_marker(enc_bytes[0]) && owner
@@ -499,9 +520,13 @@ function collect_inbound_ratchet_key_sets(
     });
   }
   for (const prev of vault.ratchet_previous_keys ?? []) {
-    if (prev.ratchet_identity_key) {
+    if (
+      prev.ratchet_identity_key ||
+      prev.ratchet_pq_identity_key ||
+      prev.ratchet_pq_identity_seed
+    ) {
       key_sets.push({
-        ecdh: prev.ratchet_identity_key,
+        ecdh: prev.ratchet_identity_key ?? "",
         pq_secret: prev.ratchet_pq_identity_key,
         pq_seed: prev.ratchet_pq_identity_seed,
       });
@@ -523,8 +548,11 @@ async function decrypt_inbound_with_key_sets(
   owner: Uint8Array | null,
 ): Promise<Uint8Array | null> {
   const is_pq = is_inbound_pq_marker(marker);
+  const opened: OpenedPqSecrets = new Map();
 
   for (const key_set of key_sets) {
+    if (!key_set.ecdh) continue;
+
     let plain: Uint8Array | null = null;
     const pq = is_pq ? await resolve_inbound_pq(key_set) : undefined;
 
@@ -535,6 +563,7 @@ async function decrypt_inbound_with_key_sets(
         key_set.ecdh,
         pq,
         owner,
+        opened,
       );
     } else if (
       marker === INBOUND_ECIES_COMPRESSED_MARKER ||
@@ -567,6 +596,7 @@ async function decrypt_inbound_with_key_sets(
     enc_bytes,
     nonce_bytes,
     owner,
+    opened,
   );
 }
 
@@ -575,6 +605,7 @@ async function decrypt_inbound_hybrid_across_key_sets(
   enc_bytes: Uint8Array,
   nonce_bytes: Uint8Array,
   owner: Uint8Array | null,
+  opened: OpenedPqSecrets,
 ): Promise<Uint8Array | null> {
   const pq_secrets: Array<string | undefined> = [];
 
@@ -591,6 +622,8 @@ async function decrypt_inbound_hybrid_across_key_sets(
   });
 
   for (const key_set of key_sets) {
+    if (!key_set.ecdh) continue;
+
     for (const pq of pq_secrets) {
       if (!pq) continue;
 
@@ -605,6 +638,7 @@ async function decrypt_inbound_hybrid_across_key_sets(
         key_set.ecdh,
         pq,
         owner,
+        opened,
       );
 
       if (plain) return plain;
