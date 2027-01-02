@@ -144,7 +144,6 @@ import {
 
 import {
   STORAGE_KEY_PENDING_RETRY_DELAYS_MS,
-  abandon_vault_step,
   hold_vault_step,
   is_storage_key_rotation_pending,
   prepare_storage_key_gate,
@@ -448,7 +447,7 @@ describe("storage key gate", () => {
   });
 
   it("waits for the sign-in to finish and then completes a held save", LONG_TEST, async () => {
-    const release = hold_vault_step();
+    const { release } = hold_vault_step();
 
     account.id = null;
     await unlock_weak_session();
@@ -470,7 +469,7 @@ describe("storage key gate", () => {
   });
 
   it("clears saved chats without waiting for the step", LONG_TEST, async () => {
-    const release = hold_vault_step();
+    const { release } = hold_vault_step();
 
     await unlock_weak_session();
 
@@ -483,20 +482,47 @@ describe("storage key gate", () => {
     expect(finished).toBe("cleared");
   });
 
-  it("lets saves through and keeps the key unchecked when the step is given up", LONG_TEST, async () => {
-    hold_vault_step();
+  it("lets saves through for good when the step is given up", LONG_TEST, async () => {
     await unlock_weak_session();
+    server.online = false;
+    await run_vault_step(PASSWORD);
+
+    const { abandon } = hold_vault_step();
 
     const writer = track_writer();
 
     await settle();
     expect(writer.done).toBe(false);
 
-    abandon_vault_step();
+    server.online = true;
+    account.id = null;
+    abandon();
     await writer.promise;
+    window.dispatchEvent(new Event("online"));
+    await settle();
 
-    expect(writer.done).toBe(true);
-    expect(is_first_storage_step_pending()).toBe(true);
+    const later = track_writer();
+
+    await later.promise;
+    expect(later.done).toBe(true);
+    expect((await read_server_vault()).data_kek_random).toBeUndefined();
+  });
+
+  it("keeps the newer sign-in waiting when an earlier one is given up", LONG_TEST, async () => {
+    const earlier = hold_vault_step();
+    const newer = hold_vault_step();
+
+    await unlock_weak_session();
+
+    const writer = track_writer();
+
+    earlier.abandon();
+    await settle();
+    expect(writer.done).toBe(false);
+
+    newer.release();
+    await writer.promise;
+    expect((await read_server_vault()).data_kek_random).toBe(true);
   });
 
   it("writes nothing when the vault is closed during the step", LONG_TEST, async () => {

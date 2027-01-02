@@ -98,6 +98,7 @@ export const STORAGE_KEY_PENDING_RETRY_DELAYS_MS = [
 let step_in_flight: Promise<StorageVaultOutcome> | null = null;
 let step_epoch = 0;
 let step_hold: symbol | null = null;
+let abandoned_epoch: number | null = null;
 let step_timer: ReturnType<typeof setTimeout> | null = null;
 let step_attempt = 0;
 let pending_attempt = 0;
@@ -140,24 +141,34 @@ function schedule_vault_step(): void {
   }, delay);
 }
 
-export function hold_vault_step(): () => void {
+export interface VaultStepHold {
+  release: () => void;
+  abandon: () => void;
+}
+
+export function hold_vault_step(): VaultStepHold {
   const hold = Symbol("vault_step_hold");
 
   step_hold = hold;
 
-  return () => {
-    if (step_hold !== hold) return;
+  return {
+    release: () => {
+      if (step_hold !== hold) return;
 
-    step_hold = null;
-    wake_storage_key_waiters();
+      step_hold = null;
+      wake_storage_key_waiters();
+    },
+    abandon: () => {
+      if (step_hold !== hold) return;
+
+      step_hold = null;
+      abandoned_epoch = get_vault_account_epoch();
+      clear_step_timer();
+      unwatch_online();
+      set_storage_key_runner(null);
+      wake_storage_key_waiters();
+    },
   };
-}
-
-export function abandon_vault_step(): void {
-  clear_step_timer();
-  step_hold = null;
-  set_storage_key_runner(null);
-  wake_storage_key_waiters();
 }
 
 function kick_vault_step(): void {
@@ -231,6 +242,12 @@ export function run_vault_step(
 ): Promise<StorageVaultOutcome> {
   const account_epoch = get_vault_account_epoch();
 
+  if (abandoned_epoch === account_epoch) {
+    return Promise.resolve({
+      status: "skipped",
+      reason: STORAGE_STEP_NO_ACCOUNT,
+    });
+  }
   if (step_in_flight) {
     if (step_epoch === account_epoch) return step_in_flight;
 
@@ -323,6 +340,7 @@ export function stop_storage_key_retries(): void {
 }
 
 export function prepare_storage_key_gate(): void {
+  abandoned_epoch = null;
   rotation_pending = false;
   pending_attempt = 0;
   set_storage_key_runner(kick_vault_step);

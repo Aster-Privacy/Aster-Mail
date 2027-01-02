@@ -248,16 +248,17 @@ vi.mock("@/services/crypto/memory_key_store", async (original) => {
   };
 });
 vi.mock("@/services/crypto/storage_rotation/background", () => ({
-  abandon_vault_step: () => h.steps.push("abandon"),
   hold_vault_step: () => {
     let held = true;
 
     h.steps.push("hold");
 
-    return () => {
-      if (held) h.steps.push("release");
+    const end = (step: string) => () => {
+      if (held) h.steps.push(step);
       held = false;
     };
+
+    return { release: end("release"), abandon: end("abandon") };
   },
   prepare_storage_key_gate: () => h.steps.push("prepare"),
   run_storage_key_maintenance: async (passphrase: string) => {
@@ -372,7 +373,6 @@ describe("storage key step at sign-in", () => {
       "open_vault",
       "save_account",
       "abandon",
-      "release",
     ]);
     expect(page.current.state.is_authenticated).toBe(true);
   });
