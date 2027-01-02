@@ -28,6 +28,7 @@ import {
   get_derived_encryption_key,
   get_vault_from_memory,
   get_vault_owner_id,
+  on_vault_cleared,
 } from "./memory_key_store";
 import { derive_pq_identity_from_seed } from "./ratchet_keys";
 import { zero_uint8_array } from "./secure_memory";
@@ -57,10 +58,49 @@ export interface FallbackStorageKey {
 
 interface HeldKeys {
   sources: string[];
+  roots: Uint8Array[];
+  is_wiped: boolean;
   keys: Promise<FallbackStorageKey[]>;
 }
 
 const held_keys = new WeakMap<object, HeldKeys>();
+const unwiped = new Set<HeldKeys>();
+let is_listening = false;
+
+function wipe_held_keys(): void {
+  for (const held of unwiped) {
+    held.is_wiped = true;
+    held.roots.forEach(zero_uint8_array);
+  }
+  unwiped.clear();
+}
+
+function hold_keys(
+  vault: object,
+  sources: string[],
+  roots: Uint8Array[],
+): HeldKeys {
+  if (!is_listening) {
+    on_vault_cleared(wipe_held_keys);
+    is_listening = true;
+  }
+
+  const held: HeldKeys = {
+    sources,
+    roots,
+    is_wiped: false,
+    keys: Promise.all(roots.map(import_root)),
+  };
+
+  unwiped.add(held);
+  held_keys.set(vault, held);
+
+  return held;
+}
+
+export function copy_unwiped(raw: Uint8Array): Uint8Array | null {
+  return raw.some((byte) => byte !== 0) ? raw.slice() : null;
+}
 
 export function derive_fallback_storage_root(
   pq_identity_secret: Uint8Array,
@@ -187,17 +227,14 @@ export async function load_fallback_storage_keys(): Promise<
     if (!vault || !account_id) return [];
 
     const sources = source_texts(vault, account_id);
-    const held = held_keys.get(vault);
+    const known = held_keys.get(vault);
+    const held =
+      known && !known.is_wiped && same_texts(known.sources, sources)
+        ? known
+        : hold_keys(vault, sources, fallback_storage_roots(vault, account_id));
+    const keys = await held.keys;
 
-    if (held && same_texts(held.sources, sources)) return await held.keys;
-
-    const keys = Promise.all(
-      fallback_storage_roots(vault, account_id).map(import_root),
-    );
-
-    held_keys.set(vault, { sources, keys });
-
-    return await keys;
+    return held.is_wiped || get_vault_owner_id() !== account_id ? [] : keys;
   } catch (caught) {
     ignore_error(
       "services/crypto/stored_data_fallback:load_fallback_storage_keys",

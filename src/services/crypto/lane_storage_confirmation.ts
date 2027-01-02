@@ -88,17 +88,22 @@ interface CopyCheck {
 }
 
 let last_check: CopyCheck | null = null;
+let drop_timer: ReturnType<typeof setTimeout> | undefined;
 
 const waits = new Map<string, number>();
 
-export function reset_lane_storage_confirmation(): void {
+function drop_check(): void {
+  clearTimeout(drop_timer);
+  drop_timer = undefined;
   last_check = null;
+}
+
+export function reset_lane_storage_confirmation(): void {
+  drop_check();
   waits.clear();
 }
 
-on_vault_cleared(() => {
-  last_check = null;
-});
+on_vault_cleared(drop_check);
 
 export function start_storage_wait(
   user_id: string,
@@ -235,7 +240,11 @@ async function read_server_copies(
     backup = await backup_state(user_id, held);
   }
   if (!is_current()) return null;
-  if (backup.state === "outdated" || backup.state === "fixed") {
+  if (
+    backup.state === "outdated" ||
+    backup.state === "fixed" ||
+    (backup.state === "covered" && backup.pairs.length === 0)
+  ) {
     start_storage_wait(user_id, BACKUP_WAIT_MS);
   } else if (backup.state === "unknown") {
     start_storage_wait(user_id);
@@ -274,10 +283,8 @@ function server_copies(): Promise<ServerCopies | null> {
     return last_check.copies;
   }
 
-  const drop_later = (after_ms: number) =>
-    setTimeout(() => {
-      if (last_check === check) last_check = null;
-    }, after_ms);
+  drop_check();
+
   const check: CopyCheck = {
     user_id,
     epoch,
@@ -288,7 +295,9 @@ function server_copies(): Promise<ServerCopies | null> {
         const kept_ms = copies ? CONFIRMED_MS : UNCONFIRMED_RETRY_MS;
 
         check.until = Date.now() + kept_ms;
-        drop_later(kept_ms);
+        if (last_check === check) {
+          drop_timer = setTimeout(drop_check, kept_ms);
+        }
         if (!copies && get_vault_owner_id() === user_id) {
           start_storage_wait(user_id);
         }

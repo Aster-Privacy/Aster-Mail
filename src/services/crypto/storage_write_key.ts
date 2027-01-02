@@ -25,6 +25,7 @@ import { zero_uint8_array } from "./secure_memory";
 import { without_retired_keks } from "./retired_identity_keks";
 import { prepend_keks_keeping_all } from "./legacy_keks";
 import {
+  copy_unwiped,
   load_fallback_storage_keys,
   type FallbackStorageKey,
 } from "./stored_data_fallback";
@@ -462,7 +463,12 @@ async function load_fallback_hmac_keys(info: string): Promise<CryptoKey[]> {
   if (cached) return cached;
 
   const pending = Promise.all(
-    fallback.map(({ raw }) => derive_storage_hmac_key(raw, info)),
+    fallback
+      .map(({ raw }) => copy_unwiped(raw))
+      .filter((raw) => raw !== null)
+      .map((raw) =>
+        derive_storage_hmac_key(raw, info).finally(() => zero_uint8_array(raw)),
+      ),
   );
 
   per_label.set(info, pending);
@@ -622,7 +628,10 @@ export function decode_vault_storage_key(
 }
 
 export async function collect_prior_storage_keys(
-  vault: Pick<EncryptedVault, "data_kek" | "kdf_version" | "server_known_kek_ids">,
+  vault: Pick<
+    EncryptedVault,
+    "data_kek" | "kdf_version" | "server_known_kek_ids"
+  >,
   passphrase: string,
 ): Promise<Uint8Array[]> {
   const password_keys = await derive_password_storage_keys(vault, passphrase);
