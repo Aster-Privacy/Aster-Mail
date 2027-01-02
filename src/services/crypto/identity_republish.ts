@@ -73,6 +73,24 @@ export async function is_openpgp_identity_key(
   }
 }
 
+async function server_holds_vault_identity(
+  server_public_key_b64: string,
+  vault_public_key: string,
+): Promise<boolean> {
+  const bytes = base64_to_bytes(server_public_key_b64);
+
+  if (!bytes) return false;
+
+  const openpgp = await load_openpgp();
+  const text = new TextDecoder().decode(bytes);
+  const server_key = text.includes("-----BEGIN PGP PUBLIC KEY BLOCK-----")
+    ? await openpgp.readKey({ armoredKey: text })
+    : await openpgp.readKey({ binaryKey: bytes });
+  const vault_key = await openpgp.readKey({ armoredKey: vault_public_key });
+
+  return server_key.getFingerprint() === vault_key.getFingerprint();
+}
+
 export async function vault_identity_public_key(
   vault_identity_key: string,
 ): Promise<string | null> {
@@ -99,13 +117,16 @@ export async function repair_identity_key(
   password: string,
   owner_user_id: string | null,
 ): Promise<IdentityRepairOutcome> {
-  if (await is_openpgp_identity_key(server_public_key_b64)) {
-    return "not_needed";
-  }
-
   const public_key = await vault_identity_public_key(vault_identity_key);
 
   if (!public_key) return "unavailable";
+
+  if (
+    (await is_openpgp_identity_key(server_public_key_b64)) &&
+    (await server_holds_vault_identity(server_public_key_b64, public_key))
+  ) {
+    return "not_needed";
+  }
 
   if (!(await publish_owner_is_current(owner_user_id))) return "failed";
 

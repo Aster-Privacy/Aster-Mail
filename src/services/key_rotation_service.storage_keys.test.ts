@@ -254,6 +254,47 @@ async function opens_with_vault(
   }
 }
 
+describe("key rotation after an interrupted update", () => {
+  it("signs with the held key the server lists", async () => {
+    const vault = await base_vault();
+    const server = await generate_identity_keypair(
+      "user-a",
+      "user-a@example.test",
+      SECRET,
+    );
+
+    vault.previous_keys = [server.secret_key];
+    vi.mocked(rotate_identity_key).mockClear();
+
+    const result = await perform_key_rotation(
+      vault,
+      SECRET,
+      "user-a@example.test",
+      "user-a",
+      -1,
+      btoa(server.public_key),
+    );
+
+    expect(result.success).toBe(true);
+
+    const [request] = vi.mocked(rotate_identity_key).mock.calls[0];
+    const openpgp = await load_openpgp();
+    const verified = await openpgp.verify({
+      message: await openpgp.createMessage({
+        binary: new TextEncoder().encode(atob(request.new_identity_key)),
+      }),
+      signature: await openpgp.readSignature({
+        armoredSignature: atob(request.rotation_signature_pgp ?? ""),
+      }),
+      verificationKeys: await openpgp.readKey({
+        armoredKey: server.public_key,
+      }),
+    });
+
+    expect(await verified.signatures[0].verified).toBe(true);
+  }, 120000);
+});
+
 describe("storage keys across scheduled rotations", () => {
   beforeEach(() => {
     vi.clearAllMocks();

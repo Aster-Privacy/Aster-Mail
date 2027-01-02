@@ -46,6 +46,7 @@ import {
   set_account_choice_required,
 } from "@/lib/tab_account";
 import { first_signed_in_account_id } from "@/lib/default_account";
+import { has_unfinished_setup } from "@/lib/registration_resume";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { ignore_error } from "@/lib/ignore_error";
 import { clear_expanded_folders } from "@/services/expanded_folders_store";
@@ -872,7 +873,9 @@ function resolve_tab_current_id(data: AccountsData): string | null {
   }
 
   const entry_path = app_pathname();
-  const resumes_session = sign_in_entry_resumes_session(entry_path);
+  const resumes_setup = setup_entry_resumes_session(entry_path);
+  const resumes_session =
+    resumes_setup || sign_in_entry_resumes_session(entry_path);
 
   if (
     is_public_entry_path(entry_path) &&
@@ -892,7 +895,7 @@ function resolve_tab_current_id(data: AccountsData): string | null {
     account_ids,
     last_used_index === -1 ? url_index : last_used_index,
     read_tab_account_binding(),
-    navigation_restores_tab(),
+    resumes_setup || navigation_restores_tab(),
   );
 
   if (choice.kind === "bound") {
@@ -917,6 +920,12 @@ function sign_in_entry_resumes_session(entry_path: string): boolean {
   const params = new URLSearchParams(window.location.search);
 
   return !SIGN_IN_INTENT_PARAMS.some((key) => params.has(key));
+}
+
+function setup_entry_resumes_session(entry_path: string): boolean {
+  if (entry_path !== "/register" && entry_path !== "/register/") return false;
+
+  return read_tab_account_binding() !== null && has_unfinished_setup();
 }
 
 function bind_tab_to(data: AccountsData, account_id: string): void {
