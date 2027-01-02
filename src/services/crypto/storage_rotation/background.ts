@@ -238,7 +238,9 @@ export function run_vault_step(
         unwatch_online();
       }
       wake_storage_key_waiters();
-      void send_waiting_escrow_copies();
+      if (!is_storage_key_held(get_vault_from_memory())) {
+        void send_waiting_escrow_copies();
+      }
 
       return outcome;
     });
