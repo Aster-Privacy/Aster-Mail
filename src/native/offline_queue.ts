@@ -1689,15 +1689,15 @@ export async function get_pending_count(): Promise<number> {
 }
 
 export async function clear_queue(): Promise<void> {
-  await run_exclusive(() =>
-    write_queue_unlocked({ entries: [], kept: [], gone: [] }),
-  );
+  await run_exclusive(async () => remove_raw(await resolve_queue_key()));
 }
 
 export async function retry_failed_actions(): Promise<void> {
   await run_exclusive(async () => {
     const list = await read_queue_unlocked();
     const failed = await read_failed_unlocked();
+    const failed_key = await resolve_failed_key();
+    const failed_text = own_text((await read_stored(failed_key)) ?? "");
     const queued_ids = new Set(list.entries.map((action) => action.id));
     const revived = failed.entries.filter(
       (action) => !queued_ids.has(action.id),
@@ -1715,7 +1715,7 @@ export async function retry_failed_actions(): Promise<void> {
       await resolve_queue_key(),
       { ...list, entries },
       false,
-      await resolve_failed_key(),
+      failed.kept.includes(failed_text) ? undefined : failed_key,
     );
     await write_failed_unlocked({
       ...failed,

@@ -215,6 +215,7 @@ vi.mock("@/services/crypto/encrypted_drafts", () => ({
 }));
 
 import {
+  clear_queue,
   enqueue_action,
   forget_sent_file_seeds,
   get_failed_actions,
@@ -3042,15 +3043,23 @@ describe("offline queue when storage or the device key fails", () => {
     expect(ids_in(SCOPED_KEY_A).sort()).toEqual(["a", "b"]);
   });
 
-  function without_session_key(): void {
+  function open_as_the_app_does(is_session_over: boolean): void {
     hoisted.on_step.value = (kind, text) => {
       if (kind !== "open") return;
-      if (JSON.parse(text!).v === 3) throw new Error("stopped");
+
+      const { v } = JSON.parse(text!);
+
+      if (
+        (v === 3 && is_session_over) ||
+        (v === 2 && hoisted.seal_version.value === 3)
+      ) {
+        throw new Error("stopped");
+      }
     };
   }
 
   function reload_with_key(): void {
-    without_session_key();
+    open_as_the_app_does(true);
     hoisted.seal_version.value = 2;
   }
 
@@ -3067,17 +3076,21 @@ describe("offline queue when storage or the device key fails", () => {
   }
 
   describe.each([
-    ["plain", (actions: unknown[]) => JSON.stringify(actions)],
+    ["plain", true, (actions: unknown[]) => JSON.stringify(actions)],
     [
       "legacy",
+      true,
       (actions: unknown[]) =>
         JSON.stringify({ ...JSON.parse(seal(actions)), v: 1 }),
     ],
-    ["lasting", seal],
-  ])("a %s list while the device key is missing", (_name, store) => {
+    ["lasting", false, seal],
+  ])("a %s list while the device key is missing", (_name, opens, store) => {
+    const if_opens = (...ids: string[]) => (opens ? ids : []);
+
     beforeEach(() => {
       hoisted.connected.value = false;
       hoisted.seal_version.value = 3;
+      open_as_the_app_does(false);
     });
 
     it("returns each waiting message once after a reload", async () => {
@@ -3091,7 +3104,10 @@ describe("offline queue when storage or the device key fails", () => {
         await enqueue_action("send_email", message(id).payload, id);
       }
 
-      expect(await queued_ids()).toEqual(["b", "c", "d", "e", "f", "g", "h"]);
+      expect(await queued_ids()).toEqual([
+        ...if_opens("b", "c"),
+        ...["d", "e", "f", "g", "h"],
+      ]);
       expect(kept_in(SCOPED_KEY_A)).toHaveLength(1);
 
       reload_with_key();
@@ -3106,10 +3122,10 @@ describe("offline queue when storage or the device key fails", () => {
     it("sends each message once over reloads without the key", async () => {
       localStorage.setItem(SCOPED_KEY_A, store([message("a"), message("b")]));
       await remove_from_queue("a");
-      without_session_key();
+      open_as_the_app_does(true);
 
-      expect(await queued_ids()).toEqual(["b"]);
-      hoisted.on_step.value = null;
+      expect(await queued_ids()).toEqual(if_opens("b"));
+      open_as_the_app_does(false);
       hoisted.connected.value = true;
       await process_offline_queue();
       reload_with_key();
@@ -3123,10 +3139,10 @@ describe("offline queue when storage or the device key fails", () => {
       localStorage.setItem(FAILED_KEY_A, store([message("f")]));
       await retry_failed_actions();
 
-      expect(await queued_ids()).toEqual(["f"]);
+      expect(await queued_ids()).toEqual(if_opens("f"));
       reload_with_key();
-      expect(await queued_ids()).toEqual(["f"]);
-      expect(await failed_ids()).toEqual([]);
+      expect(await queued_ids()).toEqual(if_opens("f"));
+      expect(await failed_ids()).toEqual(opens ? [] : ["f"]);
     });
 
     it("keeps earlier failed messages when one is added", async () => {
@@ -3134,20 +3150,31 @@ describe("offline queue when storage or the device key fails", () => {
       localStorage.setItem(FAILED_KEY_A, store([message("f")]));
       localStorage.setItem(
         SCOPED_KEY_A,
-        store([{ ...message("a"), is_failed: true }]),
+        JSON.stringify({
+          ...JSON.parse(seal([{ ...message("a"), is_failed: true }])),
+          v: 3,
+        }),
       );
       await process_offline_queue();
 
-      expect(await failed_ids()).toEqual(["a", "f"]);
+      expect(await failed_ids()).toEqual(["a", ...if_opens("f")]);
       reload_with_key();
       expect(await failed_ids()).toEqual(["f"]);
+    });
+
+    it("stays empty after a reload once it was cleared", async () => {
+      localStorage.setItem(SCOPED_KEY_A, store([message("a")]));
+      await clear_queue();
+      reload_with_key();
+
+      expect(await queued_ids()).toEqual([]);
     });
   });
 
   it("drops the kept list once all its messages are handled", async () => {
     hoisted.connected.value = false;
     hoisted.seal_version.value = 3;
-    localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
+    localStorage.setItem(SCOPED_KEY_A, JSON.stringify([message("a")]));
     await remove_from_queue("a");
     await enqueue_action("send_email", message("b").payload, "b");
     await remove_from_queue("b");
@@ -3169,7 +3196,7 @@ describe("offline queue when storage or the device key fails", () => {
         kept: [JSON.stringify({ ...JSON.parse(seal([message("f")])), v: 3 })],
       }),
     );
-    without_session_key();
+    open_as_the_app_does(true);
     await retry_failed_actions();
     await vi.waitFor(() => expect(sent_ids()).toEqual(["f"]));
     hoisted.on_step.value = null;
