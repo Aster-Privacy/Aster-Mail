@@ -168,9 +168,13 @@ describe("plan_rotation_history", () => {
   });
 
   it("keeps every identity key while the vault still fits the upload", () => {
-    const plan = plan_rotation_history(vault_with(170, 0, 0, 4 * 1024), 0);
+    const vault = {
+      ...vault_with(155, 0, 0, 4 * 1024),
+      delivery_log: Array.from({ length: 1792 }, () => "d".repeat(58)),
+    };
+    const plan = plan_rotation_history(vault, 0);
 
-    expect(json_bytes(plan.previous_keys)).toBeGreaterThan(680 * 1024);
+    expect(json_bytes(plan.previous_keys)).toBeGreaterThan(620 * 1024);
     expect(plan.removed_identity_keys).toBe(0);
   });
 });

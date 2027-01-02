@@ -114,6 +114,10 @@ import {
   perform_key_rotation,
 } from "@/services/key_rotation_service";
 import { storage_key_id } from "@/services/crypto/storage_key_ids";
+import {
+  DELIVERY_LOG_VAULT_LIMIT,
+  pack_delivery_entry,
+} from "@/services/crypto/delivery_log";
 
 const SERVER_REQUEST_LIMIT_BYTES = 1_048_576;
 const LARGEST_FINGERPRINT_LIST_BYTES = 128 * 48;
@@ -360,6 +364,16 @@ describe("storage keys across scheduled rotations", () => {
     const base = {
       ...(await base_vault()),
       previous_keys: await identity_keys(2),
+      delivery_log: Array.from(
+        { length: DELIVERY_LOG_VAULT_LIMIT },
+        (_, index) =>
+          pack_delivery_entry({
+            k: String(index).padStart(22, "k"),
+            m: String(index).padStart(22, "m"),
+            s: "senderAA",
+            t: index,
+          }),
+      ),
     };
     const filled = (length: number): EncryptedVault => ({
       ...base,
