@@ -156,7 +156,7 @@ async function signature_wait(
 ): Promise<number | null> {
   const [username] = entry.address.split("@");
 
-  if (!username || !vault.identity_key) return null;
+  if (!username) return null;
 
   const own = await lookup_own_address_entry(username, entry.address);
 
@@ -281,7 +281,7 @@ export async function address_entry_state(
 
   if (!exact || !vault.ratchet_identity_key) return "failed";
 
-  const fingerprint = vault_fingerprint(vault);
+  const fingerprint = `${vault_fingerprint(vault)}|${!!vault.identity_key}`;
   const known = published_states.get(exact);
 
   if (

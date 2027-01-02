@@ -164,6 +164,56 @@ describe("changed keys without an account signature", () => {
     ]);
   });
 
+  it("keeps the signed entry while the account key is missing", async () => {
+    vi.resetModules();
+
+    const { address_entry_state } =
+      await import("./address_identity_directory");
+
+    expect(
+      await address_entry_state({ ...VAULT, identity_key: "" }, ADDRESS),
+    ).toBe("active");
+    expect(h.puts).toEqual([]);
+
+    h.signature = "signed";
+
+    expect(await address_entry_state(VAULT, ADDRESS)).toBe("active");
+    expect(h.puts).toMatchObject([
+      { signed_prekey: "new", owner_signature: "signed" },
+    ]);
+  });
+
+  it("keeps counting the same waits when the account key returns", async () => {
+    vi.resetModules();
+
+    const { address_entry_state } =
+      await import("./address_identity_directory");
+
+    await address_entry_state({ ...VAULT, identity_key: "" }, ADDRESS);
+    await address_entry_state(VAULT, ADDRESS);
+
+    const saved = JSON.parse(
+      localStorage.getItem("aster_address_entry_waits") ?? "{}",
+    );
+
+    expect(Object.values(saved)).toMatchObject([{ attempts: 1 }]);
+  });
+
+  it("moves on when the clock is set back", async () => {
+    await publish();
+    vi.setSystemTime(Date.now() - 30 * 24 * 60 * MINUTE);
+
+    for (const minutes of [5, 30, 120]) {
+      expect(await publish()).toBe("active");
+      expect(h.puts).toEqual([]);
+      vi.advanceTimersByTime(minutes * MINUTE);
+    }
+
+    await publish();
+
+    expect(h.puts).toHaveLength(1);
+  });
+
   it("leaves an entry that already has these keys and a signature", async () => {
     h.published = published({ signed_prekey: "new" });
 

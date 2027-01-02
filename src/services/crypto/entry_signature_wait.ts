@@ -28,6 +28,8 @@ const WAIT_STEPS_MS = [
   2 * 60 * 60 * 1000,
 ];
 
+const LONGEST_WAIT_MS = Math.max(...WAIT_STEPS_MS);
+
 interface SignatureWait {
   attempts: number;
   retry_at: number;
@@ -86,8 +88,9 @@ export function next_signature_wait(key: string): number | null {
 
   const now = Date.now();
   const wait = waits.get(key);
+  const left = (wait?.retry_at ?? 0) - now;
 
-  if (wait && wait.retry_at > now) return wait.retry_at - now;
+  if (left > 0 && left <= LONGEST_WAIT_MS) return left;
 
   const attempts = wait?.attempts ?? 0;
   const step = WAIT_STEPS_MS[attempts];

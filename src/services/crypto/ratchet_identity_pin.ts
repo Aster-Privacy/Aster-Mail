@@ -68,6 +68,7 @@ import {
   is_signed_after_pin,
   is_signed_before_pin,
   is_stale_trust_offer,
+  bundle_keys_digest,
   kept_digest,
   keys_digest_field,
   load_identity_pin,
@@ -602,13 +603,7 @@ export async function check_and_pin_identity(
     }
 
     const fingerprint = await compute_hash(base64_to_array(kem_identity_key));
-    const keys_digest = bundle_keys
-      ? await compute_hash(
-          new TextEncoder().encode(
-            `${bundle_keys.signed_prekey}|${bundle_keys.pq_kem_public_key ?? ""}`,
-          ),
-        )
-      : null;
+    const keys_digest = await bundle_keys_digest(bundle_keys);
     const endorsers = await entry_endorser_fingerprints(
       pin_id,
       bundle_keys && { ...bundle_keys, kem_identity_key },
@@ -1260,7 +1255,11 @@ export async function trust_recipient_keys(
             address_rooted || (same_key && known_pin?.address_rooted === true),
           ),
           ...signed_at_field(known_pin?.signed_at, signed_at),
-          ...kept_digest(same_key && known_pin, signed_at, !!accepted_bundle),
+          ...(await kept_digest(
+            same_key && known_pin,
+            signed_at,
+            accepted_bundle,
+          )),
           ...replaced_pin_field(known_pin, fingerprint),
           ...confirmed_field(
             confirmed_by_user || (same_key && known_pin?.confirmed === true),

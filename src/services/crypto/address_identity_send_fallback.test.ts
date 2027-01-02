@@ -187,8 +187,8 @@ function make_vault(keys: Keys): EncryptedVault {
   } as unknown as EncryptedVault;
 }
 
-function self_lookup(email: string): string {
-  return `/crypto/v1/ratchet/identity/${encodeURIComponent(OWNER_USERNAME)}?email=${encodeURIComponent(email)}&scope=address`;
+function self_lookup(email: string, username = OWNER_USERNAME): string {
+  return `/crypto/v1/ratchet/identity/${encodeURIComponent(username)}?email=${encodeURIComponent(email)}&scope=address`;
 }
 
 function serve_self(email: string, entry: Record<string, unknown>): void {
@@ -253,7 +253,10 @@ describe("sending from an address when the entry upload fails", () => {
     expect(
       await resolve_address_send_state(vault, SHOP_EMAIL, OWNER_USERNAME),
     ).toBe("inactive");
-    expect(h.gets).toEqual([self_lookup(SHOP_EMAIL)]);
+    expect(h.gets).toEqual([
+      self_lookup(SHOP_EMAIL, "shop"),
+      self_lookup(SHOP_EMAIL),
+    ]);
   });
 
   it("uses the derived key when the active entry matches local keys", async () => {
@@ -303,13 +306,13 @@ describe("sending from an address when the entry upload fails", () => {
     expect(h.uploads.length).toBeGreaterThan(first_uploads);
   });
 
-  it("keeps the account key without a lookup when the server has no entry support", async () => {
+  it("keeps the account key without an account lookup when the server has no entry support", async () => {
     h.upload_status = 404;
 
     expect(
       await resolve_address_send_state(vault, SHOP_EMAIL, OWNER_USERNAME),
     ).toBe("inactive");
-    expect(h.gets).toEqual([]);
+    expect(h.gets).toEqual([self_lookup(SHOP_EMAIL, "shop")]);
   });
 
   it("uses the account key when local derivation fails and no entry is active", async () => {

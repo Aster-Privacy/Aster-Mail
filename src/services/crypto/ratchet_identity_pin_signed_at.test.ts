@@ -156,10 +156,15 @@ describe("ratchet identity pin signing time", () => {
     ).toBe("rotated");
   });
 
-  function pin_keys(peer: string, prekey: string, signed_at: number | null) {
+  function pin_keys(
+    peer: string,
+    prekey: string,
+    signed_at: number | null,
+    key = KEY_A,
+  ) {
     return check_and_pin_identity(
       peer,
-      KEY_A,
+      key,
       true,
       true,
       true,
@@ -206,6 +211,36 @@ describe("ratchet identity pin signing time", () => {
     expect(await pin_keys("nia", "prekey-old", null)).toBe("ok");
     expect(await stored_signed_at("nia")).toBe(T0);
   });
+
+  it.each([
+    ["the same identity", KEY_A],
+    ["a new identity", KEY_B],
+  ])(
+    "remembers which undated keys were accepted for %s",
+    async (_name, key) => {
+      vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");
+      await pin_keys("omar", "prekey-new", T0);
+      expect(
+        await trust_recipient_keys(
+          "omar",
+          key,
+          null,
+          {
+            kem_identity_key: key,
+            signed_prekey: btoa("prekey-old"),
+            signed_prekey_signature: "",
+          },
+          false,
+          true,
+        ),
+      ).toBe("trusted");
+      expect(await pin_keys("omar", "prekey-other", null, key)).toBe("drift");
+      expect(await pin_keys("omar", "prekey-old", null, key)).toBe("ok");
+      expect(await pin_keys("omar", "prekey-next", T0 + HOUR_MS, key)).toBe(
+        "ok",
+      );
+    },
+  );
 
   it("accepts changed keys for a pin that never had a signing time", async () => {
     vi.stubEnv("VITE_REQUIRE_DATED_KEY_ENTRIES", "1");

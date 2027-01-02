@@ -20,6 +20,7 @@
 //
 import { IDENTITY_PIN_PREFIX, OWNER_KEY_PIN_PREFIX } from "./storage_key_names";
 import { canonical_address_form } from "./address_identity_entry";
+import { compute_hash } from "./key_manager_core";
 import { is_dated_key_entry_required } from "./crypto_enforcement_policy";
 import {
   read_contact_entry,
@@ -378,13 +379,32 @@ export function is_signed_before_pin(
   );
 }
 
-export function kept_digest(
+interface EntryKeys {
+  signed_prekey: string;
+  pq_kem_public_key?: string | null;
+}
+
+export async function bundle_keys_digest(
+  keys: EntryKeys | null,
+): Promise<string | null> {
+  if (!keys) return null;
+
+  return compute_hash(
+    new TextEncoder().encode(
+      `${keys.signed_prekey}|${keys.pq_kem_public_key ?? ""}`,
+    ),
+  );
+}
+
+export async function kept_digest(
   pin: StoredIdentityPin | null | false,
   signed_at: number | null,
-  has_bundle: boolean,
-): { keys_digest?: string } {
-  if (!pin || (has_bundle && signed_at === null)) return {};
-  if (is_signed_before_pin(pin.signed_at, signed_at)) return {};
+  accepted: EntryKeys | null,
+): Promise<{ keys_digest?: string }> {
+  const accepted_digest = await bundle_keys_digest(accepted);
+
+  if (accepted_digest) return { keys_digest: accepted_digest };
+  if (!pin || is_signed_before_pin(pin.signed_at, signed_at)) return {};
 
   return keys_digest_field(pin, null, null);
 }
