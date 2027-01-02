@@ -13818,7 +13818,7 @@ export const it = {
     session_identity_mismatch:
       "Questo dispositivo era connesso a un altro account, quindi Aster ti ha disconnesso per tenere separati gli account. Accedi di nuovo. I tuoi dati non sono cambiati.",
     vault_rolled_back:
-      "Questo dispositivo ha una copia più recente delle tue chiavi di crittografia rispetto a quella inviata dal server, quindi Aster Mail non ha usato la copia precedente. Accedi di nuovo. Se il problema persiste, contatta l'assistenza.",
+      "Il server ha inviato una copia delle tue chiavi di crittografia meno recente dell'ultima usata su questo dispositivo, quindi Aster Mail non l'ha usata. Contatta l'assistenza per ricevere aiuto.",
     key_material_unavailable:
       "Le tue chiavi private sono bloccate su questo dispositivo. Per sbloccarle, inserisci la tua password. Le tue chiavi sul server non sono cambiate.",
     max_accounts:

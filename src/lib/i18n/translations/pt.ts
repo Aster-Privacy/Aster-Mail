@@ -13912,7 +13912,7 @@ export const pt = {
     session_identity_mismatch:
       "Este dispositivo estava com sessão iniciada noutra conta, por isso o Aster terminou a sua sessão para manter as contas separadas. Inicie sessão novamente. Os seus dados permanecem inalterados.",
     vault_rolled_back:
-      "Este dispositivo tem uma cópia mais recente das suas chaves de encriptação do que a enviada pelo servidor, por isso o Aster Mail não utilizou a cópia mais antiga. Inicie sessão novamente. Se isto continuar a acontecer, contacte o suporte.",
+      "O servidor enviou uma cópia das suas chaves de encriptação mais antiga do que a última utilizada neste dispositivo, por isso o Aster Mail não a utilizou. Contacte o suporte para obter ajuda.",
     key_material_unavailable:
       "As suas chaves privadas estão bloqueadas neste dispositivo. Introduza a sua palavra-passe para as desbloquear. As suas chaves no servidor permanecem inalteradas.",
     max_accounts:

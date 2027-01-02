@@ -13806,7 +13806,7 @@ export const es = {
     session_identity_mismatch:
       "Este dispositivo tenía la sesión iniciada en otra cuenta, así que Aster cerró tu sesión para mantener las cuentas separadas. Vuelve a iniciar sesión. Tus datos no han cambiado.",
     vault_rolled_back:
-      "Este dispositivo tiene una copia más reciente de tus claves de cifrado que la que envió el servidor, así que Aster Mail no usó la copia anterior. Vuelve a iniciar sesión. Si esto sigue ocurriendo, contacta con el soporte.",
+      "El servidor envió una copia de tus claves de cifrado más antigua que la última que se usó en este dispositivo, así que Aster Mail no la usó. Contacta con el soporte para obtener ayuda.",
     key_material_unavailable:
       "Tus claves privadas están bloqueadas en este dispositivo. Introduce tu contraseña para desbloquearlas. Tus claves en el servidor no han cambiado.",
     max_accounts:

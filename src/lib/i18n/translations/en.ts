@@ -13294,7 +13294,7 @@ export const en: Translations = {
     session_identity_mismatch:
       "This device was signed in to a different account, so Aster signed you out to keep the accounts separate. Sign in again. Your data is unchanged.",
     vault_rolled_back:
-      "This device has a newer copy of your encryption keys than the one the server sent, so Aster Mail didn't use the older copy. Sign in again. If this keeps happening, contact support.",
+      "The server sent an older copy of your encryption keys than the one last used on this device, so Aster Mail didn't use it. Contact support for help.",
     key_material_unavailable:
       "Your private keys are locked on this device. Enter your password to unlock them. Your keys on the server are unchanged.",
     storage_compromised:

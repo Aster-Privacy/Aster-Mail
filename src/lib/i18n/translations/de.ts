@@ -13964,7 +13964,7 @@ export const de = {
     session_identity_mismatch:
       "Auf diesem Gerät war ein anderes Konto angemeldet, deshalb hat Aster Sie abgemeldet, damit die Konten getrennt bleiben. Melden Sie sich erneut an. Ihre Daten sind unverändert.",
     vault_rolled_back:
-      "Dieses Gerät hat eine neuere Kopie deiner Verschlüsselungsschlüssel als die vom Server gesendete, daher hat Aster Mail die ältere Kopie nicht verwendet. Melde dich erneut an. Wenn das weiterhin passiert, wende dich an den Support.",
+      "Der Server hat eine ältere Kopie deiner Verschlüsselungsschlüssel gesendet als die, die zuletzt auf diesem Gerät verwendet wurde. Aster Mail hat sie daher nicht verwendet. Wende dich an den Support, um Hilfe zu erhalten.",
     key_material_unavailable:
       "Ihre privaten Schlüssel sind auf diesem Gerät gesperrt. Geben Sie Ihr Passwort ein, um sie zu entsperren. Ihre Schlüssel auf dem Server sind unverändert.",
     max_accounts:

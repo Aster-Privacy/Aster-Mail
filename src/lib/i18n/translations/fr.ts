@@ -13941,7 +13941,7 @@ export const fr = {
     session_identity_mismatch:
       "Cet appareil était connecté à un autre compte, Aster vous a donc déconnecté pour garder les comptes séparés. Reconnectez-vous. Vos données sont inchangées.",
     vault_rolled_back:
-      "Cet appareil possède une copie plus récente de vos clés de chiffrement que celle envoyée par le serveur, donc Aster Mail n'a pas utilisé l'ancienne copie. Reconnectez-vous. Si le problème persiste, contactez l'assistance.",
+      "Le serveur a envoyé une copie de vos clés de chiffrement plus ancienne que la dernière utilisée sur cet appareil. Aster Mail ne l'a donc pas utilisée. Contactez l'assistance pour obtenir de l'aide.",
     key_material_unavailable:
       "Vos clés privées sont verrouillées sur cet appareil. Pour les déverrouiller, saisissez votre mot de passe. Vos clés sur le serveur sont inchangées.",
     max_accounts:

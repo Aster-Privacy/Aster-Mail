@@ -32,7 +32,10 @@ import {
   type SealedVault,
   type VaultKdfIterations,
 } from "./vault_level2";
-import { is_rolled_back_vault } from "./vault_generation";
+import {
+  is_rolled_back_vault,
+  with_saved_vault_markers,
+} from "./vault_generation";
 import { storage_key_fields } from "./storage_key_ids";
 
 export const VAULT_CHANGED = "VAULT_CHANGED";
@@ -264,14 +267,16 @@ async function attempt_vault_work_factor(
 
     if (!view.vault_sha256) return "unavailable";
 
-    const opened = await deps.decrypt(
+    const stored = await deps.decrypt(
       view.encrypted_vault,
       view.vault_nonce,
       passphrase,
       VAULT_KDF_ITERATIONS_LEGACY,
     );
 
-    if (is_rolled_back_vault(user_id, opened)) return "failed";
+    if (is_rolled_back_vault(user_id, stored)) return "failed";
+
+    const opened = with_saved_vault_markers(user_id, stored);
 
     const lowered = pinned || vault_reached_level2(opened);
     const vault: EncryptedVault = {

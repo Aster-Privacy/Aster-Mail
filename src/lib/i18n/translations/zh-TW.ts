@@ -12183,7 +12183,7 @@ export const zh_TW = {
     session_identity_mismatch:
       "此裝置曾登入另一個帳戶，為了讓帳戶彼此獨立，Aster 已將您登出。請重新登入。您的資料未發生變化。",
     vault_rolled_back:
-      "此裝置上的加密金鑰副本比伺服器傳送的更新，因此 Aster Mail 未使用較舊的副本。請重新登入。如果此問題持續出現，請聯絡支援團隊。",
+      "伺服器傳送的加密金鑰副本比此裝置上次使用的副本更舊，因此 Aster Mail 未使用它。請聯絡支援團隊以取得協助。",
     key_material_unavailable:
       "您的私鑰在此裝置上已鎖定。請輸入密碼以解鎖。伺服器上的金鑰未發生變化。",
     storage_compromised:
