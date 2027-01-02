@@ -93,6 +93,17 @@ vi.mock("./crypto/memory_key_store", () => ({
   has_passphrase_in_memory: () => true,
 }));
 
+vi.mock("./crypto/ratchet_identity_pin", async (original) => ({
+  ...(await original<typeof import("./crypto/ratchet_identity_pin")>()),
+  read_recipient_pins: async () => ({
+    health: "settled",
+    identity_fingerprint: null,
+    owner_fingerprint: null,
+    flagged: false,
+    change: null,
+  }),
+}));
+
 vi.mock("./crypto/ratchet_manager", () => ({
   KeyPinUnavailableError: class extends Error {},
   RecipientPinUnreadableError: class extends Error {},

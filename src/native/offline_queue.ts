@@ -111,6 +111,7 @@ export function is_permanent_failure(error: unknown): boolean {
 }
 
 let is_processing = false;
+let is_rerun_requested = false;
 let web_listeners_registered = false;
 let queue_mutex: Promise<void> = Promise.resolve();
 
@@ -734,10 +735,12 @@ async function write_failed_unlocked(
 async function move_action_to_failed(
   action: QueuedAction,
   owner: string | null,
-): Promise<void> {
-  await run_exclusive(async () => {
+): Promise<boolean> {
+  return run_exclusive(async () => {
     const list = await read_queue_unlocked(owner);
     const index = list.entries.findIndex((queued) => queued.id === action.id);
+
+    if (action.is_failed && !list.entries[index]?.is_failed) return false;
 
     if (index !== -1) {
       list.entries[index] = { ...action, is_failed: true };
@@ -755,6 +758,8 @@ async function move_action_to_failed(
     }
 
     await write_queue_unlocked(without_action(list, action.id), owner);
+
+    return true;
   });
 }
 
@@ -763,9 +768,7 @@ async function try_move_to_failed(
   owner: string | null,
 ): Promise<boolean> {
   try {
-    await move_action_to_failed(action, owner);
-
-    return true;
+    return await move_action_to_failed(action, owner);
   } catch (caught) {
     ignore_error("native/offline_queue:move_action_to_failed", caught);
 
@@ -1098,7 +1101,11 @@ export async function process_offline_queue(): Promise<void> {
     }
   }
 
-  if (held_by_lock && !is_offline_queue_held()) await process_offline_queue();
+  const needs_rerun =
+    is_rerun_requested || (held_by_lock && !is_offline_queue_held());
+
+  is_rerun_requested = false;
+  if (needs_rerun) await process_offline_queue();
 
   if (!owner_changed) return;
 
@@ -1723,5 +1730,6 @@ export async function retry_failed_actions(): Promise<void> {
       gone: [...failed.gone, ...failed.entries.map((action) => action.id)],
     });
   });
+  is_rerun_requested = is_processing;
   process_offline_queue();
 }

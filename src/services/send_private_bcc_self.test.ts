@@ -28,6 +28,26 @@ const h = vi.hoisted(() => ({
   domain_locals: [] as string[],
   held: [] as string[],
   held_fails: false,
+  pins: {} as Record<string, unknown>,
+  standing: "other",
+  vault: null as Record<string, unknown> | null,
+}));
+
+vi.mock("./crypto/ratchet_identity_pin", async (original) => ({
+  ...(await original<typeof import("./crypto/ratchet_identity_pin")>()),
+  read_recipient_pins: vi.fn(async () => ({
+    health: "settled",
+    identity_fingerprint: null,
+    owner_fingerprint: null,
+    flagged: false,
+    change: null,
+    ...h.pins,
+  })),
+}));
+
+vi.mock("./crypto/memory_key_store", async (original) => ({
+  ...(await original<typeof import("./crypto/memory_key_store")>()),
+  get_vault_from_memory: () => h.vault,
 }));
 
 vi.mock("@/services/api/aliases", () => ({
@@ -55,6 +75,7 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("./crypto/own_address_lookup", () => ({
+  own_address_standing: vi.fn(async () => h.standing),
   held_own_address_forms: vi.fn(async () => {
     if (h.held_fails) throw new Error("unavailable");
 
@@ -89,6 +110,7 @@ import {
   read_self_addresses,
 } from "./own_address_registry";
 import { canonical_address_form } from "./crypto/address_identity_entry";
+import { base64_to_array, compute_hash } from "./crypto/key_manager_core";
 import {
   bury_own_addresses,
   reset_own_address_tombstones,
@@ -107,6 +129,9 @@ describe("self-send sealing", () => {
     h.domain_locals = [];
     h.held = [];
     h.held_fails = false;
+    h.pins = {};
+    h.standing = "other";
+    h.vault = null;
     forget_own_addresses();
     reset_own_address_tombstones();
   });
@@ -306,6 +331,77 @@ describe("self-send sealing", () => {
     expect(h.self_calls).toEqual([]);
     expect(h.ratchet_calls.flat()).toContain(contact);
     expect(result.recipient_bodies?.[contact]).toBeUndefined();
+  });
+
+  describe("when the server lists a saved contact as your own", () => {
+    const contact = "friend@theirs.example";
+
+    beforeEach(() => {
+      h.domains = [
+        {
+          id: "d1",
+          domain_name: "theirs.example",
+          status: "active",
+          catch_all_enabled: true,
+        },
+      ];
+    });
+
+    it.each([
+      ["a saved identity key", { identity_fingerprint: "theirs" }],
+      ["a saved owner key", { owner_fingerprint: "theirs" }],
+      ["only received mail", { known_from_mail: true }],
+      ["unreadable records", { health: "unreadable" }],
+    ])("does not learn it with %s", async (_name, pins) => {
+      h.pins = pins;
+
+      expect(await learn_own_addresses([contact], ME)).toBe(0);
+      expect(await own_address_forms(ME)).not.toContain(contact);
+    });
+
+    it("does not learn a listed alias either", async () => {
+      h.domains = [];
+      h.aliases = [contact];
+      h.pins = { identity_fingerprint: "theirs" };
+
+      expect(await learn_own_addresses([contact], ME)).toBe(0);
+    });
+
+    it("learns it without any saved record", async () => {
+      expect(await learn_own_addresses([contact], ME)).toBe(1);
+    });
+
+    it("learns it when the address is proven to be yours", async () => {
+      h.pins = { identity_fingerprint: "earlier" };
+      h.standing = "own";
+
+      expect(await learn_own_addresses([contact], ME)).toBe(1);
+    });
+
+    it("learns it when the saved key is your own", async () => {
+      const own = btoa("own identity key");
+
+      h.vault = { ratchet_identity_public: own };
+      h.pins = {
+        identity_fingerprint: await compute_hash(base64_to_array(own)),
+      };
+
+      expect(await learn_own_addresses([contact], ME)).toBe(1);
+    });
+
+    it("learns it when the saved key is an earlier one of yours", async () => {
+      const earlier = btoa("earlier identity key");
+
+      h.vault = {
+        ratchet_identity_public: btoa("own identity key"),
+        ratchet_previous_keys: [{ ratchet_identity_public: earlier }],
+      };
+      h.pins = {
+        identity_fingerprint: await compute_hash(base64_to_array(earlier)),
+      };
+
+      expect(await learn_own_addresses([contact], ME)).toBe(1);
+    });
   });
 
   it("learns an address on an active own custom domain only", async () => {
