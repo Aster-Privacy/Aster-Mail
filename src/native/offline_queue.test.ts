@@ -2861,48 +2861,107 @@ describe("offline queue when storage or the device key fails", () => {
     expect(localStorage.getItem(SCOPED_KEY_A)).toBeNull();
   });
 
-  it("keeps the queue when it can't be opened once", async () => {
+  it("keeps the queue while it can't be opened", async () => {
     localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
-    fail_at(1, false, ["open"]);
+    fail_at(1, true, ["open"]);
 
     expect(await get_queue()).toEqual([]);
     hoisted.on_step.value = null;
     expect((await get_queue()).map((action) => action.id)).toEqual(["a"]);
   });
 
-  it("keeps both when a message is added meanwhile", async () => {
+  async function add_while_unopened(id: string): Promise<void> {
     hoisted.connected.value = false;
-    localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
-    fail_at(1, false, ["open"]);
-    await enqueue_action("send_email", message("b").payload, "b");
+    fail_at(1, true, ["open"]);
+    await enqueue_action("send_email", message(id).payload, id);
     hoisted.on_step.value = null;
     hoisted.connected.value = true;
+  }
 
+  async function expect_sent_once(ids: string[]): Promise<void> {
     await process_offline_queue();
     await process_offline_queue();
 
-    expect(sent_ids()).toEqual(["a", "b"]);
+    expect(sent_ids().sort()).toEqual(ids);
     expect(ids_in(SCOPED_KEY_A)).toEqual([]);
+  }
+
+  it("keeps both when a message is added meanwhile", async () => {
+    localStorage.setItem(SCOPED_KEY_A, seal([message("a")]));
+    await add_while_unopened("b");
+    await expect_sent_once(["a", "b"]);
   });
 
-  it("sends each message once when opening fails during a replay", async () => {
-    for (let step = 1; ; step += 1) {
-      localStorage.clear();
-      hoisted.execute_external_send.mockClear();
-      localStorage.setItem(SCOPED_KEY_A, seal([message("a"), message("b")]));
-
-      const taken = fail_at(step, false, ["open"]);
-
-      await process_offline_queue();
-      hoisted.on_step.value = null;
-      await process_offline_queue();
-      await process_offline_queue();
-
-      expect(sent_ids().sort()).toEqual(["a", "b"]);
-      expect(ids_in(SCOPED_KEY_A)).toEqual([]);
-      if (taken() < step) return;
-    }
+  it("keeps a moved message when the new queue can't be opened next", async () => {
+    localStorage.setItem(LEGACY_KEY, seal([message("a")]));
+    await get_queue();
+    await add_while_unopened("c");
+    await expect_sent_once(["a", "c"]);
   });
+
+  it("keeps a retried message when the queue can't be opened next", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify({
+        ...JSON.parse(seal([message("a")])),
+        kept: [JSON.stringify({ ...JSON.parse(seal([message("b")])), v: 3 })],
+        gone: ["f"],
+      }),
+    );
+    localStorage.setItem(FAILED_KEY_A, seal([message("f")]));
+    hoisted.connected.value = false;
+    hoisted.on_step.value = (kind, text) => {
+      if (kind === "open" && JSON.parse(text!).v === 3) {
+        throw new Error("stopped");
+      }
+    };
+    await retry_failed_actions();
+    expect(ids_in(FAILED_KEY_A)).toEqual([]);
+    await add_while_unopened("g");
+    await expect_sent_once(["a", "b", "f", "g"]);
+  });
+
+  it("returns an earlier message while the newest can't be opened", async () => {
+    localStorage.setItem(
+      SCOPED_KEY_A,
+      JSON.stringify({
+        ...JSON.parse(seal([message("lost")])),
+        v: 3,
+        kept: [seal([message("a")])],
+      }),
+    );
+    hoisted.on_step.value = (kind, text) => {
+      if (kind === "open" && JSON.parse(text!).v === 3) {
+        throw new Error("stopped");
+      }
+    };
+
+    expect((await get_queue()).map((action) => action.id)).toEqual(["a"]);
+    await process_offline_queue();
+    await process_offline_queue();
+    expect(sent_ids()).toEqual(["a"]);
+  });
+
+  it.each([
+    ["stops", true],
+    ["fails once", false],
+  ])(
+    "sends each message once when opening %s during a replay",
+    async (_kind, stops) => {
+      for (let step = 1; ; step += 1) {
+        localStorage.clear();
+        hoisted.execute_external_send.mockClear();
+        localStorage.setItem(SCOPED_KEY_A, seal([message("a"), message("b")]));
+
+        const taken = fail_at(step, stops, ["open"]);
+
+        await process_offline_queue();
+        hoisted.on_step.value = null;
+        await expect_sent_once(["a", "b"]);
+        if (taken() < step) return;
+      }
+    },
+  );
 
   it.each([
     ["stops", true],

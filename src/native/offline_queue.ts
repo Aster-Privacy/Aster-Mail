@@ -282,6 +282,8 @@ async function write_list(
     throw new Error("No lasting device key is available.");
   }
 
+  const waiting = new Set(list.entries.map((action) => action.id));
+  const gone = [...new Set(list.gone)].filter((id) => !waiting.has(id));
   const kept = await Promise.all(
     bounded_kept(list.kept).map((value) =>
       is_sealed(value) ? value : device_encrypt(value),
@@ -293,7 +295,7 @@ async function write_list(
     JSON.stringify({
       ...JSON.parse(sealed),
       ...(kept.length > 0 ? { kept } : {}),
-      ...(list.gone.length > 0 ? { gone: [...new Set(list.gone)] } : {}),
+      ...(gone.length > 0 ? { gone } : {}),
       ...(list.owner ? { owner: list.owner } : {}),
     }),
   );
@@ -330,8 +332,6 @@ async function read_list(key: string): Promise<StoredList> {
         ? JSON.stringify({ v: sealed.v, n: sealed.n, c: sealed.c })
         : stored,
     );
-
-    return list;
   }
 
   return list.kept.length > 0 ? restore_kept(key, list) : list;
@@ -477,7 +477,6 @@ async function migrate_legacy_queue(scoped_key: string): Promise<void> {
   if (legacy.kept.length > 0) return;
   if (legacy.owner && legacy.owner !== account_id) return;
 
-  const ids = legacy.entries.map((action) => action.id);
   const current = await read_list(scoped_key);
   const current_ids = new Set(current.entries.map((action) => action.id));
   const gone = new Set(current.gone);
@@ -491,7 +490,6 @@ async function migrate_legacy_queue(scoped_key: string): Promise<void> {
     const next = {
       ...current,
       entries: [...current.entries, ...missing],
-      gone: [...current.gone, ...ids],
     };
 
     await write_list(scoped_key, next, !is_session_sealed(stored));
@@ -504,11 +502,6 @@ async function migrate_legacy_queue(scoped_key: string): Promise<void> {
     ) {
       return;
     }
-    missing.forEach((action) => current_ids.add(action.id));
-  }
-
-  if (current.kept.length > 0 && !ids.every((id) => current_ids.has(id))) {
-    return;
   }
 
   await remove_raw(QUEUE_KEY);
@@ -676,7 +669,7 @@ function without_action(list: StoredList, id: string): StoredList {
   return {
     ...list,
     entries: list.entries.filter((action) => action.id !== id),
-    gone: list.kept.length > 0 ? [...list.gone, id] : list.gone,
+    gone: [...list.gone, id],
   };
 }
 
