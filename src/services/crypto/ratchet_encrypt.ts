@@ -476,9 +476,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
       ratchet = null;
     }
 
-    if (ratchet) {
-      await adopt_server_state_before_send(conversation_id, ratchet);
-    }
+    const damaged_copy = ratchet
+      ? await adopt_server_state_before_send(conversation_id, ratchet)
+      : null;
+
+    if (damaged_copy) ratchet = null;
 
     let ephemeral_key_base64 = "";
     let pq_ciphertext_base64: string | undefined;
@@ -938,7 +940,15 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
     if (sync_key_send) {
       try {
-        await sync_ratchet_to_server(ratchet, sync_key_send);
+        if (damaged_copy) {
+          await sync_ratchet_to_server(
+            ratchet,
+            sync_key_send,
+            damaged_copy.damaged_version,
+          );
+        } else {
+          await sync_ratchet_to_server(ratchet, sync_key_send);
+        }
       } catch (caught) {
         ignore_error(
           "services/crypto/ratchet_encrypt:encrypt_for_ratchet_recipient_unlocked",

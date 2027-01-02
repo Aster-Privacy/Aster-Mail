@@ -24,6 +24,7 @@ import {
 } from "./address_sender_identity";
 import { array_to_base64 } from "./base64";
 import { type DoubleRatchet } from "./double_ratchet";
+import { is_damaged_server_copy } from "./ratchet_damaged_copy";
 import { get_vault_from_memory } from "./memory_key_store";
 import {
   derive_conversation_id,
@@ -58,15 +59,45 @@ import {
   confirm_without_sync_key,
   read_send_evidence_floor,
   RatchetStateUnconfirmedError,
+  RatchetStateUnusableCopyError,
   type RatchetSyncKey,
   type ServerStateRead,
 } from "./ratchet_sync";
 
+export interface DamagedServerCopy {
+  damaged_version: number;
+}
+
+type SendStateRead = ServerStateRead | DamagedServerCopy | null;
+
 const PREFLIGHT_TTL_MS = 30_000;
 const preflight_reads = new Map<
   string,
-  { read: ServerStateRead | null; local: string; expires: number }
+  { read: SendStateRead; local: string; expires: number }
 >();
+
+async function confirm_or_find_damage(
+  conversation_id: string,
+  sync_key: RatchetSyncKey,
+  ratchet: DoubleRatchet,
+): Promise<SendStateRead> {
+  try {
+    return await confirm_server_state_for_send(
+      conversation_id,
+      sync_key,
+      ratchet,
+    );
+  } catch (error) {
+    if (
+      error instanceof RatchetStateUnusableCopyError &&
+      (await is_damaged_server_copy(error.copy, sync_key.user_id))
+    ) {
+      return { damaged_version: error.copy.version };
+    }
+
+    throw error;
+  }
+}
 
 async function stored_ratchet_or_null(
   conversation_id: string,
@@ -154,11 +185,7 @@ export async function preflight_server_state(
 
       if (!local) return;
 
-      const read = await confirm_server_state_for_send(
-        conversation_id,
-        key,
-        local,
-      );
+      const read = await confirm_or_find_damage(conversation_id, key, local);
 
       preflight_reads.set(conversation_id, {
         read,
@@ -172,7 +199,7 @@ export async function preflight_server_state(
 async function server_state_for_send(
   conversation_id: string,
   ratchet: DoubleRatchet,
-): Promise<ServerStateRead | null> {
+): Promise<SendStateRead> {
   const preflight = preflight_reads.get(conversation_id);
 
   preflight_reads.delete(conversation_id);
@@ -193,21 +220,20 @@ async function server_state_for_send(
 
   if (!sync_key) return confirm_without_sync_key(conversation_id);
 
-  return confirm_server_state_for_send(conversation_id, sync_key, ratchet);
+  return confirm_or_find_damage(conversation_id, sync_key, ratchet);
 }
 
 export async function adopt_server_state_before_send(
   conversation_id: string,
   ratchet: DoubleRatchet,
-): Promise<void> {
+): Promise<DamagedServerCopy | null> {
   let found_server_copy = false;
 
   try {
     const server = await server_state_for_send(conversation_id, ratchet);
 
-    if (!server) {
-      return;
-    }
+    if (!server) return null;
+    if ("damaged_version" in server) return server;
 
     found_server_copy = true;
 
@@ -228,6 +254,8 @@ export async function adopt_server_state_before_send(
     if (error instanceof RatchetLookupUnavailableError) throw error;
     if (found_server_copy) throw new RatchetStateUnconfirmedError();
   }
+
+  return null;
 }
 
 async function healed_sender_identity(

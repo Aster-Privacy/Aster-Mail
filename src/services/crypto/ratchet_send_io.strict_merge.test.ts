@@ -308,14 +308,14 @@ describe("adopting the synced state before a send", () => {
       ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
     });
 
-    it("fails the send when the server replays an older copy", async () => {
+    it("asks for a new session when the server replays an older copy", async () => {
       mock_get.mockResolvedValue(await server_copy(key, conv, 3));
 
       const ratchet = local_ratchet();
 
       await expect(
         send_io.adopt_server_state_before_send(conv, ratchet),
-      ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
+      ).resolves.toEqual({ damaged_version: 3 });
       expect(ratchet.adopt_state).not.toHaveBeenCalled();
     });
 
